@@ -1,6 +1,7 @@
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -48,45 +49,70 @@ def ask_gemini(client: genai.Client, system_prompt: str, user_prompt: str) -> st
     raise last_error
 
 
+def http_json(url: str, data: dict | None = None, method: str = "GET") -> dict:
+    encoded = urllib.parse.urlencode(data).encode("utf-8") if data is not None else None
+    req = urllib.request.Request(url, data=encoded, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        print(f"[Threads API 오류 {e.code}] URL={url}\n응답={body}")
+        raise
+
+
+def get_threads_user_id(access_token: str, fallback_user_id: str) -> str:
+    me_url = f"https://graph.threads.net/v1.0/me?fields=id,username&access_token={urllib.parse.quote(access_token)}"
+    try:
+        me = http_json(me_url)
+        print(f"Threads 계정 확인 완료: username={me.get('username')}, id={me.get('id')}")
+        return str(me["id"])
+    except Exception:
+        if fallback_user_id:
+            return fallback_user_id
+        raise
+
+
 def publish_to_threads(user_id: str, access_token: str, text: str) -> str:
     text = text.strip()
     if len(text) > 480:
         text = text[:477] + "..."
 
     create_url = f"https://graph.threads.net/v1.0/{user_id}/threads"
-    create_data = urllib.parse.urlencode(
-        {
+    created = http_json(
+        create_url,
+        data={
             "media_type": "TEXT",
             "text": text,
             "access_token": access_token,
-        }
-    ).encode("utf-8")
-    req = urllib.request.Request(create_url, data=create_data, method="POST")
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        created = json.loads(resp.read().decode("utf-8"))
+        },
+        method="POST",
+    )
     creation_id = created["id"]
+    print(f"컨테이너 생성 완료: {creation_id}")
 
     time.sleep(10)
 
     publish_url = f"https://graph.threads.net/v1.0/{user_id}/threads_publish"
-    publish_data = urllib.parse.urlencode(
-        {
+    published = http_json(
+        publish_url,
+        data={
             "creation_id": creation_id,
             "access_token": access_token,
-        }
-    ).encode("utf-8")
-    req2 = urllib.request.Request(publish_url, data=publish_data, method="POST")
-    with urllib.request.urlopen(req2, timeout=20) as resp:
-        published = json.loads(resp.read().decode("utf-8"))
+        },
+        method="POST",
+    )
     return published.get("id", "")
 
 
 def main() -> None:
     gemini_key = os.environ.get("GEMINI_API_KEY")
-    user_id = os.environ.get("THREADS_USER_ID", "").strip()
+    raw_user_id = os.environ.get("THREADS_USER_ID", "").strip()
     access_token = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
-    if not gemini_key or not user_id or not access_token:
-        raise RuntimeError("GEMINI_API_KEY / THREADS_USER_ID / THREADS_ACCESS_TOKEN 중 빠진 Secret이 있습니다.")
+    if not gemini_key or not access_token:
+        raise RuntimeError("GEMINI_API_KEY 또는 THREADS_ACCESS_TOKEN이 비어 있습니다.")
+
+    user_id = get_threads_user_id(access_token, raw_user_id)
 
     state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
     melon = state.get("citizens", {}).get("melon", {})
@@ -94,7 +120,6 @@ def main() -> None:
     now_kst = datetime.now(KST)
     slot_style = get_slot_style(now_kst)
 
-    # 한 게시물에는 무조건 1개 구역만 자연스럽게 번갈아 소개
     is_melon = now_kst.hour in (8, 20)
     target = melon if is_melon else carrot
     target_url = f"{SITE_BASE_URL}/{'melon' if is_melon else 'carrot'}/"
