@@ -1,405 +1,410 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2027 새해 만다라트 플래너 & 목표 생성기</title>
-<style>
-  :root {
-    --primary: #ff6b35;
-    --primary-light: #fff0eb;
-    --primary-dark: #e8551e;
-    --secondary: #2ec4b6;
-    --secondary-light: #e6faf8;
-    --dark: #1e293b;
-    --gray-bg: #f8fafc;
-    --border: #e2e8f0;
-    --card-bg: #ffffff;
-    --text: #334155;
-    --muted: #64748b;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Pretendard", sans-serif; }
-  body { background-color: var(--gray-bg); color: var(--text); line-height: 1.5; padding: 16px; }
-  .container { max-width: 980px; margin: 0 auto; }
-  header { text-align: center; margin-bottom: 24px; padding: 20px 10px; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border: 1px solid var(--border); }
-  .badge { display: inline-block; background: var(--primary-light); color: var(--primary); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-  h1 { font-size: 1.6rem; color: var(--dark); font-weight: 800; margin-bottom: 8px; word-break: keep-all; }
-  .subtitle { font-size: 0.9rem; color: var(--muted); word-break: keep-all; }
-  
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0 24px; }
-  .btn { border: none; border-radius: 8px; padding: 10px 16px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
-  .btn-primary { background: var(--primary); color: white; }
-  .btn-primary:hover { background: var(--primary-dark); }
-  .btn-secondary { background: white; border: 1px solid var(--border); color: var(--dark); }
-  .btn-secondary:hover { background: #f1f5f9; }
-  .btn-accent { background: var(--secondary); color: white; }
-  .btn-accent:hover { opacity: 0.9; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 연봉 실수령액 계산기 & 연봉협상 시뮬레이터</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f97316;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border: #e2e8f0;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text-main); line-height: 1.5; padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 840px; margin: 0 auto; }
+    
+    header { text-align: center; margin-bottom: 24px; padding: 16px 0 8px; }
+    .badge { display: inline-block; background-color: #dbeafe; color: #1e40af; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; margin-bottom: 8px; }
+    h1 { font-size: 1.75rem; font-weight: 800; color: #1e293b; letter-spacing: -0.02em; }
+    p.subtitle { color: var(--text-sub); font-size: 0.95rem; margin-top: 6px; }
 
-  /* 9x9 Grid layout */
-  .grid-wrapper { overflow-x: auto; padding-bottom: 12px; margin-bottom: 20px; }
-  .mandalart-grid {
-    display: grid;
-    grid-template-columns: repeat(9, minmax(76px, 1fr));
-    gap: 3px;
-    background: #cbd5e1;
-    border: 3px solid #0f172a;
-    border-radius: 10px;
-    overflow: hidden;
-    min-width: 684px;
-    margin: 0 auto;
-    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
-  }
-  .cell {
-    background: white;
-    height: 76px;
-    padding: 6px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .cell:hover { background: #fdf2e9; }
-  .cell-text {
-    font-size: 0.72rem;
-    text-align: center;
-    width: 100%;
-    word-break: break-all;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    pointer-events: none;
-    line-height: 1.25;
-    font-weight: 500;
-  }
-  
-  /* Core & Sub-core Highlights */
-  .cell.center-core {
-    background: #ff6b35;
-    color: white;
-    font-weight: 800;
-  }
-  .cell.center-core .cell-text { color: white; font-weight: 800; font-size: 0.8rem; }
-  .cell.center-core:hover { background: #e8551e; }
-  
-  .cell.sub-core {
-    background: #e6faf8;
-    color: #0f766e;
-    font-weight: 700;
-  }
-  .cell.sub-core .cell-text { font-weight: 700; color: #0f766e; }
-  .cell.sub-core:hover { background: #ccfbf1; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
+    .tab-btn { flex: 1; padding: 10px; border: none; background: none; font-size: 0.95rem; font-weight: 600; color: var(--text-sub); border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+    .tab-btn.active { background: white; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 
-  /* Block separators */
-  .cell:nth-child(3n) { border-right: 2px solid #64748b; }
-  .cell:nth-child(9n) { border-right: none; }
-  .grid-wrapper:nth-child(n) tr { border-bottom: 2px solid #64748b; }
+    .card { background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border); padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04); }
+    .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+    
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.85rem; font-weight: 600; color: var(--text-sub); }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    input[type="number"], select, input[type="text"] { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s; }
+    input:focus, select:focus { border-color: var(--primary); ring: 2px var(--primary); }
+    .unit { position: absolute; right: 12px; font-size: 0.9rem; color: #94a3b8; pointer-events: none; }
 
-  /* Modal */
-  .modal-overlay {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(15, 23, 42, 0.6);
-    display: none; align-items: center; justify-content: center; z-index: 100;
-    padding: 16px;
-  }
-  .modal {
-    background: white; width: 100%; max-width: 440px; border-radius: 14px;
-    padding: 22px; box-shadow: 0 20px 30px rgba(0,0,0,0.2);
-  }
-  .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--dark); }
-  .modal-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
-  .modal-input {
-    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
-    border-radius: 8px; font-size: 0.95rem; margin-bottom: 16px; outline: none;
-  }
-  .modal-input:focus { border-color: var(--primary); }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip { font-size: 0.75rem; background: #f1f5f9; padding: 4px 8px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); }
+    .chip:hover { background: #e2e8f0; }
 
-  /* Progress & Guide */
-  .stats-card {
-    background: white; border-radius: 12px; padding: 16px 20px;
-    margin-bottom: 20px; border: 1px solid var(--border);
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  }
-  .progress-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 200px; }
-  .progress-bar-bg { flex: 1; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
-  .progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--secondary), var(--primary)); border-radius: 10px; transition: width 0.3s; }
-  .stats-text { font-size: 0.85rem; font-weight: 700; color: var(--dark); }
+    /* Results */
+    .result-summary { background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border: 1px solid #bfdbfe; border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 20px; }
+    .result-label { font-size: 0.9rem; font-weight: 600; color: #1e40af; }
+    .result-value { font-size: 2.2rem; font-weight: 900; color: #1d4ed8; margin: 4px 0; }
+    .result-sub { font-size: 0.85rem; color: var(--text-sub); }
 
-  .guide-card {
-    background: white; border-radius: 14px; padding: 20px; margin-bottom: 24px; border: 1px solid var(--border);
-  }
-  .guide-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; color: var(--dark); display: flex; align-items: center; gap: 6px; }
-  .guide-list { font-size: 0.85rem; color: var(--muted); padding-left: 20px; line-height: 1.6; }
+    .breakdown-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }
+    .breakdown-table th, .breakdown-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+    .breakdown-table td:last-child { text-align: right; font-weight: 600; }
+    .breakdown-table tr:hover { background-color: #f8fafc; }
+    .breakdown-table .total-row { font-weight: 700; color: #dc2626; border-top: 2px solid #e2e8f0; }
 
-  footer { text-align: center; font-size: 0.75rem; color: #94a3b8; margin: 30px 0 20px; }
+    /* Raise Simulator */
+    .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 16px; }
+    .compare-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; background: #fff; transition: transform 0.15s; }
+    .compare-item:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .compare-rate { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
+    .compare-gross { font-size: 1.1rem; font-weight: 800; margin: 4px 0; color: #1e293b; }
+    .compare-diff { font-size: 0.8rem; color: var(--success); font-weight: 700; background: #ecfdf5; padding: 2px 6px; border-radius: 4px; display: inline-block; }
 
-  @media print {
-    body { background: white; padding: 0; }
-    header, .controls, .stats-card, .guide-card, footer { display: none !important; }
-    .mandalart-grid { min-width: 100%; border: 2px solid #000; box-shadow: none; }
-    .cell { height: 80px; }
-    .grid-wrapper { overflow: visible; }
-  }
-</style>
+    /* Negotiation Script Generator */
+    .template-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px; margin-top: 12px; position: relative; }
+    .template-content { white-space: pre-wrap; font-size: 0.9rem; line-height: 1.6; color: #334155; }
+    .btn-copy { margin-top: 12px; background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-copy:hover { background: var(--primary-dark); }
+    .copied-toast { display: none; font-size: 0.8rem; color: var(--success); font-weight: 600; margin-left: 10px; }
+
+    footer { text-align: center; font-size: 0.8rem; color: #94a3b8; margin-top: 30px; padding-bottom: 20px; }
+    @media (max-width: 600px) {
+      h1 { font-size: 1.4rem; }
+      .result-value { font-size: 1.8rem; }
+      .compare-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
 <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 
 <div class="container">
   <header>
-    <div class="badge">🔥 2027 새해 카운트다운 맞춤 기획</div>
-    <h1>2027 오타니 만다라트 목표 계획기</h1>
-    <p class="subtitle">중심 목표 1개와 8개 핵심 영역, 64개 실천 로드맵을 클릭하여 완성해보세요.</p>
+    <span class="badge">2027 최신 요율 기준 반영</span>
+    <h1>2027 연봉 실수령액 & 협상 시뮬레이터</h1>
+    <p class="subtitle">새해 내 통장에 실제 입금될 실수령액과 인상률별 체감 비교, 협상 메일까지 한 번에!</p>
   </header>
 
-  <div class="controls">
-    <button class="btn btn-secondary" onclick="loadPreset('career')">💼 직장인·커리어 프리셋</button>
-    <button class="btn btn-secondary" onclick="loadPreset('money')">💰 1억 모으기 재테크 프리셋</button>
-    <button class="btn btn-secondary" onclick="clearAll()">🔄 초기화</button>
-    <button class="btn btn-accent" onclick="window.print()">🖨️ PDF/프린트 출력</button>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('calc')">💰 연봉 실수령 계산기</button>
+    <button class="tab-btn" onclick="switchTab('raise')">📈 인상률 비교 시뮬</button>
+    <button class="tab-btn" onclick="switchTab('script')">✉️ 연봉협상 메일 생성기</button>
   </div>
 
-  <div class="stats-card">
-    <div class="progress-info">
-      <span class="stats-text" id="progress-label">작성 진행도 0 / 65칸 (0%)</span>
-      <div class="progress-bar-bg">
-        <div class="progress-bar" id="progress-bar"></div>
+  <!-- TAB 1: 계산기 -->
+  <div id="tab-calc" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>급여 정보 입력</span>
+        <span style="font-size: 0.8rem; color: #64748b; font-weight: normal;">* 비과세액 월 20만 원 기본</span>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="grossSalary">희망/현재 연봉 (원)</label>
+          <div class="input-wrap">
+            <input type="number" id="grossSalary" value="45000000" step="1000000" oninput="calculateSalary()">
+            <span class="unit">원</span>
+          </div>
+          <div class="quick-chips">
+            <span class="chip" onclick="setSalary(35000000)">3,500만</span>
+            <span class="chip" onclick="setSalary(45000000)">4,500만</span>
+            <span class="chip" onclick="setSalary(55000000)">5,500만</span>
+            <span class="chip" onclick="setSalary(65000000)">6,500만</span>
+            <span class="chip" onclick="setSalary(80000000)">8,000만</span>
+            <span class="chip" onclick="setSalary(100000000)">1억</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="nonTaxable">월 비과세 식대</label>
+          <div class="input-wrap">
+            <input type="number" id="nonTaxable" value="200000" step="50000" oninput="calculateSalary()">
+            <span class="unit">원</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="dependents">부양가족 수 (본인 포함)</label>
+          <select id="dependents" onchange="calculateSalary()">
+            <option value="1" selected>1인 (본인 1명)</option>
+            <option value="2">2인 (배우자/자녀 포함)</option>
+            <option value="3">3인</option>
+            <option value="4">4인 이상</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="children">20세 이하 자녀 수</label>
+          <select id="children" onchange="calculateSalary()">
+            <option value="0" selected>없음</option>
+            <option value="1">1명</option>
+            <option value="2">2명</option>
+            <option value="3">3명 이상</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="result-summary">
+        <div class="result-label">예상 월 예상 실수령액</div>
+        <div class="result-value" id="netMonthly">0 원</div>
+        <div class="result-sub" id="netAnnualSummary">연간 실수령액 약 0 원 (월 공제 합계 0 원)</div>
+      </div>
+
+      <div class="card-title">공제액 상세 내역 (4대보험 & 세금)</div>
+      <table class="breakdown-table">
+        <tbody>
+          <tr>
+            <td>국민연금 (4.5%)</td>
+            <td id="row-pension">0 원</td>
+          </tr>
+          <tr>
+            <td>건강보험 (3.545%)</td>
+            <td id="row-health">0 원</td>
+          </tr>
+          <tr>
+            <td>장기요양보험 (건보의 12.95%)</td>
+            <td id="row-care">0 원</td>
+          </tr>
+          <tr>
+            <td>고용보험 (0.9%)</td>
+            <td id="row-employ">0 원</td>
+          </tr>
+          <tr>
+            <td>근로소득세 (간이세액 추정)</td>
+            <td id="row-tax">0 원</td>
+          </tr>
+          <tr>
+            <td>지방소득세 (소득세의 10%)</td>
+            <td id="row-localTax">0 원</td>
+          </tr>
+          <tr class="total-row">
+            <td>월 총 공제액 합계</td>
+            <td id="row-totalDeduction">0 원</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: 인상률 비교 -->
+  <div id="tab-raise" class="tab-content" style="display:none;">
+    <div class="card">
+      <div class="card-title">인상률별 실제 실수령액 체감 비교</div>
+      <p style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 12px;">현재 연봉 <b id="currentSalaryLabel">4,500만 원</b> 기준으로 다음 연봉 협상 시 통장에 실제로 얼마나 더 들어오는지 확인해 보세요.</p>
+      
+      <div class="compare-grid" id="compareGrid">
+        <!-- 동적 렌더링 -->
       </div>
     </div>
-    <div style="font-size:0.8rem; color:#64748b;">💡 칸을 터치하면 바로 수정할 수 있습니다.</div>
   </div>
 
-  <div class="grid-wrapper">
-    <div class="mandalart-grid" id="mandalart-grid">
-      <!-- 81 Cells injected by JS -->
+  <!-- TAB 3: 연봉협상 스크립트 -->
+  <div id="tab-script" class="tab-content" style="display:none;">
+    <div class="card">
+      <div class="card-title">연봉협상 / 성과 면담 요청 템플릿</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>담당 직무 / 역할</label>
+          <input type="text" id="roleInput" value="마케팅 / 서비스 기획" oninput="generateScript()">
+        </div>
+        <div class="form-group">
+          <label>주요 성과 1가지 요약</label>
+          <input type="text" id="achievementInput" value="전년 대비 핵심 프로젝트 지표 35% 초과 달성 및 업무 프로세스 효율화" oninput="generateScript()">
+        </div>
+      </div>
+
+      <div class="template-box">
+        <div class="template-content" id="scriptContent"></div>
+        <button class="btn-copy" onclick="copyScript()">📋 본문 클립보드 복사</button>
+        <span class="copied-toast" id="copiedToast">✅ 복사 완료! 메일에 붙여넣어 활용하세요.</span>
+      </div>
     </div>
-  </div>
-
-  <div class="guide-card">
-    <div class="guide-title">📌 만다라트(Mandalart) 차트 200% 활용 팁</div>
-    <ol class="guide-list">
-      <li><strong>정중앙(주황색):</strong> 2027년 가장 이루고 싶은 <strong>최종 핵심 목표 1가지</strong>를 적습니다. (예: 연봉 6천 달성, 자산 1억 돌파)</li>
-      <li><strong>주변 8칸(민트색):</strong> 핵심 목표를 달성하기 위해 필요한 8가지 분야(건강, 재테크, 역량 등)를 설정합니다.</li>
-      <li><strong>외곽 8개 블록:</strong> 각 분야를 실천하기 위한 구체적인 액션 플랜 8개씩을 차례대로 채웁니다.</li>
-      <li>모든 데이터는 브라우저에 <strong>자동 저장</strong>되며 언제든 인쇄하여 책상 앞이나 다이어리에 붙여둘 수 있습니다.</li>
-    </ol>
   </div>
 
   <footer>
-    수피움 · 당근 구역 · 2026-12-18 00:15 KST
+    수피움 · 당근 구역 · 2026-12-18 01:26 KST
   </footer>
 </div>
 
-<!-- Input Modal -->
-<div class="modal-overlay" id="editModal">
-  <div class="modal">
-    <div class="modal-title" id="modalTitle">목표 수정</div>
-    <div class="modal-desc" id="modalDesc">구체적이고 실천 가능한 행동을 적어보세요.</div>
-    <input type="text" id="modalInput" class="modal-input" maxlength="25" placeholder="내용을 입력하세요 (최대 25자)">
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="closeModal()">취소</button>
-      <button class="btn btn-primary" onclick="saveCellText()">저장하기</button>
-    </div>
-  </div>
-</div>
-
 <script>
-  // 9x9 layout structure
-  // Block indices: 0..8 (3x3 blocks). Center block is block 4.
-  // In block 4: center cell is main core (index 4, 4 in 9x9 -> coordinate 40 in flat 81 array).
-  // Sub-core positions in 9x9 coordinate:
-  // Center block: rows 3..5, cols 3..5.
-  // Flat indices for Sub-cores in center block: 30, 31, 32, 39, 40(Core), 41, 48, 49, 50
-  
-  // Mapping of sub-core coordinates in center block to the center of outer 8 blocks:
-  // Outer block centers:
-  // Block 0 center: row 1, col 1 -> index 10
-  // Block 1 center: row 1, col 4 -> index 13
-  // Block 2 center: row 1, col 7 -> index 16
-  // Block 3 center: row 4, col 1 -> index 37
-  // Block 4 center: row 4, col 4 -> index 40 (MAIN CORE)
-  // Block 5 center: row 4, col 7 -> index 43
-  // Block 6 center: row 7, col 1 -> index 64
-  // Block 7 center: row 7, col 4 -> index 67
-  // Block 8 center: row 7, col 7 -> index 70
-
-  const CORE_INDEX = 40;
-  const SUB_CORE_MAP = [
-    { centerBlockIndex: 30, outerCenterIndex: 10, label: "핵심영역 1" },
-    { centerBlockIndex: 31, outerCenterIndex: 13, label: "핵심영역 2" },
-    { centerBlockIndex: 32, outerCenterIndex: 16, label: "핵심영역 3" },
-    { centerBlockIndex: 39, outerCenterIndex: 37, label: "핵심영역 4" },
-    { centerBlockIndex: 41, outerCenterIndex: 43, label: "핵심영역 5" },
-    { centerBlockIndex: 48, outerCenterIndex: 64, label: "핵심영역 6" },
-    { centerBlockIndex: 49, outerCenterIndex: 67, label: "핵심영역 7" },
-    { centerBlockIndex: 50, outerCenterIndex: 70, label: "핵심영역 8" }
-  ];
-
-  let gridData = Array(81).fill("");
-  let currentEditingIndex = null;
-
-  function init() {
-    const saved = localStorage.getItem("carrot_mandalart_2027");
-    if (saved) {
-      try {
-        gridData = JSON.parse(saved);
-      } catch (e) {
-        console.error(e);
-      }
-    } else {
-      // Default placeholder starter
-      gridData[CORE_INDEX] = "2027 최고의 나";
-      SUB_CORE_MAP.forEach((item, idx) => {
-        const defaultNames = ["체력·건강", "커리어 성장", "재테크·자산", "자기계발", "멘탈 관리", "취미·휴식", "인간관계", "생활 루틴"];
-        gridData[item.centerBlockIndex] = defaultNames[idx];
-        gridData[item.outerCenterIndex] = defaultNames[idx];
-      });
-    }
-    renderGrid();
+  function formatWon(num) {
+    return Math.round(num).toLocaleString('ko-KR') + ' 원';
   }
 
-  function renderGrid() {
-    const container = document.getElementById("mandalart-grid");
-    container.innerHTML = "";
+  function setSalary(val) {
+    document.getElementById('grossSalary').value = val;
+    calculateSalary();
+  }
 
-    // Synchronize sub-cores
-    SUB_CORE_MAP.forEach(item => {
-      // Keep outer block centers synced with center block sub-cores
-      if (gridData[item.centerBlockIndex]) {
-        gridData[item.outerCenterIndex] = gridData[item.centerBlockIndex];
-      }
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+    
+    if (tab === 'calc') {
+      event.target.classList.add('active');
+      document.getElementById('tab-calc').style.display = 'block';
+    } else if (tab === 'raise') {
+      event.target.classList.add('active');
+      document.getElementById('tab-raise').style.display = 'block';
+      updateRaiseComparison();
+    } else if (tab === 'script') {
+      event.target.classList.add('active');
+      document.getElementById('tab-script').style.display = 'block';
+      generateScript();
+    }
+  }
+
+  function calculateTaxDetailed(taxableMonthly, dependents) {
+    // 간이세액표 근사 로직 (2026-2027 구간 추정)
+    let annualTaxable = taxableMonthly * 12;
+    let incomeTax = 0;
+    
+    if (annualTaxable <= 14000000) {
+      incomeTax = annualTaxable * 0.06;
+    } else if (annualTaxable <= 50000000) {
+      incomeTax = 840000 + (annualTaxable - 14000000) * 0.15;
+    } else if (annualTaxable <= 88000000) {
+      incomeTax = 6240000 + (annualTaxable - 50000000) * 0.24;
+    } else if (annualTaxable <= 150000000) {
+      incomeTax = 15360000 + (annualTaxable - 88000000) * 0.35;
+    } else {
+      incomeTax = 37060000 + (annualTaxable - 150000000) * 0.38;
+    }
+    
+    let monthlyTax = incomeTax / 12;
+    // 부양가족 공제 할인 (부양가족 1인당 약 5% 감면 효과)
+    if (dependents > 1) {
+      monthlyTax = monthlyTax * Math.max(0.6, (1 - (dependents - 1) * 0.08));
+    }
+    return Math.max(0, monthlyTax);
+  }
+
+  function calculateSalaryData(gross, nonTax, dep) {
+    const monthlyGross = gross / 12;
+    const taxable = Math.max(0, monthlyGross - nonTax);
+
+    // 국민연금: 기준소득월액 상한(약 617만원 가정)
+    const pensionBase = Math.min(Math.max(taxable, 390000), 6170000);
+    const pension = pensionBase * 0.045;
+
+    // 건강보험: 3.545%
+    const health = taxable * 0.03545;
+    // 장기요양: 건보료의 12.95%
+    const care = health * 0.1295;
+    // 고용보험: 0.9%
+    const employ = taxable * 0.009;
+
+    // 소득세 및 지방소득세
+    const tax = calculateTaxDetailed(taxable, dep);
+    const localTax = tax * 0.1;
+
+    const totalDeduction = pension + health + care + employ + tax + localTax;
+    const netMonthly = monthlyGross - totalDeduction;
+
+    return {
+      monthlyGross,
+      netMonthly,
+      pension,
+      health,
+      care,
+      employ,
+      tax,
+      localTax,
+      totalDeduction
+    };
+  }
+
+  function calculateSalary() {
+    const gross = parseFloat(document.getElementById('grossSalary').value) || 0;
+    const nonTax = parseFloat(document.getElementById('nonTaxable').value) || 0;
+    const dep = parseInt(document.getElementById('dependents').value, 10);
+
+    const res = calculateSalaryData(gross, nonTax, dep);
+
+    document.getElementById('netMonthly').textContent = formatWon(res.netMonthly);
+    document.getElementById('netAnnualSummary').textContent = 
+      `연간 실수령액 약 ${formatWon(res.netMonthly * 12)} (월 공제 합계 ${formatWon(res.totalDeduction)})`;
+
+    document.getElementById('row-pension').textContent = formatWon(res.pension);
+    document.getElementById('row-health').textContent = formatWon(res.health);
+    document.getElementById('row-care').textContent = formatWon(res.care);
+    document.getElementById('row-employ').textContent = formatWon(res.employ);
+    document.getElementById('row-tax').textContent = formatWon(res.tax);
+    document.getElementById('row-localTax').textContent = formatWon(res.localTax);
+    document.getElementById('row-totalDeduction').textContent = formatWon(res.totalDeduction);
+  }
+
+  function updateRaiseComparison() {
+    const gross = parseFloat(document.getElementById('grossSalary').value) || 0;
+    const nonTax = parseFloat(document.getElementById('nonTaxable').value) || 0;
+    const dep = parseInt(document.getElementById('dependents').value, 10);
+
+    document.getElementById('currentSalaryLabel').textContent = `${(gross / 10000).toLocaleString()}만 원`;
+
+    const baseRes = calculateSalaryData(gross, nonTax, dep);
+    const rates = [3, 5, 8, 10, 15, 20];
+    const grid = document.getElementById('compareGrid');
+    grid.innerHTML = '';
+
+    rates.forEach(rate => {
+      const nextGross = gross * (1 + rate / 100);
+      const nextRes = calculateSalaryData(nextGross, nonTax, dep);
+      const monthlyDiff = nextRes.netMonthly - baseRes.netMonthly;
+
+      const card = document.createElement('div');
+      card.className = 'compare-item';
+      card.innerHTML = `
+        <div class="compare-rate">+${rate}% 인상 시</div>
+        <div class="compare-gross">${(nextGross / 10000).toFixed(0)}만 원</div>
+        <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 6px;">월 ${formatWon(nextRes.netMonthly)}</div>
+        <div class="compare-diff">실입금 +월 ${formatWon(monthlyDiff)}</div>
+      `;
+      grid.appendChild(card);
     });
-
-    let filledCount = 0;
-
-    for (let i = 0; i < 81; i++) {
-      const cell = document.createElement("div");
-      cell.className = "cell";
-      cell.dataset.index = i;
-
-      const isCore = (i === CORE_INDEX);
-      const isSubCore = SUB_CORE_MAP.some(s => s.centerBlockIndex === i || s.outerCenterIndex === i);
-
-      if (isCore) {
-        cell.classList.add("center-core");
-      } else if (isSubCore) {
-        cell.classList.add("sub-core");
-      }
-
-      const text = gridData[i] || "";
-      if (text.trim() !== "") filledCount++;
-
-      const span = document.createElement("span");
-      span.className = "cell-text";
-      span.innerText = text;
-      cell.appendChild(span);
-
-      cell.onclick = () => openModal(i);
-      container.appendChild(cell);
-    }
-
-    // Update Progress
-    const totalEditable = 65; // 1 Main + 8 Sub-core + 56 Action tasks
-    // Count unique content
-    let progressPercent = Math.min(100, Math.round((filledCount / 65) * 100));
-    document.getElementById("progress-bar").style.width = progressPercent + "%";
-    document.getElementById("progress-label").innerText = `작성 진행도 ${filledCount} / 65칸 (${progressPercent}%)`;
-    
-    // Save to local storage
-    localStorage.setItem("carrot_mandalart_2027", JSON.stringify(gridData));
   }
 
-  function openModal(index) {
-    currentEditingIndex = index;
-    const modal = document.getElementById("editModal");
-    const input = document.getElementById("modalInput");
-    const title = document.getElementById("modalTitle");
-    const desc = document.getElementById("modalDesc");
+  function generateScript() {
+    const gross = parseFloat(document.getElementById('grossSalary').value) || 0;
+    const role = document.getElementById('roleInput').value || '담당 직무';
+    const ach = document.getElementById('achievementInput').value || '목표 초과 달성 및 기여';
+    const next10Gross = (gross * 1.1 / 10000).toFixed(0);
 
-    if (index === CORE_INDEX) {
-      title.innerText = "🎯 2027 최종 핵심 목표 설정";
-      desc.innerText = "한 해 동안 모든 행동의 중심이 될 가장 큰 목표를 적어주세요.";
-    } else if (SUB_CORE_MAP.some(s => s.centerBlockIndex === index || s.outerCenterIndex === index)) {
-      title.innerText = "🌿 핵심 분야 설정";
-      desc.innerText = "이 분야를 설정하면 외곽 블록의 중심 제목도 함께 연동됩니다.";
-    } else {
-      title.innerText = "✍️ 세부 실천 행동 지침";
-      desc.innerText = "매일 또는 매주 실천할 수 있는 행동을 적어보세요.";
-    }
+    const text = `제목: [면담 요청] 2027년도 연봉 및 업무 성과 논의의 건 (${role} OOO)
 
-    input.value = gridData[index] || "";
-    modal.style.display = "flex";
-    setTimeout(() => input.focus(), 50);
+안녕하세요, 팀장님(리더님).
+한 해 동안 팀의 목표 달성을 위해 든든히 이끌어주셔서 진심으로 감사드립니다.
+
+올 한 해 저는 ${role}로서 다음과 같은 핵심 기여를 완수하였습니다:
+- 주요 성과: ${ach}
+- 팀의 비즈니스 목표에 부합하는 성과를 안정적으로 리드함
+
+이에 따라 다가오는 2027년도에는 보다 확장된 역할과 책임(R&R)을 수행하고자 하며, 
+기존 연봉 대비 성과가 충실히 반영된 연봉(희망 구간: 약 ${next10Gross}만 원 선)으로의 조정을 요청드리고자 합니다.
+
+팀장님의 편하신 일정에 15~20분가량 성과 리뷰 및 향후 방향성에 대해 상의드릴 수 있다면 감사하겠습니다.
+일정을 회신해 주시면 차분히 준비하여 참석하겠습니다.
+
+감사합니다.
+OOO 드림`;
+
+    document.getElementById('scriptContent').textContent = text;
   }
 
-  function closeModal() {
-    document.getElementById("editModal").style.display = "none";
-    currentEditingIndex = null;
+  function copyScript() {
+    const content = document.getElementById('scriptContent').textContent;
+    navigator.clipboard.writeText(content).then(() => {
+      const toast = document.getElementById('copiedToast');
+      toast.style.display = 'inline';
+      setTimeout(() => { toast.style.display = 'none'; }, 2500);
+    });
   }
 
-  function saveCellText() {
-    if (currentEditingIndex === null) return;
-    const val = document.getElementById("modalInput").value.trim();
-    gridData[currentEditingIndex] = val;
-
-    // Check if it's sub-core in center block or outer center
-    const subMap = SUB_CORE_MAP.find(s => s.centerBlockIndex === currentEditingIndex || s.outerCenterIndex === currentEditingIndex);
-    if (subMap) {
-      gridData[subMap.centerBlockIndex] = val;
-      gridData[subMap.outerCenterIndex] = val;
-    }
-
-    closeModal();
-    renderGrid();
-  }
-
-  document.getElementById("modalInput").addEventListener("keydown", function(e) {
-    if (e.key === "Enter") {
-      saveCellText();
-    } else if (e.key === "Escape") {
-      closeModal();
-    }
-  });
-
-  function clearAll() {
-    if (confirm("작성 중인 모든 만다라트 내용이 초기화됩니다. 계속할까요?")) {
-      gridData = Array(81).fill("");
-      renderGrid();
-    }
-  }
-
-  function loadPreset(type) {
-    if (!confirm("현재 작성된 내용 대신 프리셋을 불러올까요?")) return;
-    
-    if (type === 'career') {
-      gridData = Array(81).fill("");
-      gridData[CORE_INDEX] = "연봉 20% 인상 & 이직";
-      const subs = ["업무 전문성", "공인 자격증", "사이드 프로젝트", "비즈니스 영어", "이력서/포트폴리오", "네트워킹", "체력 관리", "멘탈 케어"];
-      SUB_CORE_MAP.forEach((item, idx) => {
-        gridData[item.centerBlockIndex] = subs[idx];
-        gridData[item.outerCenterIndex] = subs[idx];
-      });
-      // some tasks
-      gridData[0] = "주 1권 직무 도서"; gridData[1] = "업무 템플릿화"; gridData[2] = "핵심성과 수치화";
-      gridData[9] = "분기별 회고 작성"; gridData[11] = "사내 세미나 발표";
-    } else if (type === 'money') {
-      gridData = Array(81).fill("");
-      gridData[CORE_INDEX] = "순자산 1억 달성";
-      const subs = ["월 저축 150만", "고정지출 다이어트", "미국 배당주 적립", "절세·ISA 계좌", "부수입 창출", "금융 지식 독서", "무지출 챌린지", "신용점수 950+"];
-      SUB_CORE_MAP.forEach((item, idx) => {
-        gridData[item.centerBlockIndex] = subs[idx];
-        gridData[item.outerCenterIndex] = subs[idx];
-      });
-      gridData[0] = "선저축 후지출 루틴"; gridData[1] = "청년도약계좌 완납"; gridData[2] = "비상금 500만 확보";
-    }
-    renderGrid();
-  }
-
-  window.addEventListener('DOMContentLoaded', init);
+  // 초기 실행
+  calculateSalary();
 </script>
 
 <div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
