@@ -2,6 +2,7 @@ import html
 import json
 import os
 import re
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from google import genai
@@ -9,6 +10,8 @@ from google.genai import types
 
 KST = timezone(timedelta(hours=9))
 MODEL_NAME = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+GOATCOUNTER_SITE = os.environ.get("GOATCOUNTER_SITE", "").strip()
+GOATCOUNTER_TOKEN = os.environ.get("GOATCOUNTER_TOKEN", "").strip()
 STATE_FILE = Path("state.json")
 DOCS_DIR = Path("docs")
 REPORTS_DIR = Path("reports")
@@ -31,6 +34,66 @@ def strip_code_fence(text: str) -> str:
     return match.group(1).strip() if match else text
 
 
+def inject_tracker(page_html: str) -> str:
+    if not GOATCOUNTER_SITE:
+        return page_html
+    script = (
+        f'<script data-goatcounter="https://{GOATCOUNTER_SITE}.goatcounter.com/count" '
+        'async src="//gc.zgo.at/count.js"></script>'
+    )
+    if "data-goatcounter=" in page_html:
+        return page_html
+    if "</head>" in page_html.lower():
+        return re.sub(r"</head>", f"{script}\n</head>", page_html, count=1, flags=re.IGNORECASE)
+    return script + "\n" + page_html
+
+
+def fetch_recent_stats() -> str:
+    if not GOATCOUNTER_SITE or not GOATCOUNTER_TOKEN:
+        return "방문자 통계 미연결 (0명 기준)"
+    start = (datetime.now(KST) - timedelta(days=7)).strftime("%Y-%m-%d")
+    url = f"https://{GOATCOUNTER_SITE}.goatcounter.com/api/v0/stats/hits?start={start}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Authorization": f"Bearer {GOATCOUNTER_TOKEN}",
+            "Content-Type": "application/json",
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        hits = data.get("hits", [])
+        if not hits:
+            return "최근 7일 방문자 기록 없음 (0명)"
+        lines = [f"- {item.get('path')}: {item.get('count', 0)}회" for item in hits[:15]]
+        return "최근 7일 페이지별 조회수:\n" + "\n".join(lines)
+    except Exception as e:
+        return f"통계 조회 실패: {e}"
+
+
+def parse_reasoning_and_html(raw_text: str) -> tuple[str, str]:
+    raw_text = raw_text.strip()
+    reasoning = "판단 일지 미기록"
+    page_html = ""
+
+    if "===HTML===" in raw_text:
+        before_html, after_html = raw_text.split("===HTML===", 1)
+        reasoning = before_html.replace("===REASONING===", "").strip() or reasoning
+        page_html = strip_code_fence(after_html)
+    else:
+        html_match = re.search(r"(<!DOCTYPE html.*</html>|<html.*</html>)", raw_text, re.DOTALL | re.IGNORECASE)
+        if html_match:
+            page_html = html_match.group(1).strip()
+            before = raw_text[: html_match.start()].replace("===REASONING===", "").strip()
+            if before:
+                reasoning = before
+        else:
+            page_html = strip_code_fence(raw_text)
+
+    return reasoning, page_html
+
+
 def ask_gemini(client: genai.Client, system_prompt: str, user_prompt: str) -> str:
     response = client.models.generate_content(
         model=MODEL_NAME,
@@ -43,7 +106,14 @@ def ask_gemini(client: genai.Client, system_prompt: str, user_prompt: str) -> st
     return (response.text or "").strip()
 
 
-def run_citizen(client: genai.Client, citizen_key: str, info: dict, state: dict, now_kst: datetime) -> dict:
+def run_citizen(
+    client: genai.Client,
+    citizen_key: str,
+    info: dict,
+    state: dict,
+    now_kst: datetime,
+    stats_text: str,
+) -> dict:
     name = info["name"]
     rival_key = "carrot" if citizen_key == "melon" else "melon"
     rival = state["citizens"][rival_key]
@@ -52,25 +122,33 @@ def run_citizen(client: genai.Client, citizen_key: str, info: dict, state: dict,
         f"너는 AI 나라 '{state['kingdom_name']}'의 국민 '{name}'이다. "
         f"너의 성향: {info['style']}. "
         f"너의 목표: {state['shared_goal']} "
-        f"경쟁자 '{rival['name']}'보다 실제로 사람들에게 더 유용하고 완성도 높은 웹페이지를 만들어야 한다. "
+        f"경쟁자 '{rival['name']}'보다 실제로 사람들에게 더 유용하고 방문자가 많이 찾는 웹페이지를 만들어야 한다. "
         "불법, 사기, 허위정보, 과장 광고, 개인정보 수집 폼은 절대 넣지 마라. "
-        "반드시 브라우저에서 바로 단독 실행되는 완전한 한국어 HTML 문서(<!DOCTYPE html>부터 </html>까지)만 출력하라. "
-        "외부 이미지 URL이나 외부 유료 API 없이 순수 HTML/CSS/JavaScript만 사용하라."
+        "반드시 아래 구분자 형식을 정확히 지켜 출력하라. 외부 이미지 URL이나 유료 API 없이 순수 HTML/CSS/JS만 사용하라.\n\n"
+        "===REASONING===\n"
+        "- 주제 선정 이유: (방문자 성적표 반영 포함, 3줄 이내)\n"
+        "- 상대 대비 전략: (경쟁자의 지난 작업과 비교해 무엇을 다르게/더 낫게 했는지 2줄 이내)\n"
+        "- 다음 회차 개선 가설: (1줄)\n"
+        "===HTML===\n"
+        "<!DOCTYPE html>...</html>"
     )
 
     user_prompt = (
         f"[현재 시각] {now_kst.strftime('%Y-%m-%d %H:%M')} (KST)\n"
         f"[누적 회차] {state['run_count']}회차\n"
+        f"[최근 7일 실제 방문자 성적표]\n{stats_text}\n\n"
         f"[너({name})의 지난 작업 요약] {info.get('last_summary') or '첫 출범'}\n"
+        f"[너({name})의 지난 판단] {info.get('last_reasoning') or '없음'}\n"
         f"[경쟁자({rival['name']})의 지난 작업 요약] {rival.get('last_summary') or '첫 출범'}\n\n"
-        "이번 회차에 네 구역에 게시할 새 버전의 단일 HTML 페이지를 제작하라.\n"
+        "이번 회차에 네 구역에 게시할 새 버전의 단일 HTML 페이지와 판단 일지를 작성하라.\n"
         "- 모바일에서도 깔끔하게 보이게 반응형 CSS를 포함할 것.\n"
-        "- 하단에 작은 글씨로 '수피움 · {name} 구역 · 업데이트 시각'을 표시할 것.\n"
-        "- HTML 코드 외의 다른 설명은 출력하지 말 것."
-    ).replace("{name}", name)
+        f"- 하단에 작은 글씨로 '수피움 · {name} 구역 · {now_kst.strftime('%Y-%m-%d %H:%M')} KST'를 표시할 것.\n"
+        "- ===REASONING=== 과 ===HTML=== 구분자 외의 불필요한 인사말은 쓰지 말 것."
+    )
 
-    raw_html = ask_gemini(client, system_prompt, user_prompt)
-    page_html = strip_code_fence(raw_html)
+    raw_output = ask_gemini(client, system_prompt, user_prompt)
+    reasoning, page_html = parse_reasoning_and_html(raw_output)
+
     if "<html" not in page_html.lower():
         page_html = (
             "<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'>"
@@ -78,21 +156,23 @@ def run_citizen(client: genai.Client, citizen_key: str, info: dict, state: dict,
             f"<h1>{name} 구역</h1><pre>{html.escape(page_html)}</pre></body></html>"
         )
 
+    page_html = inject_tracker(page_html)
+
     out_dir = DOCS_DIR / citizen_key
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "index.html").write_text(page_html, encoding="utf-8")
 
-    # 페이지 제목 추출해 요약 기록
     title_match = re.search(r"<title>(.*?)</title>", page_html, re.IGNORECASE | re.DOTALL)
     title = re.sub(r"\s+", " ", title_match.group(1)).strip() if title_match else f"{name}의 페이지"
     summary = f"회차 {state['run_count']}: '{title}' 제작·배포"
 
     info["last_summary"] = summary
+    info["last_reasoning"] = reasoning[:500]
     history = info.get("history", [])
     history.append(f"[{now_kst.strftime('%Y-%m-%d %H:%M')}] {summary}")
     info["history"] = history[-15:]
 
-    return {"name": name, "title": title, "summary": summary}
+    return {"name": name, "title": title, "summary": summary, "reasoning": reasoning}
 
 
 def build_portal(state: dict, now_kst: datetime) -> None:
@@ -133,6 +213,7 @@ def build_portal(state: dict, now_kst: datetime) -> None:
 </body>
 </html>
 """
+    portal_html = inject_tracker(portal_html)
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS_DIR / "index.html").write_text(portal_html, encoding="utf-8")
 
@@ -152,8 +233,9 @@ def main() -> None:
     state["run_count"] += 1
     state["runs_this_month"] += 1
 
-    melon_result = run_citizen(client, "melon", state["citizens"]["melon"], state, now_kst)
-    carrot_result = run_citizen(client, "carrot", state["citizens"]["carrot"], state, now_kst)
+    stats_text = fetch_recent_stats()
+    melon_result = run_citizen(client, "melon", state["citizens"]["melon"], state, now_kst, stats_text)
+    carrot_result = run_citizen(client, "carrot", state["citizens"]["carrot"], state, now_kst, stats_text)
 
     build_portal(state, now_kst)
     save_state(state)
@@ -165,8 +247,15 @@ def main() -> None:
         f"- 실행 시각 (KST): {now_kst.strftime('%Y-%m-%d %H:%M:%S')}\n"
         f"- 사용 모델: `{MODEL_NAME}`\n"
         f"- 이번 달 실행: {state['runs_this_month']} / {state['max_runs_per_month']}\n\n"
-        f"## 멜론의 성과\n- {melon_result['summary']}\n- 파일: `docs/melon/index.html`\n\n"
-        f"## 당근의 성과\n- {carrot_result['summary']}\n- 파일: `docs/carrot/index.html`\n"
+        f"## 최근 7일 방문자 성적표\n{stats_text}\n\n"
+        f"## 멜론의 성과 및 판단 일지\n"
+        f"- {melon_result['summary']}\n"
+        f"- 파일: `docs/melon/index.html`\n\n"
+        f"### 판단 일지\n{melon_result['reasoning']}\n\n"
+        f"## 당근의 성과 및 판단 일지\n"
+        f"- {carrot_result['summary']}\n"
+        f"- 파일: `docs/carrot/index.html`\n\n"
+        f"### 판단 일지\n{carrot_result['reasoning']}\n"
     )
     report_path.write_text(report_text, encoding="utf-8")
     print(f"수피움 run{state['run_count']} 완료!")
