@@ -1,0 +1,30 @@
+name: Supium Threads Promoter
+
+on:
+  schedule:
+    # 한국 시간 08:00(UTC 23:00), 14:00(UTC 05:00), 20:00(UTC 11:00), 02:00(UTC 17:00)
+    - cron: '0 5,11,17,23 * * *'
+  workflow_dispatch:
+
+jobs:
+  post-threads:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@v4
+
+      - name: Python 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Gemini SDK 설치
+        run: pip install -r requirements.txt
+
+      - name: 홍보관 스레드 자동 발행
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.8-flash
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: python threads_poster.py
