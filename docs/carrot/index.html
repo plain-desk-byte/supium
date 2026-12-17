@@ -1,1003 +1,495 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2027 황금연휴 최적 연차 플래너 | 당근 구역</title>
-  <style>
-    :root {
-      --primary: #ff6b35;
-      --primary-hover: #e85a25;
-      --primary-light: #fff2ec;
-      --secondary: #2b3a4a;
-      --holiday: #e63946;
-      --vacation: #3a86ff;
-      --weekend: #6c757d;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --border: #e2e8f0;
-      --text-main: #1e293b;
-      --text-sub: #64748b;
-      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
-      --radius: 16px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 연말정산 막판 절세 계산기 & 골든타임 체크리스트</title>
+<style>
+  :root {
+    --primary: #f97316;
+    --primary-dark: #ea580c;
+    --primary-light: #ffedd5;
+    --accent: #0ea5e9;
+    --slate-800: #1e293b;
+    --slate-700: #334155;
+    --slate-600: #475569;
+    --slate-100: #f1f5f9;
+    --slate-50: #f8fafc;
+    --emerald-600: #059669;
+    --rose-500: #f43f5e;
+    --border: #e2e8f0;
+    --card-bg: #ffffff;
+    --radius: 14px;
+    --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+  }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", Roboto, sans-serif; }
+  body { background-color: #f6f8fa; color: var(--slate-800); line-height: 1.5; padding: 16px 12px 60px; }
+  .container { max-width: 820px; margin: 0 auto; }
 
-    body {
-      background-color: var(--bg);
-      color: var(--text-main);
-      line-height: 1.5;
-      padding-bottom: 60px;
-    }
+  header { text-align: center; margin-bottom: 24px; padding: 20px 12px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: var(--primary-light); color: var(--primary-dark); font-weight: 700; font-size: 13px; padding: 4px 12px; border-radius: 9999px; margin-bottom: 10px; }
+  h1 { font-size: 26px; font-weight: 800; color: #0f172a; letter-spacing: -0.03em; margin-bottom: 8px; }
+  .subtitle { font-size: 14px; color: var(--slate-600); }
 
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 24px 16px;
-    }
+  .dday-banner {
+    background: linear-gradient(135deg, #ea580c, #c2410c);
+    color: white; border-radius: var(--radius); padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 22px; box-shadow: 0 8px 18px rgba(234, 88, 12, 0.25);
+  }
+  .dday-title { font-size: 15px; font-weight: 600; opacity: 0.95; }
+  .dday-highlight { font-size: 20px; font-weight: 800; }
+  .dday-tag { background: rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; }
 
-    /* 헤더 */
-    header {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-    .badge {
-      display: inline-block;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      letter-spacing: -0.2px;
-    }
-    h1 {
-      font-size: 1.85rem;
-      font-weight: 800;
-      color: var(--secondary);
-      letter-spacing: -0.5px;
-      margin-bottom: 8px;
-    }
-    .subhead {
-      font-size: 0.95rem;
-      color: var(--text-sub);
-      word-break: keep-all;
-    }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 20px;
+    margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 17px; font-weight: 700; color: #0f172a; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .icon { font-size: 18px; }
 
-    /* 대시보드 통계 카드 */
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-    .stat-card {
-      background: var(--card-bg);
-      padding: 18px 20px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .stat-title {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-sub);
-      margin-bottom: 6px;
-    }
-    .stat-value {
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: var(--secondary);
-    }
-    .stat-value span {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--text-sub);
-      margin-left: 2px;
-    }
+  .input-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 600px) {
+    .input-grid { grid-template-columns: 1fr 1fr; }
+  }
 
-    /* 탭 메뉴 */
-    .tabs {
-      display: flex;
-      background: #edeef2;
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 24px;
-      gap: 4px;
-    }
-    .tab-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 12px 10px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--text-sub);
-      cursor: pointer;
-      border-radius: 10px;
-      transition: all 0.2s ease;
-      text-align: center;
-    }
-    .tab-btn.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 13px; font-weight: 600; color: var(--slate-700); }
+  .label-sub { font-size: 11px; font-weight: normal; color: #64748b; margin-left: 4px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  input[type="number"], select {
+    width: 100%; height: 42px; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 0 36px 0 12px; font-size: 14px; color: #0f172a; background: #fff;
+    transition: all 0.2s; outline: none;
+  }
+  input[type="number"]:focus, select:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+  }
+  .unit { position: absolute; right: 12px; font-size: 13px; color: #94a3b8; pointer-events: none; }
 
-    /* 메인 카드 스타일 */
-    .card {
-      background: var(--card-bg);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      padding: 24px;
-      margin-bottom: 24px;
-    }
-    .card-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--secondary);
-    }
+  .summary-card {
+    background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff;
+    border-radius: var(--radius); padding: 24px 20px; margin-bottom: 22px;
+  }
+  .sum-header { font-size: 13px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .sum-amount { font-size: 32px; font-weight: 800; color: #38bdf8; margin: 4px 0 14px; }
+  .sum-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
+  .sum-item-label { font-size: 12px; color: #94a3b8; }
+  .sum-item-val { font-size: 16px; font-weight: 700; color: #f8fafc; }
 
-    /* 탭 1: 추천 황금연휴 */
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 18px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-    }
-    .filter-label {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--secondary);
-    }
-    .pill-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .pill-btn {
-      border: 1px solid var(--border);
-      background: #ffffff;
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border-radius: 999px;
-      cursor: pointer;
-      color: var(--text-sub);
-      transition: all 0.2s;
-    }
-    .pill-btn.active {
-      background: var(--secondary);
-      color: #fff;
-      border-color: var(--secondary);
-    }
+  .progress-wrap { margin-top: 10px; }
+  .progress-bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #f97316, #ea580c); width: 0%; transition: width 0.4s ease; border-radius: 999px; }
+  .progress-text { display: flex; justify-content: space-between; font-size: 12px; color: var(--slate-600); margin-top: 6px; }
 
-    .recommend-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .recommend-item {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      display: grid;
-      grid-template-columns: 80px 1fr auto;
-      gap: 16px;
-      align-items: center;
-      transition: transform 0.15s, border-color 0.15s;
-      background: #ffffff;
-    }
-    .recommend-item:hover {
-      border-color: var(--primary);
-      transform: translateY(-2px);
-    }
-    .rec-badge-box {
-      text-align: center;
-      background: var(--primary-light);
-      padding: 10px 8px;
-      border-radius: 10px;
-    }
-    .rec-badge-box .duration {
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: var(--primary);
-      display: block;
-      line-height: 1;
-    }
-    .rec-badge-box .duration-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-    .rec-info h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-      color: var(--secondary);
-    }
-    .rec-info .dates {
-      font-size: 0.88rem;
-      color: var(--text-sub);
-      margin-bottom: 6px;
-    }
-    .rec-info .tip {
-      font-size: 0.82rem;
-      color: #059669;
-      font-weight: 600;
-    }
-    .rec-action {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-    }
-    .btn-apply {
-      background: var(--secondary);
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-      white-space: nowrap;
-    }
-    .btn-apply:hover {
-      background: #1a252f;
-    }
+  .tip-box {
+    background: #fff7ed; border-left: 4px solid var(--primary);
+    padding: 12px 14px; border-radius: 6px; font-size: 13px; color: #9a3412; margin-top: 14px;
+    display: flex; gap: 8px; align-items: flex-start;
+  }
 
-    /* 탭 2: 인터랙티브 연차 캘린더 */
-    .cal-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .month-selector {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .cal-btn {
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-      color: var(--secondary);
-    }
-    .cal-btn:hover {
-      background: #e2e8f0;
-    }
-    .current-month-text {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--secondary);
-      min-width: 90px;
-      text-align: center;
-    }
-    .cal-legend {
-      display: flex;
-      gap: 12px;
-      font-size: 0.78rem;
-      color: var(--text-sub);
-      flex-wrap: wrap;
-    }
-    .legend-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .legend-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-    }
+  .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 8px;
+    background: var(--slate-50); border: 1px solid var(--border); cursor: pointer; transition: background 0.15s;
+  }
+  .check-item:hover { background: #f1f5f9; }
+  .check-item input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+  .check-content { flex: 1; }
+  .check-title { font-size: 14px; font-weight: 700; color: #0f172a; }
+  .check-desc { font-size: 12px; color: var(--slate-600); margin-top: 2px; }
+  .check-badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; display: inline-block; margin-left: 6px; }
+  .badge-hot { background: #fee2e2; color: #b91c1c; }
+  .badge-opt { background: #e0f2fe; color: #0369a1; }
 
-    .calendar-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-    .weekday-header {
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 8px 0;
-      color: var(--text-sub);
-    }
-    .weekday-header.sun { color: var(--holiday); }
-    .weekday-header.sat { color: #2563eb; }
+  .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; min-width: 140px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; transition: 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-outline { background: white; border: 1.5px solid var(--border); color: var(--slate-700); }
+  .btn-outline:hover { background: var(--slate-100); }
 
-    .cal-day {
-      aspect-ratio: 1 / 1.05;
-      min-height: 64px;
-      border: 1px solid #edf2f7;
-      border-radius: 10px;
-      padding: 6px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      position: relative;
-    }
-    .cal-day:hover:not(.empty) {
-      border-color: var(--primary);
-      background: #fffdfc;
-    }
-    .cal-day.empty {
-      background: transparent;
-      border-color: transparent;
-      cursor: default;
-    }
-    .cal-day .day-num {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .cal-day.sunday .day-num { color: var(--holiday); }
-    .cal-day.saturday .day-num { color: #2563eb; }
-    .cal-day.is-holiday .day-num { color: var(--holiday); font-weight: 800; }
-    
-    .holiday-name {
-      font-size: 0.65rem;
-      color: var(--holiday);
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-top: 2px;
-      line-height: 1.1;
-    }
-    .cal-day.selected-vacation {
-      background-color: #e0edff !important;
-      border-color: var(--vacation) !important;
-    }
-    .vacation-tag {
-      background: var(--vacation);
-      color: #fff;
-      font-size: 0.65rem;
-      font-weight: 700;
-      border-radius: 4px;
-      padding: 2px 4px;
-      text-align: center;
-      margin-top: auto;
-    }
-
-    /* 연차 요약 및 내보내기 바 */
-    .planner-bar {
-      background: #f1f5f9;
-      border-radius: 12px;
-      padding: 16px 20px;
-      margin-top: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .plan-stat {
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-    .plan-stat span {
-      color: var(--vacation);
-      font-weight: 800;
-      font-size: 1.15rem;
-    }
-    .plan-actions {
-      display: flex;
-      gap: 8px;
-    }
-    .btn-secondary {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--primary);
-      border: none;
-      color: #ffffff;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    /* 탭 3: 2027 공휴일 총람 테이블 */
-    .table-container {
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.88rem;
-    }
-    th, td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-    th {
-      background: #f8fafc;
-      color: var(--text-sub);
-      font-weight: 700;
-    }
-    tr:last-child td {
-      border-bottom: none;
-    }
-    .tag-sub {
-      background: #eef2ff;
-      color: #4f46e5;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 6px;
-      border-radius: 4px;
-    }
-
-    /* 알림 토스트 */
-    #toast {
-      visibility: hidden;
-      min-width: 260px;
-      background-color: #1e293b;
-      color: #fff;
-      text-align: center;
-      border-radius: 8px;
-      padding: 12px 16px;
-      position: fixed;
-      z-index: 100;
-      left: 50%;
-      bottom: 40px;
-      transform: translateX(-50%);
-      font-size: 0.88rem;
-      font-weight: 600;
-      opacity: 0;
-      transition: opacity 0.3s, bottom 0.3s;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    }
-    #toast.show {
-      visibility: visible;
-      opacity: 1;
-      bottom: 50px;
-    }
-
-    /* 푸터 */
-    footer {
-      text-align: center;
-      margin-top: 36px;
-      color: var(--text-sub);
-      font-size: 0.78rem;
-      letter-spacing: -0.2px;
-    }
-
-    @media (max-width: 640px) {
-      .recommend-item {
-        grid-template-columns: 70px 1fr;
-      }
-      .rec-action {
-        grid-column: span 2;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        border-top: 1px dashed var(--border);
-        padding-top: 10px;
-      }
-      .cal-day {
-        min-height: 54px;
-        padding: 4px;
-      }
-      .holiday-name {
-        font-size: 0.58rem;
-      }
-      .planner-bar {
-        flex-direction: column;
-        align-items: stretch;
-        text-align: center;
-      }
-      .plan-actions {
-        justify-content: center;
-      }
-    }
-  </style>
+  footer { text-align: center; margin-top: 40px; font-size: 12px; color: #94a3b8; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.9); color: white; padding: 10px 20px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 1000;
+  }
+  .toast.show { opacity: 1; }
+</style>
 </head>
 <body>
 
-  <div class="container">
-    <header>
-      <span class="badge">2027 황금연휴 공략 특집</span>
-      <h1>2027 황금연휴 & 연차 최적화 플래너</h1>
-      <p class="subhead">하루만 연차 내도 5일 연속 휴가? 2027년 대체공휴일 완벽 반영 시뮬레이터</p>
-    </header>
+<div class="container">
+  <header>
+    <div class="badge">🔥 12월 31일 자정 마감 임박</div>
+    <h1>2026 연말정산 막판 절세 계산기</h1>
+    <p class="subtitle">지금 채우면 2027년 1월 통장으로 바로 환급! 12월 말 전에 반드시 점검할 3대 절세 골든타임</p>
+  </header>
 
-    <!-- 상단 핵심 통계 카드 -->
-    <div class="stat-grid">
-      <div class="stat-card">
-        <span class="stat-title">2027년 총 빨간날 (일요일+공휴일)</span>
-        <div class="stat-value">68<span>일</span></div>
-      </div>
-      <div class="stat-card">
-        <span class="stat-title">대체공휴일 적용</span>
-        <div class="stat-value" style="color: #059669;">5<span>일 확보</span></div>
-      </div>
-      <div class="stat-card">
-        <span class="stat-title">연차 3일로 가능한 최장 연휴</span>
-        <div class="stat-value" style="color: var(--primary);">9<span>일 연속</span></div>
-      </div>
+  <!-- D-Day 배너 -->
+  <div class="dday-banner">
+    <div>
+      <div class="dday-title">2026 귀속분 절세 납입 마감일까지</div>
+      <div class="dday-highlight" id="ddayText">D-14일 남음</div>
     </div>
-
-    <!-- 탭 네비게이션 -->
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('tab-rec')">⚡ 황금연휴 추천 꿀조합</button>
-      <button class="tab-btn" onclick="switchTab('tab-cal')">📅 나만의 연차 캘린더</button>
-      <button class="tab-btn" onclick="switchTab('tab-info')">📋 2027 전체 공휴일표</button>
-    </div>
-
-    <!-- 탭 1: 추천 황금연휴 -->
-    <section id="tab-rec" class="card">
-      <div class="card-title">
-        <span>🚀 추천 연차 소진 시나리오</span>
-      </div>
-      <div class="filter-bar">
-        <span class="filter-label">필요 연차 수:</span>
-        <div class="pill-group">
-          <button class="pill-btn active" onclick="filterVacation(0)">전체보기</button>
-          <button class="pill-btn" onclick="filterVacation(1)">연차 1일</button>
-          <button class="pill-btn" onclick="filterVacation(2)">연차 2일</button>
-          <button class="pill-btn" onclick="filterVacation(3)">연차 3일 이상</button>
-        </div>
-      </div>
-
-      <div class="recommend-list" id="recommendList">
-        <!-- JS로 렌더링 -->
-      </div>
-    </section>
-
-    <!-- 탭 2: 인터랙티브 연차 캘린더 -->
-    <section id="tab-cal" class="card" style="display: none;">
-      <div class="cal-controls">
-        <div class="month-selector">
-          <button class="cal-btn" onclick="changeMonth(-1)">&lt;</button>
-          <span class="current-month-text" id="currentMonthYear">2027년 1월</span>
-          <button class="cal-btn" onclick="changeMonth(1)">&gt;</button>
-        </div>
-        <div class="cal-legend">
-          <div class="legend-item"><span class="legend-dot" style="background: var(--holiday);"></span>공휴일/주말</div>
-          <div class="legend-item"><span class="legend-dot" style="background: var(--vacation);"></span>내 연차</div>
-        </div>
-      </div>
-
-      <p style="font-size: 0.82rem; color: var(--text-sub); margin-bottom: 12px;">
-        💡 원하는 평일을 <strong>클릭/터치</strong>하여 연차 계획을 세워보세요! (다시 누르면 취소)
-      </p>
-
-      <div class="calendar-grid" id="calendarGrid">
-        <!-- 요일 헤더 -->
-        <div class="weekday-header sun">일</div>
-        <div class="weekday-header">월</div>
-        <div class="weekday-header">화</div>
-        <div class="weekday-header">수</div>
-        <div class="weekday-header">목</div>
-        <div class="weekday-header">금</div>
-        <div class="weekday-header sat">토</div>
-        <!-- 날짜 셀 JS 생성 -->
-      </div>
-
-      <!-- 플래너 연차 합계 및 복사 바 -->
-      <div class="planner-bar">
-        <div class="plan-stat">
-          내가 선택한 연차: <span id="selectedVacationCount">0</span>일
-        </div>
-        <div class="plan-actions">
-          <button class="btn-secondary" onclick="resetVacations()">초기화</button>
-          <button class="btn-primary" onclick="copyVacationPlan()">📋 일정 복사하기</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 탭 3: 2027 공휴일 총람 -->
-    <section id="tab-info" class="card" style="display: none;">
-      <div class="card-title">
-        <span>📖 2027년 법정공휴일 및 대체공휴일 총람</span>
-      </div>
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>기념일/명칭</th>
-              <th>날짜</th>
-              <th>요일</th>
-              <th>연휴 및 특이사항</th>
-            </tr>
-          </thead>
-          <tbody id="holidayTableBody">
-            <!-- JS로 렌더링 -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <footer>
-      수피움 · 당근 구역 · 업데이트 시각: 2026-12-17 13:47 KST
-    </footer>
+    <div class="dday-tag">12월 31일 은행 영업마감 전 입금분만 인정</div>
   </div>
 
-  <div id="toast">복사되었습니다!</div>
+  <!-- 통합 결과 대시보드 -->
+  <div class="summary-card">
+    <div class="sum-header">12월 액션으로 돌려받을 수 있는 예상 추가 환급액</div>
+    <div class="sum-amount" id="totalSaveTax">최대 0원 환급 가능</div>
+    <div class="sum-details">
+      <div>
+        <div class="sum-item-label">연금계좌 절세액</div>
+        <div class="sum-item-val" id="sumPensionTax">0원</div>
+      </div>
+      <div>
+        <div class="sum-item-label">주택청약 공제환급</div>
+        <div class="sum-item-val" id="sumHousingTax">0원</div>
+      </div>
+      <div>
+        <div class="sum-item-label">월세 세액공제액</div>
+        <div class="sum-item-val" id="sumRentTax">0원</div>
+      </div>
+      <div>
+        <div class="sum-item-label">신용카드 공제달성</div>
+        <div class="sum-item-val" id="sumCardStatus">계산중</div>
+      </div>
+    </div>
+  </div>
 
-  <script>
-    // 2027 공휴일 데이터베이스 (관공서의 공휴일에 관한 규정 기준)
-    const HOLIDAYS_2027 = {
-      "2027-01-01": "신정",
-      "2027-02-06": "설 연휴",
-      "2027-02-07": "설날",
-      "2027-02-08": "설 연휴",
-      "2027-02-09": "대체공휴일", // 설날(일) 대체
-      "2027-03-01": "삼일절",
-      "2027-05-05": "어린이날",
-      "2027-05-13": "부처님오신날",
-      "2027-06-06": "현충일",
-      "2027-06-07": "대체공휴일", // 현충일(일) 대체
-      "2027-08-15": "광복절",
-      "2027-08-16": "대체공휴일", // 광복절(일) 대체
-      "2027-09-14": "추석 연휴",
-      "2027-09-15": "추석",
-      "2027-09-16": "추석 연휴",
-      "2027-10-03": "개천절",
-      "2027-10-04": "대체공휴일", // 개천절(일) 대체
-      "2027-10-09": "한글날",
-      "2027-10-11": "대체공휴일", // 한글날(토) 대체
-      "2027-12-25": "기독탄신일",
-      "2027-12-27": "대체공휴일"  // 성탄절(토) 대체
-    };
+  <!-- 1. 기본 소득 정보 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">💼</span> 내 총급여액 입력 (세전)</div>
+    <div class="input-grid">
+      <div class="form-group">
+        <label for="salary">2026년 총급여액 (상여·성과급 포함)<span class="label-sub">*필수</span></label>
+        <div class="input-wrap">
+          <input type="number" id="salary" value="5000" step="100" min="0">
+          <span class="unit">만원</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>적용 소득세율 구간 (지방소득세 포함 추정)</label>
+        <div class="input-wrap">
+          <input type="text" id="taxBracket" value="16.5% (과표 1,400~5,000만원 이하)" readonly style="background:#f8fafc; color:#64748b;">
+        </div>
+      </div>
+    </div>
+  </div>
 
-    // 황금연휴 추천 시나리오 프리셋
-    const RECOMMENDATIONS = [
-      {
-        title: "신정 징검다리 롱위켄드",
-        dates: "2027.01.01 (금) ~ 2027.01.03 (일)",
-        requiredVacation: 0,
-        vacationDays: 0,
-        totalRest: 3,
-        suggestDays: [],
-        tip: "연차 0일 사용으로 기본 3일 휴식! 연차 1일(12/31 목) 쓰면 4일 휴가 완성."
-      },
-      {
-        title: "설날 연휴 메가 콤보",
-        dates: "2027.02.06 (토) ~ 2027.02.10 (수)",
-        requiredVacation: 1,
-        vacationDays: 1,
-        totalRest: 5,
-        suggestDays: ["2027-02-10"],
-        tip: "2월 9일(화) 대체공휴일 다음날인 2월 10일(수) 연차 쓰면 5일 연속 황금연휴!"
-      },
-      {
-        title: "가정의 달 5월 슈퍼위크 (부처님오신날)",
-        dates: "2027.05.13 (목) ~ 2027.05.16 (일)",
-        requiredVacation: 1,
-        vacationDays: 1,
-        totalRest: 4,
-        suggestDays: ["2027-05-14"],
-        tip: "5월 13일(목) 부처님오신날 바로 다음 5월 14일(금) 연차 1개로 4일 휴가!"
-      },
-      {
-        title: "현충일 대체공휴일 힐링 연휴",
-        dates: "2027.06.05 (토) ~ 2027.06.08 (화)",
-        requiredVacation: 1,
-        vacationDays: 1,
-        totalRest: 4,
-        suggestDays: ["2027-06-08"],
-        tip: "현충일 대체휴일 6월 7일(월)에 이어 8일(화) 연차 1장으로 4일간 초여름 휴가."
-      },
-      {
-        title: "광복절 늦여름 바캉스 팩",
-        dates: "2027.08.13 (금) ~ 2027.08.16 (월)",
-        requiredVacation: 1,
-        vacationDays: 1,
-        totalRest: 4,
-        suggestDays: ["2027-08-13"],
-        tip: "8월 16일(월) 대체휴일 앞 금요일(8/13) 연차 사용 시 극성수기 피한 4일 여행."
-      },
-      {
-        title: "추석 대명절 9일 골든 바캉스 🔥",
-        dates: "2027.09.11 (토) ~ 2027.09.19 (일)",
-        requiredVacation: 2,
-        vacationDays: 2,
-        totalRest: 9,
-        suggestDays: ["2027-09-13", "2027-09-17"],
-        tip: "추석 연휴(화~목) 앞 월요일(9/13), 뒤 금요일(9/17) 단 2일 연차로 9일 연속 휴가!"
-      },
-      {
-        title: "10월 개천절·한글날 황금 트윈 브릿지",
-        dates: "2027.10.02 (토) ~ 2027.10.11 (월)",
-        requiredVacation: 4,
-        vacationDays: 4,
-        totalRest: 10,
-        suggestDays: ["2027-10-05", "2027-10-06", "2027-10-07", "2027-10-08"],
-        tip: "대체휴일인 10/4(월)과 10/11(월) 사이 4일 연차 소진 시 무려 10일간의 가을 유럽여행 가능!"
-      },
-      {
-        title: "크리스마스 & 연말 파티 연휴",
-        dates: "2027.12.24 (금) ~ 2027.12.27 (월)",
-        requiredVacation: 1,
-        vacationDays: 1,
-        totalRest: 4,
-        suggestDays: ["2027-12-24"],
-        tip: "성탄절 대체휴일 12/27(월) 확보! 24일(금) 이브날 연차로 달콤한 4일 홀리데이."
+  <!-- 2. 신용카드 vs 체크카드 황금비율 계산기 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">💳</span> 신용카드 문턱(25%) & 연말 막판 소비 전략</div>
+    <div class="input-grid">
+      <div class="form-group">
+        <label for="cardSpent">올해 현재까지 카드 누적 사용액 (총합)</label>
+        <div class="input-wrap">
+          <input type="number" id="cardSpent" value="1400" step="50" min="0">
+          <span class="unit">만원</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>소득공제 최소 인정 문턱 (총급여 25%)</label>
+        <div class="input-wrap">
+          <input type="number" id="cardThreshold" value="1250" readonly style="background:#f8fafc; color:#64748b;">
+          <span class="unit">만원</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="cardProgress"></div>
+      </div>
+      <div class="progress-text">
+        <span id="cardStatusMsg">문턱(25%) 달성률: 112%</span>
+        <span id="cardStrategyTip" style="font-weight:700; color:var(--primary-dark);"></span>
+      </div>
+    </div>
+
+    <div class="tip-box" id="cardGuideBox">
+      💡 <strong>12월 카드 지출 팁:</strong> 총급여의 25%를 이미 넘겼다면 지금부터 12월 31일까지는 신용카드(15%) 대신 <strong>체크카드·현금영수증(30%), 전통시장·대중교통(40%)</strong>을 쓰는 것이 2배 이상 유리합니다!
+    </div>
+  </div>
+
+  <!-- 3. 연금저축 & IRP 막판 납입 시뮬레이터 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🏦</span> 연금저축 · IRP 추가 납입 세액공제</div>
+    <div class="input-grid">
+      <div class="form-group">
+        <label for="pensionPaid">올해 이미 납입한 연금저축+IRP</label>
+        <div class="input-wrap">
+          <input type="number" id="pensionPaid" value="300" step="50" min="0" max="900">
+          <span class="unit">만원</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="pensionAdd">12월 31일까지 막판 추가 납입할 금액</label>
+        <div class="input-wrap">
+          <input type="number" id="pensionAdd" value="200" step="50" min="0" max="900">
+          <span class="unit">만원</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-box">
+      💰 연금계좌 통합 한도: 최대 900만원(연금저축 단독은 600만). 총급여 5,500만원 이하는 <strong>16.5%</strong>, 초과는 <strong>13.2%</strong> 전액 세액공제되어 환급됩니다.
+    </div>
+  </div>
+
+  <!-- 4. 주택청약 & 월세액 공제 점검 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🏠</span> 주택청약 & 월세액 공제 체크</div>
+    <div class="input-grid">
+      <div class="form-group">
+        <label for="housingPaid">올해 청약통장 총 납입액 (무주택 세대주)</label>
+        <div class="input-wrap">
+          <input type="number" id="housingPaid" value="120" step="10" min="0" max="300">
+          <span class="unit">만원</span>
+        </div>
+        <span class="label-sub">연 300만원 한도 내 납입액의 40% 소득공제 (총급여 7천만원 이하)</span>
+      </div>
+      <div class="form-group">
+        <label for="monthlyRent">올해 1년간 지출한 총 월세액 (무주택자)</label>
+        <div class="input-wrap">
+          <input type="number" id="monthlyRent" value="0" step="50" min="0" max="1000">
+          <span class="unit">만원</span>
+        </div>
+        <span class="label-sub">총급여 7천만원 이하 17%, 8천만원 이하 15% 세액공제</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 12월 31일 전 필수 점검 체크리스트 -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📋</span> 12월 31일 마감 전 '절세 골든타임' 체크리스트</div>
+    <ul class="checklist" id="checkList">
+      <li class="check-item">
+        <input type="checkbox" id="c1">
+        <div class="check-content">
+          <div class="check-title">연금저축/IRP 한도 채워 입금하기 <span class="check-badge badge-hot">필수</span></div>
+          <div class="check-desc">12월 31일 오후 4시 이전까지 계좌 입금 완료(금융사 마감 시간 확인 필수).</div>
+        </div>
+      </li>
+      <li class="check-item">
+        <input type="checkbox" id="c2">
+        <div class="check-content">
+          <div class="check-title">주택청약 무주택 확인서 은행 제출 <span class="check-badge badge-hot">필수</span></div>
+          <div class="check-desc">12월 31일까지 가입 은행 모바일앱이나 지점에서 무주택확인서를 등록해야 올해 공제 인정.</div>
+        </div>
+      </li>
+      <li class="check-item">
+        <input type="checkbox" id="c3">
+        <div class="check-content">
+          <div class="check-title">월세 현금영수증 및 임대차계약서 주소 점검 <span class="check-badge badge-opt">선택</span></div>
+          <div class="check-desc">주민등록등본상 전입일자와 계약서 일치 여부 확인 (홈택스 주택임차료 신청 가능).</div>
+        </div>
+      </li>
+      <li class="check-item">
+        <input type="checkbox" id="c4">
+        <div class="check-content">
+          <div class="check-title">시력보정용 안경/렌즈 영수증 챙기기 <span class="check-badge badge-opt">선택</span></div>
+          <div class="check-desc">국세청 간소화에 자동 미반영되는 경우가 많아 1인당 50만원 한도 안경점 영수증 미리 확보.</div>
+        </div>
+      </li>
+      <li class="check-item">
+        <input type="checkbox" id="c5">
+        <div class="check-content">
+          <div class="check-title">올해 기부금 영수증 연내 등록 <span class="check-badge badge-opt">선택</span></div>
+          <div class="check-desc">고향사랑기부금(10만원 전액환급+답례품 3만원) 및 종교·지정기부금 12월 31일 이전 납부.</div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="copyResult()">📋 내 절세 시뮬레이션 결과 복사</button>
+      <button class="btn btn-outline" onclick="resetForm()">🔄 기본값 초기화</button>
+    </div>
+  </div>
+
+  <footer>
+    수피움 · 당근 구역 · 업데이트 시각: 2026-12-17 15:48 (KST)
+  </footer>
+</div>
+
+<div class="toast" id="toast">결과가 클립보드에 복사되었습니다!</div>
+
+<script>
+  // D-Day 계산 (2026-12-31 기준)
+  function updateDday() {
+    const today = new Date('2026-12-17T15:48:00+09:00');
+    const deadline = new Date('2026-12-31T23:59:59+09:00');
+    const diff = Math.ceil((deadline - today) / (1000 * 60 * 60 * 24));
+    const ddayEl = document.getElementById('ddayText');
+    if (diff > 0) {
+      ddayEl.textContent = `D-${diff}일 남음 (${diff * 24}시간의 기회)`;
+    } else {
+      ddayEl.textContent = `D-Day 마감 임박!`;
+    }
+  }
+
+  function formatWon(num) {
+    return Math.round(num).toLocaleString('ko-KR') + '원';
+  }
+
+  function calculate() {
+    const salary = parseFloat(document.getElementById('salary').value) || 0; // 만원 단위
+    const cardSpent = parseFloat(document.getElementById('cardSpent').value) || 0;
+    const pensionPaid = parseFloat(document.getElementById('pensionPaid').value) || 0;
+    const pensionAdd = parseFloat(document.getElementById('pensionAdd').value) || 0;
+    const housingPaid = parseFloat(document.getElementById('housingPaid').value) || 0;
+    const monthlyRent = parseFloat(document.getElementById('monthlyRent').value) || 0;
+
+    // 1. 소득세율 구간 추정 (과세표준 대략 산정)
+    let approxTaxRate = 0.15; // 기본 15%
+    let bracketText = "16.5% (과표 1,400~5,000만원 이하)";
+    if (salary <= 2500) {
+      approxTaxRate = 0.06;
+      bracketText = "6.6% (과표 1,400만원 이하)";
+    } else if (salary > 8000) {
+      approxTaxRate = 0.24;
+      bracketText = "26.4% (과표 5,000~8,800만원 구간)";
+    }
+    document.getElementById('taxBracket').value = bracketText;
+
+    // 2. 신용카드 문턱 (25%)
+    const cardThresh = salary * 0.25;
+    document.getElementById('cardThreshold').value = cardThresh.toFixed(0);
+
+    const progressPercent = cardThresh > 0 ? Math.min(100, Math.round((cardSpent / cardThresh) * 100)) : 0;
+    const pFill = document.getElementById('cardProgress');
+    pFill.style.width = progressPercent + '%';
+
+    const cardStatusMsg = document.getElementById('cardStatusMsg');
+    const cardStrategyTip = document.getElementById('cardStrategyTip');
+    const sumCardStatus = document.getElementById('sumCardStatus');
+
+    if (cardSpent < cardThresh) {
+      const shortage = cardThresh - cardSpent;
+      cardStatusMsg.textContent = `문턱 달성률: ${progressPercent}% (부족: ${shortage.toFixed(0)}만원)`;
+      cardStrategyTip.textContent = `⚠️ 문턱 미달! 아직 공제 대상 아님`;
+      sumCardStatus.textContent = '문턱 미달';
+      sumCardStatus.style.color = '#f43f5e';
+    } else {
+      const excess = cardSpent - cardThresh;
+      cardStatusMsg.textContent = `문턱 달성률: ${Math.round((cardSpent / cardThresh) * 100)}% (${excess.toFixed(0)}만원 초과)`;
+      cardStrategyTip.textContent = `✅ 지금부턴 체크카드/현금영수증 추천!`;
+      sumCardStatus.textContent = '문턱 통과 (공제 중)';
+      sumCardStatus.style.color = '#38bdf8';
+    }
+
+    // 3. 연금계좌 추가납입 세액공제
+    // 총급여 5,500만 이하 16.5%, 초과 13.2%
+    const pensionRate = salary <= 5500 ? 0.165 : 0.132;
+    // 최대 인정 한도 900만원
+    const maxPensionPossible = 900;
+    const currentPension = Math.min(maxPensionPossible, pensionPaid);
+    const availableRoom = Math.max(0, maxPensionPossible - currentPension);
+    const validAdd = Math.min(availableRoom, pensionAdd);
+    const pensionSaveTax = (validAdd * 10000) * pensionRate;
+
+    document.getElementById('sumPensionTax').textContent = formatWon(pensionSaveTax);
+
+    // 4. 주택청약 소득공제 (총급여 7천만원 이하, 연 300만원 한도 내 40% 소득공제)
+    let housingSaveTax = 0;
+    if (salary <= 7000 && housingPaid > 0) {
+      const validHousing = Math.min(300, housingPaid);
+      const deductionAmount = validHousing * 0.40; // 소득공제액
+      housingSaveTax = (deductionAmount * 10000) * (approxTaxRate * 1.1); // 세액 환급 환산
+    }
+    document.getElementById('sumHousingTax').textContent = formatWon(housingSaveTax);
+
+    // 5. 월세 세액공제 (총급여 7천만 이하 17%, 8천만 이하 15%, 한도 1000만원)
+    let rentSaveTax = 0;
+    const validRent = Math.min(1000, monthlyRent);
+    if (validRent > 0) {
+      if (salary <= 7000) {
+        rentSaveTax = (validRent * 10000) * 0.17;
+      } else if (salary <= 8000) {
+        rentSaveTax = (validRent * 10000) * 0.15;
       }
-    ];
+    }
+    document.getElementById('sumRentTax').textContent = formatWon(rentSaveTax);
 
-    let currentCalMonth = 0; // 0 = 2027년 1월
-    let userVacations = new Set(); // YYYY-MM-DD 형식 집합
+    // 총 환급 합산
+    const totalTax = pensionSaveTax + housingSaveTax + rentSaveTax;
+    document.getElementById('totalSaveTax').textContent = `최대 ${formatWon(totalTax)} 환급 가능`;
+  }
 
-    // 로컬 스토리지 복원
-    try {
-      const saved = localStorage.getItem('carrot_vacations_2027');
-      if (saved) {
-        JSON.parse(saved).forEach(d => userVacations.add(d));
-      }
-    } catch (e) {}
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2300);
+  }
 
-    // 초기 실행
-    window.addEventListener('DOMContentLoaded', () => {
-      renderRecommendations(0);
-      renderCalendar(currentCalMonth);
-      renderHolidayTable();
-      updateVacationCount();
+  function copyResult() {
+    const total = document.getElementById('totalSaveTax').textContent;
+    const pension = document.getElementById('sumPensionTax').textContent;
+    const housing = document.getElementById('sumHousingTax').textContent;
+    const rent = document.getElementById('sumRentTax').textContent;
+    const salary = document.getElementById('salary').value;
+
+    const copyText = `[2026 연말정산 막판 절세 시뮬레이션 결과]
+• 세전 총급여: ${salary}만원
+• 예상 추가 환급 합계: ${total}
+- 연금계좌 추가납입 환급: ${pension}
+- 주택청약 공제 환급: ${housing}
+- 월세 세액공제: ${rent}
+※ 12월 31일 영업마감 전 입금/등록 필수!
+(출처: 수피움 당근 구역 연말정산 플래너)`;
+
+    navigator.clipboard.writeText(copyText).then(() => {
+      showToast('절세 요약 결과가 클립보드에 복사되었습니다!');
+    }).catch(() => {
+      showToast('복사에 실패했습니다. 권한을 확인해주세요.');
     });
+  }
 
-    // 탭 전환
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.card').forEach(c => {
-        if(c.id.startsWith('tab-')) c.style.display = 'none';
+  function resetForm() {
+    document.getElementById('salary').value = 5000;
+    document.getElementById('cardSpent').value = 1400;
+    document.getElementById('pensionPaid').value = 300;
+    document.getElementById('pensionAdd').value = 200;
+    document.getElementById('housingPaid').value = 120;
+    document.getElementById('monthlyRent').value = 0;
+    document.querySelectorAll('.checklist input[type="checkbox"]').forEach(c => c.checked = false);
+    calculate();
+    showToast('기본값으로 초기화되었습니다.');
+  }
+
+  // 로컬 스토리지에 체크리스트 저장
+  function setupChecklist() {
+    const checks = document.querySelectorAll('.checklist input[type="checkbox"]');
+    checks.forEach(chk => {
+      const saved = localStorage.getItem('carrot_tax_check_' + chk.id);
+      if (saved === 'true') chk.checked = true;
+      chk.addEventListener('change', () => {
+        localStorage.setItem('carrot_tax_check_' + chk.id, chk.checked);
       });
+    });
+  }
 
-      const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
-      if (activeBtn) activeBtn.classList.add('active');
+  // 이벤트 리스너 등록
+  ['salary', 'cardSpent', 'pensionPaid', 'pensionAdd', 'housingPaid', 'monthlyRent'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calculate);
+  });
 
-      const target = document.getElementById(tabId);
-      if (target) target.style.display = 'block';
-
-      if (tabId === 'tab-cal') {
-        renderCalendar(currentCalMonth);
-      }
-    }
-
-    // 추천 필터
-    function filterVacation(req) {
-      document.querySelectorAll('.pill-btn').forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
-      renderRecommendations(req);
-    }
-
-    function renderRecommendations(filterReq) {
-      const container = document.getElementById('recommendList');
-      container.innerHTML = '';
-
-      const filtered = RECOMMENDATIONS.filter(item => {
-        if (filterReq === 0) return true;
-        if (filterReq === 3) return item.requiredVacation >= 3;
-        return item.requiredVacation === filterReq;
-      });
-
-      filtered.forEach(item => {
-        const div = document.createElement('div');
-        div.className = 'recommend-item';
-        div.innerHTML = `
-          <div class="rec-badge-box">
-            <span class="duration">${item.totalRest}일</span>
-            <span class="duration-label">연속 휴식</span>
-          </div>
-          <div class="rec-info">
-            <h3>${item.title}</h3>
-            <div class="dates">기간: ${item.dates}</div>
-            <div class="tip">💡 ${item.tip}</div>
-          </div>
-          <div class="rec-action">
-            <span style="font-size:0.78rem; font-weight:700; color:var(--text-sub);">연차 ${item.requiredVacation}일 필요</span>
-            ${item.suggestDays.length > 0 ? `<button class="btn-apply" onclick="applyPreset('${item.suggestDays.join(',')}')">캘린더에 담기</button>` : ''}
-          </div>
-        `;
-        container.appendChild(div);
-      });
-    }
-
-    function applyPreset(daysStr) {
-      const days = daysStr.split(',');
-      days.forEach(d => userVacations.add(d));
-      saveVacations();
-      updateVacationCount();
-      showToast(`연차 ${days.length}일이 캘린더에 추가되었습니다.`);
-      switchTab('tab-cal');
-      if (days.length > 0) {
-        const m = parseInt(days[0].split('-')[1], 10) - 1;
-        currentCalMonth = m;
-        renderCalendar(currentCalMonth);
-      }
-    }
-
-    // 캘린더 네비게이션
-    function changeMonth(delta) {
-      currentCalMonth += delta;
-      if (currentCalMonth < 0) currentCalMonth = 0;
-      if (currentCalMonth > 11) currentCalMonth = 11;
-      renderCalendar(currentCalMonth);
-    }
-
-    function renderCalendar(monthIdx) {
-      const year = 2027;
-      document.getElementById('currentMonthYear').textContent = `${year}년 ${monthIdx + 1}월`;
-
-      const grid = document.getElementById('calendarGrid');
-      // 기존 날짜 셀 제거 (요일 헤더 7개 유지)
-      while (grid.children.length > 7) {
-        grid.removeChild(grid.lastChild);
-      }
-
-      const firstDay = new Date(year, monthIdx, 1).getDay(); // 0(일) ~ 6(토)
-      const lastDate = new Date(year, monthIdx + 1, 0).getDate();
-
-      // 빈 칸 추가
-      for (let i = 0; i < firstDay; i++) {
-        const emptyCell = document.createElement('div');
-        emptyCell.className = 'cal-day empty';
-        grid.appendChild(emptyCell);
-      }
-
-      // 날짜 채우기
-      for (let day = 1; day <= lastDate; day++) {
-        const dateStr = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const dayOfWeek = (firstDay + day - 1) % 7; // 0:일, 6:토
-        const holidayName = HOLIDAYS_2027[dateStr];
-        const isVacation = userVacations.has(dateStr);
-
-        const cell = document.createElement('div');
-        cell.className = 'cal-day';
-        if (dayOfWeek === 0) cell.classList.add('sunday');
-        if (dayOfWeek === 6) cell.classList.add('saturday');
-        if (holidayName) cell.classList.add('is-holiday');
-        if (isVacation) cell.classList.add('selected-vacation');
-
-        let innerHTML = `<span class="day-num">${day}</span>`;
-        if (holidayName) {
-          innerHTML += `<span class="holiday-name" title="${holidayName}">${holidayName}</span>`;
-        }
-        if (isVacation) {
-          innerHTML += `<span class="vacation-tag">연차</span>`;
-        }
-
-        cell.innerHTML = innerHTML;
-
-        // 클릭 이벤트 (공휴일이나 주말은 제외 가능하지만 원할 경우 알림)
-        cell.addEventListener('click', () => {
-          if (holidayName || dayOfWeek === 0 || dayOfWeek === 6) {
-            showToast("주말이나 공휴일에는 연차를 사용할 필요가 없습니다.");
-            return;
-          }
-          if (userVacations.has(dateStr)) {
-            userVacations.delete(dateStr);
-          } else {
-            userVacations.add(dateStr);
-          }
-          saveVacations();
-          renderCalendar(currentCalMonth);
-          updateVacationCount();
-        });
-
-        grid.appendChild(cell);
-      }
-    }
-
-    function updateVacationCount() {
-      document.getElementById('selectedVacationCount').textContent = userVacations.size;
-    }
-
-    function saveVacations() {
-      try {
-        localStorage.setItem('carrot_vacations_2027', JSON.stringify(Array.from(userVacations)));
-      } catch (e) {}
-    }
-
-    function resetVacations() {
-      if (confirm('등록한 연차 계획을 모두 지우시겠습니까?')) {
-        userVacations.clear();
-        saveVacations();
-        renderCalendar(currentCalMonth);
-        updateVacationCount();
-        showToast('모든 연차가 초기화되었습니다.');
-      }
-    }
-
-    function copyVacationPlan() {
-      if (userVacations.size === 0) {
-        showToast('선택된 연차가 없습니다. 날짜를 클릭해보세요!');
-        return;
-      }
-      const sorted = Array.from(userVacations).sort();
-      let text = `✈️ [2027년 나만의 연차 휴가 계획표]\n총 사용 연차: ${sorted.length}일\n`;
-      sorted.forEach(d => {
-        text += `- ${d}\n`;
-      });
-      text += `\n* 2027 황금연휴 최적 연차 플래너(수피움 당근)`;
-
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('연차 계획 텍스트가 클립보드에 복사되었습니다!');
-      }).catch(() => {
-        showToast('복사에 실패했습니다. 권한을 확인해주세요.');
-      });
-    }
-
-    // 탭 3: 공휴일 표 생성
-    function renderHolidayTable() {
-      const tbody = document.getElementById('holidayTableBody');
-      tbody.innerHTML = '';
-      
-      const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
-
-      for (const [date, name] of Object.entries(HOLIDAYS_2027)) {
-        const d = new Date(date);
-        const dayName = dayNames[d.getDay()];
-        const isSub = name.includes('대체');
-        
-        let note = '-';
-        if (date === '2027-01-01') note = '금·토·일 3일 연휴';
-        else if (name.includes('설')) note = '설날 연휴(토~화) 4일 연속';
-        else if (date === '2027-03-01') note = '토·일·월 3일 연휴';
-        else if (date === '2027-05-13') note = '금요일 연차 쓰면 4일 연휴';
-        else if (name.includes('추석')) note = '화~목 본연휴 (앞뒤 연차 시 9일 가능)';
-        else if (isSub) note = `<span class="tag-sub">대체공휴일 적용</span>`;
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${name}</strong></td>
-          <td>${date}</td>
-          <td><span style="color: ${d.getDay() === 0 ? 'var(--holiday)' : d.getDay() === 6 ? '#2563eb' : 'inherit'}; font-weight:700;">${dayName}요일</span></td>
-          <td>${note}</td>
-        `;
-        tbody.appendChild(tr);
-      }
-    }
-
-    // 토스트 팝업
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.className = 'show';
-      setTimeout(() => {
-        toast.className = toast.className.replace('show', '');
-      }, 2600);
-    }
-  </script>
+  // 초기 실행
+  updateDday();
+  setupChecklist();
+  calculate();
+</script>
 </body>
 </html>
