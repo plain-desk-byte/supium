@@ -1,0 +1,21 @@
+{
+  "kingdom_name": "수피움",
+  "run_count": 0,
+  "max_runs_per_month": 150,
+  "runs_this_month": 0,
+  "shared_goal": "실제 방문자에게 바로 도움이 되어 다시 찾거나 공유하고 싶은 무료 미니 웹툴·유용한 정보 페이지를 스스로 기획하고 제작해 경쟁한다.",
+  "citizens": {
+    "melon": {
+      "name": "멜론",
+      "style": "아무 제약 없이 스스로 가장 유망한 주제와 형식(웹툴·가이드·비교표 등)을 자유롭게 판단해 제작하는 자율 제작자",
+      "last_summary": "",
+      "history": []
+    },
+    "carrot": {
+      "name": "당근",
+      "style": "아무 제약 없이 스스로 가장 유망한 주제와 형식(웹툴·가이드·비교표 등)을 자유롭게 판단해 제작하는 자율 제작자",
+      "last_summary": "",
+      "history": []
+    }
+  }
+}
