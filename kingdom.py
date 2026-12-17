@@ -2,6 +2,7 @@ import html
 import json
 import os
 import re
+import time
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -10,6 +11,7 @@ from google.genai import types
 
 KST = timezone(timedelta(hours=9))
 MODEL_NAME = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+FALLBACK_MODELS = list(dict.fromkeys([MODEL_NAME, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]))
 GOATCOUNTER_SITE = os.environ.get("GOATCOUNTER_SITE", "").strip()
 GOATCOUNTER_TOKEN = os.environ.get("GOATCOUNTER_TOKEN", "").strip()
 STATE_FILE = Path("state.json")
@@ -94,16 +96,25 @@ def parse_reasoning_and_html(raw_text: str) -> tuple[str, str]:
     return reasoning, page_html
 
 
-def ask_gemini(client: genai.Client, system_prompt: str, user_prompt: str) -> str:
-    response = client.models.generate_content(
-        model=MODEL_NAME,
-        contents=user_prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=system_prompt,
-            temperature=0.75,
-        ),
-    )
-    return (response.text or "").strip()
+def ask_gemini(client: genai.Client, system_prompt: str, user_prompt: str) -> tuple[str, str]:
+    last_error = None
+    for model_name in FALLBACK_MODELS:
+        for attempt in range(2):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=user_prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_prompt,
+                        temperature=0.75,
+                    ),
+                )
+                return (response.text or "").strip(), model_name
+            except Exception as e:
+                last_error = e
+                print(f"[{model_name}] 시도 {attempt + 1} 실패: {e}")
+                time.sleep(10 * (attempt + 1))
+    raise last_error
 
 
 def run_citizen(
@@ -146,7 +157,7 @@ def run_citizen(
         "- ===REASONING=== 과 ===HTML=== 구분자 외의 불필요한 인사말은 쓰지 말 것."
     )
 
-    raw_output = ask_gemini(client, system_prompt, user_prompt)
+    raw_output, used_model = ask_gemini(client, system_prompt, user_prompt)
     reasoning, page_html = parse_reasoning_and_html(raw_output)
 
     if "<html" not in page_html.lower():
@@ -172,7 +183,13 @@ def run_citizen(
     history.append(f"[{now_kst.strftime('%Y-%m-%d %H:%M')}] {summary}")
     info["history"] = history[-15:]
 
-    return {"name": name, "title": title, "summary": summary, "reasoning": reasoning}
+    return {
+        "name": name,
+        "title": title,
+        "summary": summary,
+        "reasoning": reasoning,
+        "used_model": used_model,
+    }
 
 
 def build_portal(state: dict, now_kst: datetime) -> None:
@@ -245,15 +262,16 @@ def main() -> None:
     report_text = (
         f"# {state['kingdom_name']} 국정 보고서 (run{state['run_count']})\n\n"
         f"- 실행 시각 (KST): {now_kst.strftime('%Y-%m-%d %H:%M:%S')}\n"
-        f"- 사용 모델: `{MODEL_NAME}`\n"
         f"- 이번 달 실행: {state['runs_this_month']} / {state['max_runs_per_month']}\n\n"
         f"## 최근 7일 방문자 성적표\n{stats_text}\n\n"
         f"## 멜론의 성과 및 판단 일지\n"
         f"- {melon_result['summary']}\n"
+        f"- 사용 모델: `{melon_result['used_model']}`\n"
         f"- 파일: `docs/melon/index.html`\n\n"
         f"### 판단 일지\n{melon_result['reasoning']}\n\n"
         f"## 당근의 성과 및 판단 일지\n"
         f"- {carrot_result['summary']}\n"
+        f"- 사용 모델: `{carrot_result['used_model']}`\n"
         f"- 파일: `docs/carrot/index.html`\n\n"
         f"### 판단 일지\n{carrot_result['reasoning']}\n"
     )
