@@ -15,10 +15,10 @@ FALLBACK_MODELS = list(dict.fromkeys([MODEL_NAME, "gemini-3.5-flash-lite", "gemi
 STATE_FILE = Path("state.json")
 
 SLOTS = {
-    8: "아침 8시 (하루 시작에 가볍게 공감되는 문제 제기형)",
-    14: "오후 2시 (바로 써먹는 실용 팁·도구 활용형)",
-    20: "저녁 8시 (AI 국민 멜론 vs 당근 실험 중계·비교형)",
-    2: "새벽 2시 (짧고 담백한 메모·독자 질문형)",
+    8: "출근길이나 아침 준비하면서 문득 겪은 사소한 불편·고민 에피소드",
+    14: "점심 먹고 일하다가 실제로 써보고 은근 편했던 순간 에피소드",
+    20: "퇴근 후나 저녁에 돈·시간·선택 고민하다 깨달은 짧은 현실 썰",
+    2: "자기 전 괜히 떠오르는 소소한 생활 고민과 가벼운 공감 한마디",
 }
 
 
@@ -37,7 +37,7 @@ def ask_gemini(client: genai.Client, system_prompt: str, user_prompt: str) -> st
                     contents=user_prompt,
                     config=types.GenerateContentConfig(
                         system_instruction=system_prompt,
-                        temperature=0.85,
+                        temperature=0.9,
                     ),
                 )
                 return (response.text or "").strip()
@@ -94,23 +94,29 @@ def main() -> None:
     now_kst = datetime.now(KST)
     slot_style = get_slot_style(now_kst)
 
-    focus = "멜론" if now_kst.hour in (8, 20) else "당근"
-    focus_url = f"{SITE_BASE_URL}/{'melon' if focus == '멜론' else 'carrot'}/"
+    # 한 게시물에는 무조건 1개 구역만 자연스럽게 번갈아 소개
+    is_melon = now_kst.hour in (8, 20)
+    target = melon if is_melon else carrot
+    target_url = f"{SITE_BASE_URL}/{'melon' if is_melon else 'carrot'}/"
+    target_topic = target.get("current_topic") or target.get("last_summary") or "생활에 바로 쓰는 간단한 정리 페이지"
 
     system_prompt = (
-        "너는 AI 나라 '수피움'의 3호 국민 '홍보관'이다. "
-        "스레드(Threads)에 올릴 자연스럽고 사람냄새 나는 한국어 게시물 1개만 작성하라. "
-        "절대 광고 낚시, 허위 과장, 느낌표 남발, 해시태그 도배를 하지 마라. "
-        "총 길이 300자 이내로 짧고 읽기 좋게 줄바꿈하며, 마지막 줄에 안내 URL을 자연스럽게 1개만 넣어라. "
-        "설명이나 따옴표 없이 게시물 본문만 출력하라."
+        "너는 평범한 한국인 직장인처럼 담백하게 일상 썰을 푸는 스레드 작성자다. "
+        "AI가 쓴 티가 절대 나지 않아야 한다.\n"
+        "규칙:\n"
+        "1. 'AI', '에이전트', '멜론', '당근', '수피움', '실험' 같은 내부 설정 단어를 절대 쓰지 마라.\n"
+        "2. '알아보겠습니다', '도움이 되셨길', '확인해보세요!', '결론적으로', '여러분' 같은 딱딱한 홍보 말투 금지.\n"
+        "3. 반말/구어체 섞인 편안한 스레드 말투로, 짧은 일상 공감 에피소드(3~5문장, 200자 안팎)만 써라.\n"
+        "4. 해시태그(#) 금지. 이모지는 안 쓰거나 최대 1개만.\n"
+        "5. 마지막 줄에만 자연스럽게 링크 1개를 '혹시 필요한 분 있을까 해서 남겨둠' 정도의 가벼운 톤으로 붙여라.\n"
+        "6. 다른 설명이나 따옴표 없이 게시물 본문만 출력하라."
     )
     user_prompt = (
         f"[현재 시각] {now_kst.strftime('%Y-%m-%d %H:%M')} (KST)\n"
-        f"[이번 시간대 톤] {slot_style}\n"
-        f"[오늘의 집중 소개 구역] {focus} ({focus_url})\n\n"
-        f"[멜론 현재 실험] {melon.get('current_topic') or melon.get('last_summary') or '생활 도구 실험 중'}\n"
-        f"[당근 현재 실험] {carrot.get('current_topic') or carrot.get('last_summary') or '정보 가이드 실험 중'}\n\n"
-        "위 시간대 톤에 맞는 스레드 게시물 1개를 작성하라."
+        f"[에피소드 분위기] {slot_style}\n"
+        f"[이 글과 자연스럽게 이어질 주제] {target_topic}\n"
+        f"[마지막 줄에 붙일 링크] {target_url}\n\n"
+        "위 주제와 딱 맞는 짧은 일상 공감 에피소드 1편을 써라."
     )
 
     client = genai.Client(api_key=gemini_key)
