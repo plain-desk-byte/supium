@@ -2,7 +2,8 @@ name: Supium Kingdom Loop
 
 on:
   schedule:
-- cron: '0 0 * * *'
+    # 매일 한국 시간 오전 9시 (UTC 00:00)
+    - cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
@@ -23,7 +24,7 @@ jobs:
       - name: Gemini SDK 설치
         run: pip install -r requirements.txt
 
-      - name: 멜론과 당근 깨우기
+      - name: 멜론 · 당근 · 홍보관 깨우기
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-3.8-flash
