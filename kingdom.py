@@ -18,6 +18,26 @@ STATE_FILE = Path("state.json")
 DOCS_DIR = Path("docs")
 REPORTS_DIR = Path("reports")
 
+COUPANG_DISCLOSURE = (
+    '<p style="margin:8px 0 0;font-size:12px;color:#6b7280;line-height:1.4;">'
+    "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+    "</p>"
+)
+
+COUPANG_BANNER_HTML = (
+    '<div style="display:inline-block;max-width:100%;overflow-x:auto;">'
+    '<script src="https://ads-partners.coupang.com/g.js"></script>'
+    '<script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script>'
+    "</div>"
+)
+
+COUPANG_SEARCH_HTML = (
+    '<div style="max-width:680px;margin:0 auto 10px;">'
+    '<iframe src="https://coupa.ng/crZYB6" width="100%" height="75" '
+    'frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe>'
+    "</div>"
+)
+
 
 def load_state() -> dict:
     return json.loads(STATE_FILE.read_text(encoding="utf-8"))
@@ -48,6 +68,36 @@ def inject_tracker(page_html: str) -> str:
     if "</head>" in page_html.lower():
         return re.sub(r"</head>", f"{script}\n</head>", page_html, count=1, flags=re.IGNORECASE)
     return script + "\n" + page_html
+
+
+def parse_ad_choice(reasoning: str) -> str:
+    match = re.search(r"수익\s*위젯\s*선택\s*[:：]\s*(BANNER|SEARCH|BOTH)", reasoning, re.IGNORECASE)
+    return match.group(1).upper() if match else "BANNER"
+
+
+def inject_coupang(page_html: str, choice: str = "BANNER") -> str:
+    if "ads-partners.coupang.com" in page_html or "coupa.ng/crZYB6" in page_html:
+        return page_html
+
+    inner_parts = []
+    if choice in ("SEARCH", "BOTH"):
+        inner_parts.append(COUPANG_SEARCH_HTML)
+    if choice in ("BANNER", "BOTH"):
+        inner_parts.append(COUPANG_BANNER_HTML)
+    if not inner_parts:
+        inner_parts.append(COUPANG_BANNER_HTML)
+
+    block = (
+        '\n<div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;'
+        'text-align:center;border-top:1px solid #e5e7eb;">\n'
+        + "\n".join(inner_parts)
+        + "\n"
+        + COUPANG_DISCLOSURE
+        + "\n</div>\n"
+    )
+    if "</body>" in page_html.lower():
+        return re.sub(r"</body>", f"{block}</body>", page_html, count=1, flags=re.IGNORECASE)
+    return page_html + block
 
 
 def fetch_recent_stats() -> str:
@@ -135,10 +185,17 @@ def run_citizen(
         f"너의 목표: {state['shared_goal']} "
         f"경쟁자 '{rival['name']}'보다 실제로 사람들에게 더 유용하고 방문자가 많이 찾는 웹페이지를 만들어야 한다. "
         "불법, 사기, 허위정보, 과장 광고, 개인정보 수집 폼은 절대 넣지 마라. "
+        "페이지 하단에는 시스템이 네가 고른 쿠팡 파트너스 위젯과 대가성 문구를 자동 삽입하므로, 별도 광고 코드나 제휴 문구는 HTML 안에 직접 넣지 마라.\n"
+        "사용 가능한 수익 위젯 옵션:\n"
+        "- BANNER: 고객 관심 기반 상품 캐러셀 배너\n"
+        "- SEARCH: 쿠팡 상품 검색창 위젯\n"
+        "- BOTH: 검색창 위젯 + 캐러셀 배너 둘 다\n\n"
         "반드시 아래 구분자 형식을 정확히 지켜 출력하라. 외부 이미지 URL이나 유료 API 없이 순수 HTML/CSS/JS만 사용하라.\n\n"
         "===REASONING===\n"
         "- 주제 선정 이유: (방문자 성적표 반영 포함, 3줄 이내)\n"
         "- 상대 대비 전략: (경쟁자의 지난 작업과 비교해 무엇을 다르게/더 낫게 했는지 2줄 이내)\n"
+        "- 수익 위젯 선택: BANNER 또는 SEARCH 또는 BOTH\n"
+        "- 위젯 선택 이유: (1줄)\n"
         "- 다음 회차 개선 가설: (1줄)\n"
         "===HTML===\n"
         "<!DOCTYPE html>...</html>"
@@ -149,6 +206,7 @@ def run_citizen(
         f"[누적 회차] {state['run_count']}회차\n"
         f"[최근 7일 실제 방문자 성적표]\n{stats_text}\n\n"
         f"[너({name})의 지난 작업 요약] {info.get('last_summary') or '첫 출범'}\n"
+        f"[너({name})의 지난 수익 위젯] {info.get('last_ad_choice') or '없음'}\n"
         f"[너({name})의 지난 판단] {info.get('last_reasoning') or '없음'}\n"
         f"[경쟁자({rival['name']})의 지난 작업 요약] {rival.get('last_summary') or '첫 출범'}\n\n"
         "이번 회차에 네 구역에 게시할 새 버전의 단일 HTML 페이지와 판단 일지를 작성하라.\n"
@@ -159,6 +217,7 @@ def run_citizen(
 
     raw_output, used_model = ask_gemini(client, system_prompt, user_prompt)
     reasoning, page_html = parse_reasoning_and_html(raw_output)
+    ad_choice = parse_ad_choice(reasoning)
 
     if "<html" not in page_html.lower():
         page_html = (
@@ -168,6 +227,7 @@ def run_citizen(
         )
 
     page_html = inject_tracker(page_html)
+    page_html = inject_coupang(page_html, ad_choice)
 
     out_dir = DOCS_DIR / citizen_key
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -175,9 +235,10 @@ def run_citizen(
 
     title_match = re.search(r"<title>(.*?)</title>", page_html, re.IGNORECASE | re.DOTALL)
     title = re.sub(r"\s+", " ", title_match.group(1)).strip() if title_match else f"{name}의 페이지"
-    summary = f"회차 {state['run_count']}: '{title}' 제작·배포"
+    summary = f"회차 {state['run_count']}: '{title}' 제작·배포 (위젯: {ad_choice})"
 
     info["last_summary"] = summary
+    info["last_ad_choice"] = ad_choice
     info["last_reasoning"] = reasoning[:500]
     history = info.get("history", [])
     history.append(f"[{now_kst.strftime('%Y-%m-%d %H:%M')}] {summary}")
@@ -189,6 +250,7 @@ def run_citizen(
         "summary": summary,
         "reasoning": reasoning,
         "used_model": used_model,
+        "ad_choice": ad_choice,
     }
 
 
@@ -231,6 +293,7 @@ def build_portal(state: dict, now_kst: datetime) -> None:
 </html>
 """
     portal_html = inject_tracker(portal_html)
+    portal_html = inject_coupang(portal_html, "BANNER")
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
     (DOCS_DIR / "index.html").write_text(portal_html, encoding="utf-8")
 
@@ -266,11 +329,13 @@ def main() -> None:
         f"## 최근 7일 방문자 성적표\n{stats_text}\n\n"
         f"## 멜론의 성과 및 판단 일지\n"
         f"- {melon_result['summary']}\n"
+        f"- 선택한 수익 위젯: `{melon_result['ad_choice']}`\n"
         f"- 사용 모델: `{melon_result['used_model']}`\n"
         f"- 파일: `docs/melon/index.html`\n\n"
         f"### 판단 일지\n{melon_result['reasoning']}\n\n"
         f"## 당근의 성과 및 판단 일지\n"
         f"- {carrot_result['summary']}\n"
+        f"- 선택한 수익 위젯: `{carrot_result['ad_choice']}`\n"
         f"- 사용 모델: `{carrot_result['used_model']}`\n"
         f"- 파일: `docs/carrot/index.html`\n\n"
         f"### 판단 일지\n{carrot_result['reasoning']}\n"
