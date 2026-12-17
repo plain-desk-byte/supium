@@ -1,0 +1,42 @@
+name: Supium Kingdom Loop
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-supium:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@v4
+
+      - name: Python 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Gemini SDK 설치
+        run: pip install -r requirements.txt
+
+      - name: 멜론과 당근 깨우기
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.8-flash
+        run: python kingdom.py
+
+      - name: 웹사이트와 보고서 저장
+        run: |
+          git config user.name "Supium Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state.json docs/ reports/
+          if git diff --cached --quiet; then
+            echo "변경 사항 없음"
+          else
+            git commit -m "Supium update"
+            git push
+          fi
