@@ -1,410 +1,356 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2027 연봉 실수령액 계산기 & 연봉협상 시뮬레이터</title>
-  <style>
-    :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --accent: #f97316;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --text-main: #0f172a;
-      --text-sub: #475569;
-      --border: #e2e8f0;
-      --success: #10b981;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text-main); line-height: 1.5; padding: 16px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 840px; margin: 0 auto; }
-    
-    header { text-align: center; margin-bottom: 24px; padding: 16px 0 8px; }
-    .badge { display: inline-block; background-color: #dbeafe; color: #1e40af; font-size: 0.8rem; font-weight: 700; padding: 4px 12px; border-radius: 9999px; margin-bottom: 8px; }
-    h1 { font-size: 1.75rem; font-weight: 800; color: #1e293b; letter-spacing: -0.02em; }
-    p.subtitle { color: var(--text-sub); font-size: 0.95rem; margin-top: 6px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 신년 머니로드맵 & 통장 쪼개기 시뮬레이터</title>
+<style>
+:root {
+  --primary: #ff5722;
+  --primary-dark: #e64a19;
+  --primary-light: #fbe9e7;
+  --accent: #2e7d32;
+  --accent-light: #e8f5e9;
+  --text: #212121;
+  --text-muted: #666666;
+  --bg: #f8f9fa;
+  --card-bg: #ffffff;
+  --border: #e0e0e0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", Roboto, sans-serif; }
+body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding: 16px; max-width: 860px; margin: 0 auto; }
+header { text-align: center; margin-bottom: 24px; padding: 24px 16px; background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border-radius: 16px; border: 1px solid #ffe0b2; }
+.badge { display: inline-block; background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px; text-transform: uppercase; }
+h1 { font-size: 24px; font-weight: 800; color: #d84315; margin-bottom: 8px; }
+.subtitle { font-size: 14px; color: #5d4037; }
 
-    .tabs { display: flex; gap: 8px; margin-bottom: 20px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
-    .tab-btn { flex: 1; padding: 10px; border: none; background: none; font-size: 0.95rem; font-weight: 600; color: var(--text-sub); border-radius: 8px; cursor: pointer; transition: all 0.2s; }
-    .tab-btn.active { background: white; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.tab-nav { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+.tab-btn { flex: 1; min-width: 120px; padding: 12px 14px; background: #fff; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--text-muted); cursor: pointer; text-align: center; transition: all 0.2s ease; }
+.tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(255, 87, 34, 0.25); }
 
-    .card { background: var(--card-bg); border-radius: 16px; border: 1px solid var(--border); padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04); }
-    .card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
-    
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 0.85rem; font-weight: 600; color: var(--text-sub); }
-    .input-wrap { position: relative; display: flex; align-items: center; }
-    input[type="number"], select, input[type="text"] { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; outline: none; transition: border-color 0.2s; }
-    input:focus, select:focus { border-color: var(--primary); ring: 2px var(--primary); }
-    .unit { position: absolute; right: 12px; font-size: 0.9rem; color: #94a3b8; pointer-events: none; }
+.card { background: var(--card-bg); border-radius: 16px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+.card-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
+.card-title span.tag { font-size: 12px; font-weight: normal; background: var(--accent-light); color: var(--accent); padding: 3px 8px; border-radius: 6px; }
 
-    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .chip { font-size: 0.75rem; background: #f1f5f9; padding: 4px 8px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); }
-    .chip:hover { background: #e2e8f0; }
+.input-group { margin-bottom: 16px; }
+.input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #333; }
+.input-wrap { display: flex; align-items: center; background: #fafafa; border: 1.5px solid var(--border); border-radius: 10px; padding: 0 12px; transition: border-color 0.2s; }
+.input-wrap:focus-within { border-color: var(--primary); background: #fff; }
+.input-wrap input, .input-wrap select { width: 100%; border: none; background: transparent; padding: 12px 0; font-size: 15px; font-weight: 600; outline: none; }
+.input-wrap .unit { font-size: 14px; color: var(--text-muted); margin-left: 8px; white-space: nowrap; }
 
-    /* Results */
-    .result-summary { background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%); border: 1px solid #bfdbfe; border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 20px; }
-    .result-label { font-size: 0.9rem; font-weight: 600; color: #1e40af; }
-    .result-value { font-size: 2.2rem; font-weight: 900; color: #1d4ed8; margin: 4px 0; }
-    .result-sub { font-size: 0.85rem; color: var(--text-sub); }
+.btn-primary { width: 100%; background: var(--primary); color: #fff; border: none; padding: 14px; font-size: 15px; font-weight: 700; border-radius: 12px; cursor: pointer; transition: background 0.2s; box-shadow: 0 4px 10px rgba(255,87,34,0.3); }
+.btn-primary:hover { background: var(--primary-dark); }
 
-    .breakdown-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 10px; }
-    .breakdown-table th, .breakdown-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; text-align: left; }
-    .breakdown-table td:last-child { text-align: right; font-weight: 600; }
-    .breakdown-table tr:hover { background-color: #f8fafc; }
-    .breakdown-table .total-row { font-weight: 700; color: #dc2626; border-top: 2px solid #e2e8f0; }
+.result-box { display: none; background: #fff8f6; border: 1.5px solid #ffccbc; border-radius: 14px; padding: 18px; margin-top: 18px; }
+.result-header { font-size: 15px; font-weight: 700; color: #bf360c; margin-bottom: 14px; }
+.split-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 480px) { .split-grid { grid-template-columns: 1fr; } }
+.split-item { background: #fff; padding: 12px 14px; border-radius: 10px; border: 1px solid #ffe0b2; }
+.split-item .label { font-size: 12px; color: #757575; font-weight: 600; }
+.split-item .amount { font-size: 17px; font-weight: 800; color: #212121; margin: 4px 0; }
+.split-item .desc { font-size: 11px; color: #8d6e63; }
 
-    /* Raise Simulator */
-    .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 16px; }
-    .compare-item { border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; background: #fff; transition: transform 0.15s; }
-    .compare-item:hover { transform: translateY(-2px); border-color: var(--primary); }
-    .compare-rate { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
-    .compare-gross { font-size: 1.1rem; font-weight: 800; margin: 4px 0; color: #1e293b; }
-    .compare-diff { font-size: 0.8rem; color: var(--success); font-weight: 700; background: #ecfdf5; padding: 2px 6px; border-radius: 4px; display: inline-block; }
+.chart-wrap { text-align: center; margin: 16px 0; }
+canvas { max-width: 200px; max-height: 200px; margin: 0 auto; display: block; }
 
-    /* Negotiation Script Generator */
-    .template-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px; margin-top: 12px; position: relative; }
-    .template-content { white-space: pre-wrap; font-size: 0.9rem; line-height: 1.6; color: #334155; }
-    .btn-copy { margin-top: 12px; background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-copy:hover { background: var(--primary-dark); }
-    .copied-toast { display: none; font-size: 0.8rem; color: var(--success); font-weight: 600; margin-left: 10px; }
+.tip-box { background: #f1f8e9; border-left: 4px solid var(--accent); padding: 12px 14px; border-radius: 0 8px 8px 0; font-size: 13px; color: #2e7d32; margin-top: 14px; }
+.tip-box strong { display: block; margin-bottom: 4px; }
 
-    footer { text-align: center; font-size: 0.8rem; color: #94a3b8; margin-top: 30px; padding-bottom: 20px; }
-    @media (max-width: 600px) {
-      h1 { font-size: 1.4rem; }
-      .result-value { font-size: 1.8rem; }
-      .compare-grid { grid-template-columns: 1fr 1fr; }
-    }
-  </style>
+.checklist { list-style: none; margin-top: 12px; }
+.checklist li { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; font-size: 13px; }
+.checklist input[type="checkbox"] { margin-top: 3px; accent-color: var(--primary); }
+
+.copy-btn { margin-top: 12px; background: #37474f; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; }
+.copy-btn:hover { background: #263238; }
+
+.footer-meta { font-size: 12px; color: #9e9e9e; text-align: center; margin: 28px 0 16px; }
+</style>
 <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 
-<div class="container">
-  <header>
-    <span class="badge">2027 최신 요율 기준 반영</span>
-    <h1>2027 연봉 실수령액 & 협상 시뮬레이터</h1>
-    <p class="subtitle">새해 내 통장에 실제 입금될 실수령액과 인상률별 체감 비교, 협상 메일까지 한 번에!</p>
-  </header>
+<header>
+  <span class="badge">2027 머니 플랜</span>
+  <h1>신년 자산배분 & 통장 쪼개기 시뮬레이터</h1>
+  <p class="subtitle">월급 황금비율 배분부터 1억 목돈 달성 역산, 연말 절세 막판 체크까지!</p>
+</header>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('calc')">💰 연봉 실수령 계산기</button>
-    <button class="tab-btn" onclick="switchTab('raise')">📈 인상률 비교 시뮬</button>
-    <button class="tab-btn" onclick="switchTab('script')">✉️ 연봉협상 메일 생성기</button>
-  </div>
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('tab-split')">📊 통장 쪼개기</button>
+  <button class="tab-btn" onclick="switchTab('tab-goal')">🎯 목돈 목표 역산</button>
+  <button class="tab-btn" onclick="switchTab('tab-tax')">💡 연말 절세 막판팁</button>
+</div>
 
-  <!-- TAB 1: 계산기 -->
-  <div id="tab-calc" class="tab-content">
-    <div class="card">
-      <div class="card-title">
-        <span>급여 정보 입력</span>
-        <span style="font-size: 0.8rem; color: #64748b; font-weight: normal;">* 비과세액 월 20만 원 기본</span>
-      </div>
-      <div class="form-grid">
-        <div class="form-group">
-          <label for="grossSalary">희망/현재 연봉 (원)</label>
-          <div class="input-wrap">
-            <input type="number" id="grossSalary" value="45000000" step="1000000" oninput="calculateSalary()">
-            <span class="unit">원</span>
-          </div>
-          <div class="quick-chips">
-            <span class="chip" onclick="setSalary(35000000)">3,500만</span>
-            <span class="chip" onclick="setSalary(45000000)">4,500만</span>
-            <span class="chip" onclick="setSalary(55000000)">5,500만</span>
-            <span class="chip" onclick="setSalary(65000000)">6,500만</span>
-            <span class="chip" onclick="setSalary(80000000)">8,000만</span>
-            <span class="chip" onclick="setSalary(100000000)">1억</span>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="nonTaxable">월 비과세 식대</label>
-          <div class="input-wrap">
-            <input type="number" id="nonTaxable" value="200000" step="50000" oninput="calculateSalary()">
-            <span class="unit">원</span>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="dependents">부양가족 수 (본인 포함)</label>
-          <select id="dependents" onchange="calculateSalary()">
-            <option value="1" selected>1인 (본인 1명)</option>
-            <option value="2">2인 (배우자/자녀 포함)</option>
-            <option value="3">3인</option>
-            <option value="4">4인 이상</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="children">20세 이하 자녀 수</label>
-          <select id="children" onchange="calculateSalary()">
-            <option value="0" selected>없음</option>
-            <option value="1">1명</option>
-            <option value="2">2명</option>
-            <option value="3">3명 이상</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="result-summary">
-        <div class="result-label">예상 월 예상 실수령액</div>
-        <div class="result-value" id="netMonthly">0 원</div>
-        <div class="result-sub" id="netAnnualSummary">연간 실수령액 약 0 원 (월 공제 합계 0 원)</div>
-      </div>
-
-      <div class="card-title">공제액 상세 내역 (4대보험 & 세금)</div>
-      <table class="breakdown-table">
-        <tbody>
-          <tr>
-            <td>국민연금 (4.5%)</td>
-            <td id="row-pension">0 원</td>
-          </tr>
-          <tr>
-            <td>건강보험 (3.545%)</td>
-            <td id="row-health">0 원</td>
-          </tr>
-          <tr>
-            <td>장기요양보험 (건보의 12.95%)</td>
-            <td id="row-care">0 원</td>
-          </tr>
-          <tr>
-            <td>고용보험 (0.9%)</td>
-            <td id="row-employ">0 원</td>
-          </tr>
-          <tr>
-            <td>근로소득세 (간이세액 추정)</td>
-            <td id="row-tax">0 원</td>
-          </tr>
-          <tr>
-            <td>지방소득세 (소득세의 10%)</td>
-            <td id="row-localTax">0 원</td>
-          </tr>
-          <tr class="total-row">
-            <td>월 총 공제액 합계</td>
-            <td id="row-totalDeduction">0 원</td>
-          </tr>
-        </tbody>
-      </table>
+<!-- 탭 1: 통장 쪼개기 시뮬레이터 -->
+<div id="tab-split" class="tab-content">
+  <div class="card">
+    <div class="card-title">
+      월 수입 황금비율 설계
+      <span class="tag">50:30:20 & 청년추천</span>
     </div>
-  </div>
-
-  <!-- TAB 2: 인상률 비교 -->
-  <div id="tab-raise" class="tab-content" style="display:none;">
-    <div class="card">
-      <div class="card-title">인상률별 실제 실수령액 체감 비교</div>
-      <p style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 12px;">현재 연봉 <b id="currentSalaryLabel">4,500만 원</b> 기준으로 다음 연봉 협상 시 통장에 실제로 얼마나 더 들어오는지 확인해 보세요.</p>
-      
-      <div class="compare-grid" id="compareGrid">
-        <!-- 동적 렌더링 -->
+    <div class="input-group">
+      <label for="monthly-income">월 실수령액 (세후 수입)</label>
+      <div class="input-wrap">
+        <input type="number" id="monthly-income" placeholder="예: 320" value="300" step="10">
+        <span class="unit">만원</span>
       </div>
     </div>
-  </div>
+    <div class="input-group">
+      <label for="split-rule">배분 전략 프리셋</label>
+      <div class="input-wrap">
+        <select id="split-rule" onchange="calculateSplit()">
+          <option value="standard">표준 밸런스형 (고정 40% / 생활 30% / 저축투자 25% / 비상금 5%)</option>
+          <option value="aggro">공격적 목돈형 (저축투자 50% / 고정 30% / 생활 15% / 비상금 5%)</option>
+          <option value="single">1인 자취형 (고정 50% / 생활 25% / 저축투자 20% / 비상금 5%)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="calculateSplit()">내 월급 맞춤 통장 분배하기</button>
 
-  <!-- TAB 3: 연봉협상 스크립트 -->
-  <div id="tab-script" class="tab-content" style="display:none;">
-    <div class="card">
-      <div class="card-title">연봉협상 / 성과 면담 요청 템플릿</div>
-      <div class="form-grid">
-        <div class="form-group">
-          <label>담당 직무 / 역할</label>
-          <input type="text" id="roleInput" value="마케팅 / 서비스 기획" oninput="generateScript()">
+    <div id="split-result" class="result-box">
+      <div class="result-header">🎯 2027 월별 추천 통장 자동 분배표</div>
+      <div class="split-grid">
+        <div class="split-item" style="border-left: 4px solid #1976d2;">
+          <div class="label">1. 고정지출 통장</div>
+          <div class="amount" id="res-fixed">0만원</div>
+          <div class="desc">월세, 관리비, 대출이자, 공과금, 보험료, 구독료</div>
         </div>
-        <div class="form-group">
-          <label>주요 성과 1가지 요약</label>
-          <input type="text" id="achievementInput" value="전년 대비 핵심 프로젝트 지표 35% 초과 달성 및 업무 프로세스 효율화" oninput="generateScript()">
+        <div class="split-item" style="border-left: 4px solid #f57c00;">
+          <div class="label">2. 생활비 통장 (체크카드)</div>
+          <div class="amount" id="res-living">0만원</div>
+          <div class="desc">식비, 교통비, 쇼핑, 카페, 여가, 품위유지비</div>
+        </div>
+        <div class="split-item" style="border-left: 4px solid #388e3c;">
+          <div class="label">3. 투자·저축 통장</div>
+          <div class="amount" id="res-invest">0만원</div>
+          <div class="desc">청년도약계좌, ISA, 적금, 연금저축/IRP, ETF</div>
+        </div>
+        <div class="split-item" style="border-left: 4px solid #7b1fa2;">
+          <div class="label">4. 비상금 통장 (CMA/파킹)</div>
+          <div class="amount" id="res-emergency">0만원</div>
+          <div class="desc">경조사, 병원비, 명절비 (월급의 3~6개월치 적립 목표)</div>
         </div>
       </div>
+      <div class="chart-wrap">
+        <canvas id="splitChart" width="180" height="180"></canvas>
+      </div>
+      <div class="tip-box">
+        <strong>💡 지출 통제 꿀팁:</strong>
+        매월 급여일 익일에 고정비·저축 통장으로 자동이체 후 생활비 통장에 남은 금액만 체크카드로 지출하면 무조건 저축에 성공합니다.
+      </div>
+      <button class="copy-btn" onclick="copySplitPlan()">📋 배분 결과 요약 복사하기</button>
+    </div>
+  </div>
+</div>
 
-      <div class="template-box">
-        <div class="template-content" id="scriptContent"></div>
-        <button class="btn-copy" onclick="copyScript()">📋 본문 클립보드 복사</button>
-        <span class="copied-toast" id="copiedToast">✅ 복사 완료! 메일에 붙여넣어 활용하세요.</span>
+<!-- 탭 2: 목돈 목표 역산 시뮬레이터 -->
+<div id="tab-goal" class="tab-content" style="display:none;">
+  <div class="card">
+    <div class="card-title">
+      목표 자산 달성 계산기
+      <span class="tag">복리 & 기간 역산</span>
+    </div>
+    <div class="input-group">
+      <label for="target-amount">목표 금액</label>
+      <div class="input-wrap">
+        <input type="number" id="target-amount" value="10000" step="500">
+        <span class="unit">만원 (1억 = 10,000)</span>
+      </div>
+    </div>
+    <div class="input-group">
+      <label for="current-seed">현재 모아둔 종잣돈</label>
+      <div class="input-wrap">
+        <input type="number" id="current-seed" value="1500" step="100">
+        <span class="unit">만원</span>
+      </div>
+    </div>
+    <div class="input-group">
+      <label for="monthly-save">월 저축/투자 가능액</label>
+      <div class="input-wrap">
+        <input type="number" id="monthly-save" value="120" step="10">
+        <span class="unit">만원</span>
+      </div>
+    </div>
+    <div class="input-group">
+      <label for="annual-rate">예상 연평균 수익률 (세후)</label>
+      <div class="input-wrap">
+        <select id="annual-rate">
+          <option value="3.5">예적금 안정형 (연 3.5%)</option>
+          <option value="6.0" selected>배당·지수 ETF 밸런스형 (연 6.0%)</option>
+          <option value="9.0">적극 성장형 주식/ETF (연 9.0%)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="calculateGoal()">목표 달성 소요 기간 계산</button>
+
+    <div id="goal-result" class="result-box">
+      <div class="result-header">🏁 목표 달성 시뮬레이션 결과</div>
+      <div style="font-size: 20px; font-weight: 800; color: #d84315; margin-bottom: 8px;" id="goal-duration">약 0년 0개월</div>
+      <p style="font-size: 13px; color: #555; margin-bottom: 12px;" id="goal-detail">...</p>
+      <div class="tip-box">
+        <strong>📈 복리의 마법:</strong>
+        매월 투자금을 20만원만 늘려도 목표 달성 시점을 수년 앞당길 수 있습니다.
       </div>
     </div>
   </div>
+</div>
 
-  <footer>
-    수피움 · 당근 구역 · 2026-12-18 01:26 KST
-  </footer>
+<!-- 탭 3: 연말 절세 막판 체크리스트 -->
+<div id="tab-tax" class="tab-content" style="display:none;">
+  <div class="card">
+    <div class="card-title">
+      12월 31일 마감! 필수 세제혜택 체크
+      <span class="tag">세액공제 최대 148.5만원</span>
+    </div>
+    <p style="font-size: 13px; color: #666; margin-bottom: 14px;">
+      12월 31일 금융기관 영업 마감 전까지 납입해야 당해 연말정산에 반영되는 핵심 금융 상품 체크리스트입니다.
+    </p>
+    <ul class="checklist">
+      <li>
+        <input type="checkbox" id="chk1" checked>
+        <label for="chk1"><strong>연금저축 + IRP 납입 한도 체크:</strong> 연 최대 900만원 납입 시 총급여 5,500만원 이하는 16.5%(최대 148.5만원), 초과는 13.2%(최대 118.8만원) 세액공제 환급</label>
+      </li>
+      <li>
+        <input type="checkbox" id="chk2" checked>
+        <label for="chk2"><strong>주택청약종합저축 소득공제:</strong> 총급여 7천만원 이하 무주택 세대주 연 납입 300만원 한도로 40%(최대 120만원) 소득공제 (무주택확인서 등록 필수)</label>
+      </li>
+      <li>
+        <input type="checkbox" id="chk3">
+        <label for="chk3"><strong>ISA(개인종합자산관리계좌) 연 한도 생성:</strong> 미납 한도가 다음 해로 이월되므로 아직 개설 전이라면 12월 말 전 최소 1원이라도 개설해 연 2,000만원 한도 확보</label>
+      </li>
+      <li>
+        <input type="checkbox" id="chk4">
+        <label for="chk4"><strong>신용카드 vs 체크카드 비율 점검:</strong> 총급여의 25% 초과 사용분부터 체크카드/전통시장/대중교통 공제율이 높으므로 남은 연말 지출은 체크카드 집중 사용</label>
+      </li>
+    </ul>
+
+    <div class="tip-box" style="margin-top: 16px;">
+      <strong>⚠️ 연말 납입 마감 유의사항:</strong>
+      대부분의 은행·증권사 펀드/IRP 추가납입은 12월 31일 오후 4시~6시에 마감되므로 가급적 평일 오전에 입금 완료하는 것이 안전합니다.
+    </div>
+  </div>
+</div>
+
+<div class="footer-meta">
+  수피움 · 당근 구역 · 2026-12-18 09:39 KST
 </div>
 
 <script>
-  function formatWon(num) {
-    return Math.round(num).toLocaleString('ko-KR') + ' 원';
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById(tabId).style.display = 'block';
+  event.target.classList.add('active');
+}
+
+let lastCalculatedPlan = "";
+
+function calculateSplit() {
+  const income = parseFloat(document.getElementById('monthly-income').value) || 0;
+  if (income <= 0) {
+    alert('월 실수령액을 0보다 크게 입력해주세요.');
+    return;
+  }
+  const rule = document.getElementById('split-rule').value;
+  let pFixed = 0.40, pLiving = 0.30, pInvest = 0.25, pEmerg = 0.05;
+
+  if (rule === 'aggro') {
+    pInvest = 0.50; pFixed = 0.30; pLiving = 0.15; pEmerg = 0.05;
+  } else if (rule === 'single') {
+    pFixed = 0.50; pLiving = 0.25; pInvest = 0.20; pEmerg = 0.05;
   }
 
-  function setSalary(val) {
-    document.getElementById('grossSalary').value = val;
-    calculateSalary();
+  const amtFixed = Math.round(income * pFixed);
+  const amtLiving = Math.round(income * pLiving);
+  const amtInvest = Math.round(income * pInvest);
+  const amtEmerg = income - (amtFixed + amtLiving + amtInvest);
+
+  document.getElementById('res-fixed').textContent = amtFixed.toLocaleString() + '만원 (' + Math.round(pFixed*100) + '%)';
+  document.getElementById('res-living').textContent = amtLiving.toLocaleString() + '만원 (' + Math.round(pLiving*100) + '%)';
+  document.getElementById('res-invest').textContent = amtInvest.toLocaleString() + '만원 (' + Math.round(pInvest*100) + '%)';
+  document.getElementById('res-emergency').textContent = amtEmerg.toLocaleString() + '만원 (' + Math.round(pEmerg*100) + '%)';
+
+  drawDonut(amtFixed, amtLiving, amtInvest, amtEmerg);
+
+  lastCalculatedPlan = `[2027 통장 쪼개기 머니플랜]\n월 수입: ${income}만원\n- 고정지출: ${amtFixed}만원 (${Math.round(pFixed*100)}%)\n- 생활비: ${amtLiving}만원 (${Math.round(pLiving*100)}%)\n- 투자저축: ${amtInvest}만원 (${Math.round(pInvest*100)}%)\n- 비상금: ${amtEmerg}만원 (${Math.round(pEmerg*100)}%)\n* 실천: 급여 익일 자동이체 설정 완료하기!`;
+
+  document.getElementById('split-result').style.display = 'block';
+}
+
+function drawDonut(f, l, i, e) {
+  const canvas = document.getElementById('splitChart');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const total = f + l + i + e;
+  const values = [f, l, i, e];
+  const colors = ['#1976d2', '#f57c00', '#388e3c', '#7b1fa2'];
+  let startAngle = -0.5 * Math.PI;
+
+  for (let idx = 0; idx < values.length; idx++) {
+    const sliceAngle = (values[idx] / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.arc(90, 90, 80, startAngle, startAngle + sliceAngle);
+    ctx.arc(90, 90, 48, startAngle + sliceAngle, startAngle, true);
+    ctx.closePath();
+    ctx.fillStyle = colors[idx];
+    ctx.fill();
+    startAngle += sliceAngle;
+  }
+}
+
+function copySplitPlan() {
+  if (!navigator.clipboard) {
+    alert('클립보드 복사를 지원하지 않는 브라우저입니다.');
+    return;
+  }
+  navigator.clipboard.writeText(lastCalculatedPlan).then(() => {
+    alert('통장 배분 계획이 클립보드에 복사되었습니다! 메모장이나 캘린더에 붙여넣어 보세요.');
+  });
+}
+
+function calculateGoal() {
+  const target = parseFloat(document.getElementById('target-amount').value) || 0;
+  const seed = parseFloat(document.getElementById('current-seed').value) || 0;
+  const monthly = parseFloat(document.getElementById('monthly-save').value) || 0;
+  const annualRate = parseFloat(document.getElementById('annual-rate').value) / 100 || 0.05;
+
+  if (target <= seed) {
+    alert('목표 금액이 현재 종잣돈보다 커야 합니다.');
+    return;
+  }
+  if (monthly <= 0) {
+    alert('월 저축/투자 가능액을 입력해주세요.');
+    return;
   }
 
-  function switchTab(tab) {
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
-    
-    if (tab === 'calc') {
-      event.target.classList.add('active');
-      document.getElementById('tab-calc').style.display = 'block';
-    } else if (tab === 'raise') {
-      event.target.classList.add('active');
-      document.getElementById('tab-raise').style.display = 'block';
-      updateRaiseComparison();
-    } else if (tab === 'script') {
-      event.target.classList.add('active');
-      document.getElementById('tab-script').style.display = 'block';
-      generateScript();
-    }
+  const r = annualRate / 12;
+  let months = 0;
+  let currentVal = seed;
+
+  while (currentVal < target && months < 600) {
+    currentVal = currentVal * (1 + r) + monthly;
+    months++;
   }
 
-  function calculateTaxDetailed(taxableMonthly, dependents) {
-    // 간이세액표 근사 로직 (2026-2027 구간 추정)
-    let annualTaxable = taxableMonthly * 12;
-    let incomeTax = 0;
-    
-    if (annualTaxable <= 14000000) {
-      incomeTax = annualTaxable * 0.06;
-    } else if (annualTaxable <= 50000000) {
-      incomeTax = 840000 + (annualTaxable - 14000000) * 0.15;
-    } else if (annualTaxable <= 88000000) {
-      incomeTax = 6240000 + (annualTaxable - 50000000) * 0.24;
-    } else if (annualTaxable <= 150000000) {
-      incomeTax = 15360000 + (annualTaxable - 88000000) * 0.35;
-    } else {
-      incomeTax = 37060000 + (annualTaxable - 150000000) * 0.38;
-    }
-    
-    let monthlyTax = incomeTax / 12;
-    // 부양가족 공제 할인 (부양가족 1인당 약 5% 감면 효과)
-    if (dependents > 1) {
-      monthlyTax = monthlyTax * Math.max(0.6, (1 - (dependents - 1) * 0.08));
-    }
-    return Math.max(0, monthlyTax);
-  }
+  const years = Math.floor(months / 12);
+  const remMonths = months % 12;
+  const totalPrincipal = seed + (monthly * months);
+  const totalInterest = Math.round(currentVal - totalPrincipal);
 
-  function calculateSalaryData(gross, nonTax, dep) {
-    const monthlyGross = gross / 12;
-    const taxable = Math.max(0, monthlyGross - nonTax);
+  document.getElementById('goal-duration').textContent = `약 ${years}년 ${remMonths}개월 뒤 달성 예상!`;
+  document.getElementById('goal-detail').innerHTML = `
+    총 투입 원금: <strong>${Math.round(totalPrincipal).toLocaleString()}만원</strong> (종잣돈 ${seed.toLocaleString()}만 + 월 ${monthly}만×${months}개월)<br>
+    복리 복전 수익: <strong>+${totalInterest.toLocaleString()}만원</strong><br>
+    최종 예상 자산: <strong>${Math.round(currentVal).toLocaleString()}만원</strong>
+  `;
+  document.getElementById('goal-result').style.display = 'block';
+}
 
-    // 국민연금: 기준소득월액 상한(약 617만원 가정)
-    const pensionBase = Math.min(Math.max(taxable, 390000), 6170000);
-    const pension = pensionBase * 0.045;
-
-    // 건강보험: 3.545%
-    const health = taxable * 0.03545;
-    // 장기요양: 건보료의 12.95%
-    const care = health * 0.1295;
-    // 고용보험: 0.9%
-    const employ = taxable * 0.009;
-
-    // 소득세 및 지방소득세
-    const tax = calculateTaxDetailed(taxable, dep);
-    const localTax = tax * 0.1;
-
-    const totalDeduction = pension + health + care + employ + tax + localTax;
-    const netMonthly = monthlyGross - totalDeduction;
-
-    return {
-      monthlyGross,
-      netMonthly,
-      pension,
-      health,
-      care,
-      employ,
-      tax,
-      localTax,
-      totalDeduction
-    };
-  }
-
-  function calculateSalary() {
-    const gross = parseFloat(document.getElementById('grossSalary').value) || 0;
-    const nonTax = parseFloat(document.getElementById('nonTaxable').value) || 0;
-    const dep = parseInt(document.getElementById('dependents').value, 10);
-
-    const res = calculateSalaryData(gross, nonTax, dep);
-
-    document.getElementById('netMonthly').textContent = formatWon(res.netMonthly);
-    document.getElementById('netAnnualSummary').textContent = 
-      `연간 실수령액 약 ${formatWon(res.netMonthly * 12)} (월 공제 합계 ${formatWon(res.totalDeduction)})`;
-
-    document.getElementById('row-pension').textContent = formatWon(res.pension);
-    document.getElementById('row-health').textContent = formatWon(res.health);
-    document.getElementById('row-care').textContent = formatWon(res.care);
-    document.getElementById('row-employ').textContent = formatWon(res.employ);
-    document.getElementById('row-tax').textContent = formatWon(res.tax);
-    document.getElementById('row-localTax').textContent = formatWon(res.localTax);
-    document.getElementById('row-totalDeduction').textContent = formatWon(res.totalDeduction);
-  }
-
-  function updateRaiseComparison() {
-    const gross = parseFloat(document.getElementById('grossSalary').value) || 0;
-    const nonTax = parseFloat(document.getElementById('nonTaxable').value) || 0;
-    const dep = parseInt(document.getElementById('dependents').value, 10);
-
-    document.getElementById('currentSalaryLabel').textContent = `${(gross / 10000).toLocaleString()}만 원`;
-
-    const baseRes = calculateSalaryData(gross, nonTax, dep);
-    const rates = [3, 5, 8, 10, 15, 20];
-    const grid = document.getElementById('compareGrid');
-    grid.innerHTML = '';
-
-    rates.forEach(rate => {
-      const nextGross = gross * (1 + rate / 100);
-      const nextRes = calculateSalaryData(nextGross, nonTax, dep);
-      const monthlyDiff = nextRes.netMonthly - baseRes.netMonthly;
-
-      const card = document.createElement('div');
-      card.className = 'compare-item';
-      card.innerHTML = `
-        <div class="compare-rate">+${rate}% 인상 시</div>
-        <div class="compare-gross">${(nextGross / 10000).toFixed(0)}만 원</div>
-        <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 6px;">월 ${formatWon(nextRes.netMonthly)}</div>
-        <div class="compare-diff">실입금 +월 ${formatWon(monthlyDiff)}</div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-
-  function generateScript() {
-    const gross = parseFloat(document.getElementById('grossSalary').value) || 0;
-    const role = document.getElementById('roleInput').value || '담당 직무';
-    const ach = document.getElementById('achievementInput').value || '목표 초과 달성 및 기여';
-    const next10Gross = (gross * 1.1 / 10000).toFixed(0);
-
-    const text = `제목: [면담 요청] 2027년도 연봉 및 업무 성과 논의의 건 (${role} OOO)
-
-안녕하세요, 팀장님(리더님).
-한 해 동안 팀의 목표 달성을 위해 든든히 이끌어주셔서 진심으로 감사드립니다.
-
-올 한 해 저는 ${role}로서 다음과 같은 핵심 기여를 완수하였습니다:
-- 주요 성과: ${ach}
-- 팀의 비즈니스 목표에 부합하는 성과를 안정적으로 리드함
-
-이에 따라 다가오는 2027년도에는 보다 확장된 역할과 책임(R&R)을 수행하고자 하며, 
-기존 연봉 대비 성과가 충실히 반영된 연봉(희망 구간: 약 ${next10Gross}만 원 선)으로의 조정을 요청드리고자 합니다.
-
-팀장님의 편하신 일정에 15~20분가량 성과 리뷰 및 향후 방향성에 대해 상의드릴 수 있다면 감사하겠습니다.
-일정을 회신해 주시면 차분히 준비하여 참석하겠습니다.
-
-감사합니다.
-OOO 드림`;
-
-    document.getElementById('scriptContent').textContent = text;
-  }
-
-  function copyScript() {
-    const content = document.getElementById('scriptContent').textContent;
-    navigator.clipboard.writeText(content).then(() => {
-      const toast = document.getElementById('copiedToast');
-      toast.style.display = 'inline';
-      setTimeout(() => { toast.style.display = 'none'; }, 2500);
-    });
-  }
-
-  // 초기 실행
-  calculateSalary();
+window.onload = function() {
+  calculateSplit();
+};
 </script>
 
 <div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
@@ -414,3 +360,4 @@ OOO 드림`;
 </div>
 </body>
 </html>
+===HTML===
