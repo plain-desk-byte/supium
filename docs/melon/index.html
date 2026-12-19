@@ -3,631 +3,1065 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2026-2027 연말정산 13월의 월급 극대화 계산기</title>
+  <title>2026 맞벌이 연말정산 몰아주기 계산기 | 부부 합산 환급 극대화 시뮬레이터</title>
+  <meta name="description" content="남편 vs 아내 누구에게 몰아줘야 환급금이 더 많을까? 부양가족 인적공제, 의료비, 신용카드 맞벌이 황금비율을 1초 만에 계산해 드립니다.">
   <style>
     :root {
       --primary: #10b981;
       --primary-dark: #059669;
-      --navy: #0f172a;
-      --slate: #334155;
-      --light-bg: #f8fafc;
-      --card-bg: #ffffff;
+      --primary-light: #ecfdf5;
+      --husband: #3b82f6;
+      --husband-light: #eff6ff;
+      --wife: #ec4899;
+      --wife-light: #fdf2f8;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
       --border: #e2e8f0;
-      --accent: #f59e0b;
+      --gold: #f59e0b;
       --danger: #ef4444;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.05);
+      --radius: 14px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Pretendard", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: var(--light-bg);
-      color: var(--navy);
+      background: #f8fafc;
+      color: var(--slate-800);
       line-height: 1.6;
-      padding-bottom: 60px;
+      padding: 0 0 40px 0;
     }
 
     .container {
-      max-width: 680px;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 20px 16px;
+      padding: 0 16px;
     }
 
-    /* 헤더 */
-    .header {
+    header {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 100%);
+      color: white;
+      padding: 36px 20px 30px;
       text-align: center;
+      border-radius: 0 0 28px 28px;
+      box-shadow: var(--shadow-md);
       margin-bottom: 24px;
-      background: linear-gradient(135deg, #064e3b, #0f172a);
-      color: white;
-      padding: 28px 20px;
-      border-radius: 20px;
-      box-shadow: 0 10px 25px -5px rgba(6, 78, 59, 0.25);
+      position: relative;
     }
 
-    .badge-urgent {
+    .badge-dday {
       display: inline-block;
-      background: #ef4444;
-      color: white;
-      font-size: 12px;
+      background: rgba(239, 68, 68, 0.95);
+      color: #fff;
+      font-size: 13px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: 20px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
       animation: pulse 2s infinite;
     }
 
     @keyframes pulse {
-      0% { opacity: 1; }
-      50% { opacity: 0.7; }
-      100% { opacity: 1; }
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.03); }
     }
 
-    .header h1 {
+    header h1 {
       font-size: 24px;
       font-weight: 800;
-      line-height: 1.3;
+      letter-spacing: -0.5px;
       margin-bottom: 8px;
+      line-height: 1.35;
     }
 
-    .header p {
+    header p {
       font-size: 14px;
-      color: #cbd5e1;
+      color: #a7f3d0;
+      max-width: 600px;
+      margin: 0 auto;
     }
 
-    /* 카드 박스 */
     .card {
-      background: var(--card-bg);
-      border-radius: 16px;
+      background: #ffffff;
+      border-radius: var(--radius);
       padding: 24px;
       margin-bottom: 20px;
       border: 1px solid var(--border);
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      box-shadow: var(--shadow-sm);
     }
 
     .card-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
+      color: var(--slate-800);
       margin-bottom: 16px;
       display: flex;
       align-items: center;
       gap: 8px;
-      color: var(--navy);
     }
 
-    .card-title span.step {
-      background: #e0e7ff;
-      color: #4338ca;
-      font-size: 12px;
-      padding: 2px 8px;
-      border-radius: 6px;
+    .card-title svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--primary);
     }
 
-    /* 인풋 폼 */
-    .form-group {
-      margin-bottom: 16px;
+    /* 부부 입력 그리드 */
+    .couple-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
     }
 
-    .form-group label {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--slate);
+    @media (max-width: 640px) {
+      .couple-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      header h1 {
+        font-size: 21px;
+      }
     }
 
-    .input-wrapper {
-      position: relative;
+    .spouse-box {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #ffffff;
+      transition: border-color 0.2s;
+    }
+
+    .spouse-box.husband {
+      border-color: #bfdbfe;
+      background: var(--husband-light);
+    }
+
+    .spouse-box.wife {
+      border-color: #fbcfe8;
+      background: var(--wife-light);
+    }
+
+    .spouse-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .spouse-name {
+      font-weight: 700;
+      font-size: 15px;
       display: flex;
       align-items: center;
+      gap: 6px;
     }
 
-    .input-wrapper input {
-      width: 100%;
-      padding: 12px 45px 12px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 16px;
+    .spouse-name.husband-tag { color: var(--husband); }
+    .spouse-name.wife-tag { color: var(--wife); }
+
+    .tax-bracket-badge {
+      font-size: 11px;
       font-weight: 600;
-      color: var(--navy);
+      background: #ffffff;
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: var(--slate-600);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate-600);
+      margin-bottom: 5px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      height: 42px;
+      padding: 0 34px 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--slate-800);
+      text-align: right;
+      outline: none;
       transition: all 0.2s;
     }
 
-    .input-wrapper input:focus {
-      outline: none;
+    .input-wrap input:focus {
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
     }
 
-    .input-wrapper .unit {
+    .input-unit {
       position: absolute;
-      right: 14px;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
       color: #94a3b8;
-      font-size: 14px;
       font-weight: 500;
       pointer-events: none;
     }
 
-    .helper-text {
-      font-size: 12px;
+    .help-text {
+      font-size: 11px;
       color: #64748b;
-      margin-top: 5px;
+      margin-top: 4px;
+      text-align: right;
     }
 
-    /* 라디오/버튼 그룹 */
-    .toggle-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
+    /* 공통 지출 및 가족 영역 */
+    .shared-section {
+      background: var(--slate-50);
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
     }
 
-    .toggle-btn {
-      padding: 10px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      border-radius: 8px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--slate);
-      transition: 0.2s;
-    }
-
-    .toggle-btn.active {
-      background: #ecfdf5;
-      border-color: var(--primary);
-      color: var(--primary-dark);
-    }
-
-    /* 결과 대시보드 */
-    .result-box {
-      background: linear-gradient(to bottom right, #f8fafc, #f1f5f9);
-      border: 2px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 20px;
-      margin-top: 10px;
-    }
-
-    .result-box.highlight {
-      background: linear-gradient(to bottom right, #f0fdf4, #dcfce7);
-      border-color: #86efac;
-    }
-
-    .result-row {
+    .stepper-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 8px 0;
-      font-size: 14px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .result-row.total {
-      border-top: 2px dashed #94a3b8;
-      margin-top: 10px;
-      padding-top: 14px;
+    .stepper-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .stepper-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--slate-800);
+    }
+
+    .stepper-sub {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: normal;
+    }
+
+    .stepper-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stepper-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--slate-600);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .stepper-btn:active {
+      background: var(--slate-100);
+      transform: scale(0.95);
+    }
+
+    .stepper-val {
+      font-size: 15px;
+      font-weight: 700;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* 계산 액션 버튼 */
+    .calc-btn-wrap {
+      margin-bottom: 24px;
+    }
+
+    .btn-calc {
+      width: 100%;
+      height: 52px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
       font-size: 16px;
       font-weight: 800;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+      transition: transform 0.1s, box-shadow 0.2s;
     }
 
-    .total-val {
-      font-size: 22px;
+    .btn-calc:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-calc:active {
+      transform: translateY(1px);
+    }
+
+    /* 결과 대시보드 */
+    .result-box {
+      background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+      border: 2px solid #a7f3d0;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      display: none;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .result-header .title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #065f46;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .result-hero-diff {
+      font-size: 28px;
+      font-weight: 900;
       color: #047857;
+      margin: 6px 0;
     }
 
-    /* 게이지 바 */
-    .progress-bar-bg {
-      background: #e2e8f0;
-      height: 12px;
-      border-radius: 6px;
-      overflow: hidden;
-      margin: 10px 0 6px 0;
+    .result-hero-sub {
+      font-size: 13px;
+      color: #374151;
+    }
+
+    /* 비교 카드 3종 */
+    .scenarios-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .scenarios-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .scenario-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
       position: relative;
     }
 
-    .progress-bar-fill {
-      background: linear-gradient(90deg, #10b981, #059669);
-      height: 100%;
-      width: 0%;
-      border-radius: 6px;
-      transition: width 0.5s ease-out;
+    .scenario-card.recommended {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
     }
 
-    .progress-bar-marker {
+    .best-badge {
       position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: #ef4444;
-      left: 25%;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 10px;
     }
 
-    /* 맞춤 액션 리스트 */
-    .action-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--primary);
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+    .sc-title {
       font-size: 13px;
-    }
-
-    .action-card.urgent {
-      border-left-color: var(--danger);
-      background: #fff7ed;
-    }
-
-    .action-card h4 {
-      font-size: 14px;
       font-weight: 700;
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
+      color: var(--slate-600);
+      margin-top: 4px;
     }
 
-    /* 공유 및 액션 버튼 */
-    .btn-group {
+    .sc-amount {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--slate-800);
+      margin: 8px 0;
+    }
+
+    .sc-desc {
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+
+    /* 맞춤 솔루션 테이블 */
+    .strategy-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 13px;
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .strategy-table th, .strategy-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .strategy-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--slate-600);
+    }
+
+    .strategy-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .target-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .target-tag.hus { background: #dbeafe; color: #1e40af; }
+    .target-tag.wif { background: #fce7f3; color: #9d174d; }
+    .target-tag.eq { background: #f1f5f9; color: #475569; }
+
+    /* 절세 체크리스트 */
+    .checklist {
+      list-style: none;
+    }
+
+    .checklist li {
+      position: relative;
+      padding-left: 28px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      color: var(--slate-800);
+    }
+
+    .checklist li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      top: 0px;
+      width: 20px;
+      height: 20px;
+      background: #d1fae5;
+      color: #059669;
+      font-weight: 900;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .share-bar {
       display: flex;
       gap: 10px;
       margin-top: 20px;
     }
 
-    .btn {
+    .share-btn {
       flex: 1;
-      padding: 14px;
+      height: 44px;
+      background: #ffffff;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
-      border: none;
+      color: var(--slate-800);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: 0.2s;
+      transition: background 0.2s;
     }
 
-    .btn-primary {
-      background: var(--navy);
-      color: white;
+    .share-btn:hover {
+      background: var(--slate-50);
     }
 
-    .btn-primary:hover {
-      background: #1e293b;
-    }
-
-    .btn-outline {
-      background: white;
-      border: 1.5px solid var(--border);
-      color: var(--slate);
-    }
-
-    .btn-outline:hover {
-      background: #f1f5f9;
-    }
-
-    /* 토스트 메시지 */
-    #toast {
-      visibility: hidden;
-      min-width: 240px;
-      background-color: rgba(15, 23, 42, 0.9);
-      color: #fff;
-      text-align: center;
-      border-radius: 8px;
-      padding: 12px 20px;
+    /* 토스트 알림 */
+    .toast {
       position: fixed;
-      z-index: 9999;
+      bottom: 24px;
       left: 50%;
-      bottom: 40px;
-      transform: translateX(-50%);
-      font-size: 14px;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(15, 23, 42, 0.9);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 13px;
       font-weight: 600;
-      opacity: 0;
-      transition: opacity 0.3s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      z-index: 9999;
+      pointer-events: none;
     }
 
-    #toast.show {
-      visibility: visible;
-      opacity: 1;
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
     }
 
-    .footer-stamp {
+    /* 푸터 */
+    footer {
       text-align: center;
+      margin-top: 32px;
       font-size: 11px;
       color: #94a3b8;
-      margin-top: 30px;
     }
   </style>
 <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 
-  <div class="container">
-    <!-- 헤더 -->
-    <header class="header">
-      <div class="badge-urgent">🚨 12월 31일 마감 D-13</div>
-      <h1>2026 연말정산 절세 계산기</h1>
-      <p>지금 놓치면 사라지는 13월의 보너스 환급액을 즉시 계산해 드립니다.</p>
-    </header>
+  <header>
+    <div class="container">
+      <div class="badge-dday">🚨 2026 귀속 연말정산 마감까지 D-12</div>
+      <h1>2026 맞벌이 부부 연말정산 몰아주기 계산기</h1>
+      <p>부양가족·의료비·카드 지출, 누구에게 몰아줘야 부부 합산 통장에 환급금이 가장 많이 꽂힐까요?</p>
+    </div>
+  </header>
 
-    <!-- 1단계: 기본 연봉 정보 -->
+  <main class="container">
+
+    <!-- 1. 기본 소득 입력 -->
     <div class="card">
-      <h2 class="card-title"><span class="step">1단계</span> 나의 2026 총급여(연봉)</h2>
-      <div class="form-group">
-        <label for="annualSalary">연간 총급여액 (세전)</label>
-        <div class="input-wrapper">
-          <input type="number" id="annualSalary" value="5000" step="100" min="1000" oninput="calculateAll()">
-          <span class="unit">만원</span>
+      <div class="card-title">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"/></svg>
+        1. 부부 총급여(연봉) 비교
+      </div>
+
+      <div class="couple-grid">
+        <!-- 배우자 1: 남편 -->
+        <div class="spouse-box husband">
+          <div class="spouse-header">
+            <span class="spouse-name husband-tag">👨 남편 (배우자 A)</span>
+            <span class="tax-bracket-badge" id="husband-rate-badge">한계세율 15%</span>
+          </div>
+          <div class="form-group">
+            <label>2026 총급여액 (세전 연봉)</label>
+            <div class="input-wrap">
+              <input type="tel" id="hus-salary" value="5,500" maxlength="7">
+              <span class="input-unit">만원</span>
+            </div>
+            <div class="help-text">비과세 식대 등 제외 실수령 전 총액</div>
+          </div>
+          <div class="form-group">
+            <label>올해 카드/현금영수증 사용 합계</label>
+            <div class="input-wrap">
+              <input type="tel" id="hus-card" value="1,800" maxlength="7">
+              <span class="input-unit">만원</span>
+            </div>
+          </div>
         </div>
-        <div class="helper-text">* 비과세 식대·자가운전보조금을 제외한 연봉 총액을 적어주세요.</div>
+
+        <!-- 배우자 2: 아내 -->
+        <div class="spouse-box wife">
+          <div class="spouse-header">
+            <span class="spouse-name wife-tag">👩 아내 (배우자 B)</span>
+            <span class="tax-bracket-badge" id="wife-rate-badge">한계세율 15%</span>
+          </div>
+          <div class="form-group">
+            <label>2026 총급여액 (세전 연봉)</label>
+            <div class="input-wrap">
+              <input type="tel" id="wife-salary" value="4,200" maxlength="7">
+              <span class="input-unit">만원</span>
+            </div>
+            <div class="help-text">비과세 식대 등 제외 실수령 전 총액</div>
+          </div>
+          <div class="form-group">
+            <label>올해 카드/현금영수증 사용 합계</label>
+            <div class="input-wrap">
+              <input type="tel" id="wife-card" value="1,400" maxlength="7">
+              <span class="input-unit">만원</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- 2단계: 신용/체크카드 소득공제 문턱 분석 -->
+    <!-- 2. 공통 지출 및 부양가족 -->
     <div class="card">
-      <h2 class="card-title"><span class="step">2단계</span> 신용카드 vs 체크카드 소비 점검</h2>
-      
-      <div class="form-group">
-        <label for="creditCard">올해 누적 신용카드 사용액</label>
-        <div class="input-wrapper">
-          <input type="number" id="creditCard" value="1400" step="50" min="0" oninput="calculateAll()">
-          <span class="unit">만원</span>
+      <div class="card-title">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        2. 몰아줄 공제 항목 선택
+      </div>
+
+      <div class="shared-section">
+        <!-- 자녀 수 -->
+        <div class="stepper-row">
+          <div>
+            <div class="stepper-title">공제 대상 미성년 자녀</div>
+            <div class="stepper-sub">만 8세~20세 (기본공제 150만원 + 자녀세액공제)</div>
+          </div>
+          <div class="stepper-ctrl">
+            <button class="stepper-btn" onclick="adjustCount('child', -1)">-</button>
+            <span class="stepper-val" id="val-child">1</span>
+            <button class="stepper-btn" onclick="adjustCount('child', 1)">+</button>
+          </div>
+        </div>
+
+        <!-- 부모님 수 -->
+        <div class="stepper-row">
+          <div>
+            <div class="stepper-title">부양 부모님 / 시부모 / 장인·장모</div>
+            <div class="stepper-sub">만 60세 이상, 연간 소득금액 100만원 이하</div>
+          </div>
+          <div class="stepper-ctrl">
+            <button class="stepper-btn" onclick="adjustCount('parent', -1)">-</button>
+            <span class="stepper-val" id="val-parent">1</span>
+            <button class="stepper-btn" onclick="adjustCount('parent', 1)">+</button>
+          </div>
+        </div>
+
+        <!-- 가족 총 의료비 -->
+        <div class="stepper-row" style="padding-top: 12px;">
+          <div style="flex: 1;">
+            <div class="stepper-title">부부 및 가족 합산 의료비 지출액</div>
+            <div class="stepper-sub">실손보험금 환급분을 제외한 실제 카드·현금 결제액</div>
+          </div>
+          <div style="width: 140px;">
+            <div class="input-wrap">
+              <input type="tel" id="family-medical" value="250" maxlength="6">
+              <span class="input-unit">만원</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="form-group">
-        <label for="debitCard">올해 누적 체크카드·현금영수증 사용액</label>
-        <div class="input-wrapper">
-          <input type="number" id="debitCard" value="600" step="50" min="0" oninput="calculateAll()">
-          <span class="unit">만원</span>
-        </div>
-      </div>
-
-      <!-- 카드 공제 달성도 시각화 -->
-      <div class="result-box">
-        <div class="result-row">
-          <span>최소 사용 문턱 (총급여의 25%)</span>
-          <strong id="thresholdAmount">1,250만원</strong>
-        </div>
-        <div class="result-row">
-          <span>총 카드 사용 합계</span>
-          <strong id="totalCardSpent">2,000만원</strong>
-        </div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" id="cardProgress"></div>
-        </div>
-        <div id="cardStatusMsg" style="font-size: 13px; font-weight: 600; margin-top: 6px;"></div>
-      </div>
-    </div>
-
-    <!-- 3단계: 12월 31일 막판 세액공제 한도 채우기 -->
-    <div class="card">
-      <h2 class="card-title"><span class="step">3단계</span> 12월 말 막차 세액공제 시뮬레이션</h2>
-      
-      <div class="form-group">
-        <label for="pensionSave">연금저축 납입액 (연간 최대 600만원)</label>
-        <div class="input-wrapper">
-          <input type="number" id="pensionSave" value="300" step="50" min="0" max="600" oninput="calculateAll()">
-          <span class="unit">만원</span>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="irpSave">IRP(퇴직연금) 추가 납입액 (연금저축 합산 최대 900만원)</label>
-        <div class="input-wrapper">
-          <input type="number" id="irpSave" value="100" step="50" min="0" max="900" oninput="calculateAll()">
-          <span class="unit">만원</span>
-        </div>
-        <div class="helper-text">* 연금저축 + IRP 합산 최대 900만원까지 13.2%~16.5% 세액공제</div>
-      </div>
-
-      <div class="form-group">
-        <label for="donation">고향사랑기부금 (10만원 기부 시 10만원 전액 환급 + 3만원 답례품)</label>
-        <div class="input-wrapper">
-          <input type="number" id="donation" value="10" step="10" min="0" max="500" oninput="calculateAll()">
-          <span class="unit">만원</span>
-        </div>
+      <div class="calc-btn-wrap">
+        <button class="btn-calc" onclick="calculateOptimization()">
+          ⚡ 맞벌이 황금 조합 및 환급액 계산하기
+        </button>
       </div>
     </div>
 
-    <!-- 최종 결과 리포트 -->
-    <div class="card" style="border: 2px solid var(--primary);">
-      <h2 class="card-title" style="color: var(--primary-dark);">💰 나의 예상 추가 환급 리포트</h2>
-      
-      <div class="result-box highlight">
-        <div class="result-row">
-          <span>신용/체크카드 예상 절세액</span>
-          <span id="cardTaxSaving">약 24.8만원</span>
+    <!-- 3. 결과 대시보드 -->
+    <div class="result-box" id="resultCard">
+      <div class="result-header">
+        <div class="title">맞벌이 최적화 시뮬레이션 결과</div>
+        <div class="result-hero-diff" id="result-diff-amount">+428,000원 추가 환급!</div>
+        <div class="result-hero-sub" id="result-diff-text">아무렇게나 나눌 때보다 부부 합산 42.8만원을 더 돌려받습니다.</div>
+      </div>
+
+      <!-- 시나리오 3종 비교 -->
+      <div class="scenarios-grid">
+        <div class="scenario-card" id="sc-card-hus">
+          <div class="sc-title">남편에게 몰빵 시</div>
+          <div class="sc-amount" id="sc-hus-amount">0원</div>
+          <div class="sc-desc">인적공제 전부 남편 쪽으로 배분</div>
         </div>
-        <div class="result-row">
-          <span>연금계좌(연금저축·IRP) 세액공제 환급액</span>
-          <span id="pensionTaxSaving">약 66.0만원</span>
+        <div class="scenario-card recommended" id="sc-card-opt">
+          <div class="best-badge">★ 부부 최적 황금조합</div>
+          <div class="sc-title">전략적 분할·몰아주기</div>
+          <div class="sc-amount" id="sc-opt-amount" style="color: #059669;">0원</div>
+          <div class="sc-desc" id="sc-opt-desc">한계세율 차이 + 의료비 문턱 최적화</div>
         </div>
-        <div class="result-row">
-          <span>고향사랑기부금 세액공제</span>
-          <span id="donationSaving">약 10.0만원</span>
-        </div>
-        <div class="result-row total">
-          <span>12월 관리 시 예상 총 절세액</span>
-          <span class="total-val" id="totalSaving">약 100.8만원</span>
+        <div class="scenario-card" id="sc-card-wife">
+          <div class="sc-title">아내에게 몰빵 시</div>
+          <div class="sc-amount" id="sc-wife-amount">0원</div>
+          <div class="sc-desc">인적공제 전부 아내 쪽으로 배분</div>
         </div>
       </div>
 
-      <!-- 골든타임 행동 지침 -->
-      <div style="margin-top: 18px;">
-        <h3 style="font-size: 15px; margin-bottom: 10px;">📋 12월 31일까지 즉시 실행할 ACTION</h3>
-        <div id="actionList"></div>
+      <!-- 세부 항목별 황금 배분표 -->
+      <table class="strategy-table">
+        <thead>
+          <tr>
+            <th>공제 항목</th>
+            <th style="width: 25%;">최적 배분 대상</th>
+            <th>절세 이유 (알고리즘 분석)</th>
+          </tr>
+        </thead>
+        <tbody id="strategy-tbody">
+          <!-- 동적 생성 -->
+        </tbody>
+      </table>
+
+      <!-- 12월 말 긴급 행동 강령 -->
+      <div style="margin-top: 24px; padding: 18px; background: #ffffff; border-radius: 12px; border: 1px solid var(--border);">
+        <h4 style="font-size: 15px; font-weight: 800; color: #1e293b; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+          📌 12월 31일까지 부부가 즉시 실행할 골든타임 수칙
+        </h4>
+        <ul class="checklist" id="action-checklist">
+          <li><strong>신용카드 스위칭:</strong> 남은 12일간 식비·생활비 결제는 문턱(25%)을 이미 넘긴 <strong><span id="card-hero-name">남편</span> 카드</strong>로 몰아쓰세요.</li>
+          <li><strong>의료비 영수증 몰아주기:</strong> 의료비는 총급여 3%를 초과해야 공제가 시작되므로, 연봉이 더 낮은 <strong><span id="med-hero-name">아내</span></strong> 명의로 몰아 신고하세요.</li>
+          <li><strong>연금저축/IRP 한도:</strong> 부부 중 연봉 5,500만원 이하인 쪽에 연금계좌(16.5% 세액공제)를 먼저 채우는 것이 수익률 3.3%p 더 높습니다.</li>
+        </ul>
       </div>
 
-      <div class="btn-group">
-        <button class="btn btn-outline" onclick="copyResult()">📋 결과 복사하기</button>
-        <button class="btn btn-primary" onclick="shareKakao()">💬 동료에게 공유하기</button>
+      <!-- 공유 버튼 -->
+      <div class="share-bar">
+        <button class="share-btn" onclick="copyShareLink()">
+          🔗 배우자에게 카톡 공유 링크 복사
+        </button>
+        <button class="share-btn" onclick="saveInputs()">
+          💾 계산 결과 브라우저에 임시 저장
+        </button>
       </div>
     </div>
 
-    <!-- 하단 타임스탬프 -->
-    <div class="footer-stamp">
-      수피움 · 멜론 구역 · 2026-12-18 09:39 KST
+    <!-- 자주 묻는 질문 FAQ -->
+    <div class="card" style="margin-top: 24px;">
+      <div class="card-title">
+        💡 맞벌이 부부가 가장 많이 실수하는 연말정산 함정 Q&A
+      </div>
+      <div style="font-size: 13.5px; color: #334155; display: flex; flex-direction: column; gap: 14px;">
+        <div>
+          <strong style="color: #0f172a;">Q. 부양가족을 부부가 둘 다 기본공제로 올리면 어떻게 되나요?</strong>
+          <p style="margin-top: 3px; color: #64748b;">이중공제는 국세청 전산망에서 100% 자동 적발됩니다. 가산세(과소신고 10% + 납부지연이자)까지 물게 되므로 반드시 한 명만 선택해야 합니다.</p>
+        </div>
+        <div>
+          <strong style="color: #0f172a;">Q. 아내 명의 카드를 남편이 쓰면 남편 공제가 되나요?</strong>
+          <p style="margin-top: 3px; color: #64748b;">절대 안 됩니다. 카드 소득공제는 '결제자 명의' 기준입니다. 맞벌이는 배우자 명의 카드 사용액을 본인이 공제받을 수 없습니다.</p>
+        </div>
+        <div>
+          <strong style="color: #0f172a;">Q. 부모님 의료비를 남편이 결제하고, 기본공제는 아내가 받아도 되나요?</strong>
+          <p style="margin-top: 3px; color: #64748b;">안 됩니다. 부모님 기본인적공제를 받는 배우자 본인이 결제한 의료비만 세액공제 대상이 됩니다. 결제와 기본공제 명의를 일치시켜야 합니다.</p>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <div id="toast">복사되었습니다!</div>
+  </main>
+
+  <div class="toast" id="toastMsg">링크가 클립보드에 복사되었습니다!</div>
+
+  <footer>
+    수피움 · 멜론 구역 · 2026-12-19 09:38 KST
+  </footer>
 
   <script>
-    function calculateAll() {
-      const salary = parseFloat(document.getElementById('annualSalary').value) || 0;
-      const credit = parseFloat(document.getElementById('creditCard').value) || 0;
-      const debit = parseFloat(document.getElementById('debitCard').value) || 0;
-      const pension = parseFloat(document.getElementById('pensionSave').value) || 0;
-      const irp = parseFloat(document.getElementById('irpSave').value) || 0;
-      const donation = parseFloat(document.getElementById('donation').value) || 0;
-
-      // 1. 카드 공제 계산
-      const threshold = salary * 0.25; // 총급여의 25%
-      const totalCard = credit + debit;
-      
-      document.getElementById('thresholdAmount').innerText = threshold.toLocaleString() + '만원';
-      document.getElementById('totalCardSpent').innerText = totalCard.toLocaleString() + '만원';
-
-      // 프로그레스 바
-      const percent = threshold > 0 ? Math.min((totalCard / (threshold * 1.5)) * 100, 100) : 0;
-      document.getElementById('cardProgress').style.width = percent + '%';
-
-      let cardStatusMsg = '';
-      let cardDeduction = 0; // 공제 대상 금액
-      let cardSavingAmount = 0; // 실제 세금 절감액 추정
-
-      if (totalCard < threshold) {
-        const diff = (threshold - totalCard).toFixed(0);
-        cardStatusMsg = `<span style="color:#ef4444;">⚠️ 25% 문턱까지 ${diff}만원 부족합니다. 신용카드 혜택(포인트/할인)을 우선 챙기세요.</span>`;
-      } else {
-        // 25% 초과 달성
-        cardStatusMsg = `<span style="color:#10b981;">🎉 문턱 초과 달성! 지금부터는 체크카드·현금영수증(공제율 30%) 몰아쓰기가 절대적으로 유리합니다.</span>`;
-        
-        // 간이 한도 계산 (총급여별 공제한도 250~300만원)
-        let maxLimit = salary <= 7000 ? 300 : 250;
-        let excessCredit = Math.max(0, credit - threshold);
-        let excessDebit = excessCredit > 0 ? debit : Math.max(0, totalCard - threshold);
-        
-        cardDeduction = Math.min((excessCredit * 0.15) + (excessDebit * 0.30), maxLimit);
-        // 한계세율 추정 (5,500만원 이하 16.5%, 이상 26.4%)
-        let taxRate = salary <= 5000 ? 0.066 : (salary <= 8800 ? 0.165 : 0.264);
-        cardSavingAmount = cardDeduction * taxRate;
-      }
-      document.getElementById('cardStatusMsg').innerHTML = cardStatusMsg;
-      document.getElementById('cardTaxSaving').innerText = '약 ' + (cardSavingAmount).toFixed(1) + '만원';
-
-      // 2. 연금계좌 세액공제율 판정
-      // 총급여 5,500만원 이하 16.5%, 초과 13.2%
-      const pensionRate = salary <= 5500 ? 0.165 : 0.132;
-      const validPension = Math.min(pension, 600);
-      const validTotalPension = Math.min(validPension + irp, 900);
-      const pensionSavingAmount = validTotalPension * pensionRate;
-      
-      document.getElementById('pensionTaxSaving').innerText = '약 ' + pensionSavingAmount.toFixed(1) + '만원 (' + (pensionRate * 100).toFixed(1) + '%)';
-
-      // 3. 고향사랑기부금 (10만원까지 100/110 세액공제 사실상 전액 + 3만원 답례품)
-      let donationSaving = 0;
-      if (donation <= 10) {
-        donationSaving = donation;
-      } else {
-        donationSaving = 10 + (donation - 10) * 0.165;
-      }
-      document.getElementById('donationSaving').innerText = '약 ' + donationSaving.toFixed(1) + '만원';
-
-      // 총 절세 합계
-      const totalSaving = cardSavingAmount + pensionSavingAmount + donationSaving;
-      document.getElementById('totalSaving').innerText = '약 ' + totalSaving.toFixed(1) + '만원';
-
-      // 액션 리스트 업데이트
-      renderActionList(salary, totalCard, threshold, validTotalPension, donation);
+    // 숫자 포맷팅 유틸
+    function parseNum(val) {
+      if (!val) return 0;
+      return parseInt(val.toString().replace(/[^0-9]/g, ''), 10) || 0;
     }
 
-    function renderActionList(salary, totalCard, threshold, validTotalPension, donation) {
-      const list = document.getElementById('actionList');
-      list.innerHTML = '';
-
-      // 카드 전략
-      if (totalCard >= threshold) {
-        list.innerHTML += `
-          <div class="action-card">
-            <h4>💳 12월 남은 기간 소비 결제 수단 <span>체크카드 전환</span></h4>
-            <p>25% 문턱을 넘었으므로, 남은 2주간 모든 결제는 신용카드(15%) 대신 체크카드/지역화폐(30%)로 결제해 공제액을 2배 높이세요.</p>
-          </div>
-        `;
-      } else {
-        const diff = (threshold - totalCard).toFixed(0);
-        list.innerHTML += `
-          <div class="action-card urgent">
-            <h4>💳 카드 문턱 ${diff}만원 미달 <span>신용카드 혜택 우선</span></h4>
-            <p>25% 미달 시 카드 소득공제 혜택이 없으므로, 카드사 할인 혜택이나 포인트 적립률이 높은 카드를 우선 사용하세요.</p>
-          </div>
-        `;
-      }
-
-      // 연금저축 한도 잔여
-      const pensionRoom = 900 - validTotalPension;
-      if (pensionRoom > 0) {
-        const addSaving = (pensionRoom * (salary <= 5500 ? 0.165 : 0.132)).toFixed(1);
-        list.innerHTML += `
-          <div class="action-card urgent">
-            <h4>📈 IRP·연금저축 막판 추가납입 <span>최대 ${addSaving}만원 즉시 환급</span></h4>
-            <p>12월 31일까지 연금계좌에 ${pensionRoom}만원을 추가 납입하면 내년 2월 월급날 ${addSaving}만원을 100% 현금으로 돌려받습니다.</p>
-          </div>
-        `;
-      } else {
-        list.innerHTML += `
-          <div class="action-card">
-            <h4>👏 연금계좌 900만원 풀채움 완료! <span>최고 효율</span></h4>
-            <p>최대 한도를 모두 채워 가장 높은 세액공제 혜택을 확보하셨습니다.</p>
-          </div>
-        `;
-      }
-
-      // 고향사랑기부금
-      if (donation < 10) {
-        list.innerHTML += `
-          <div class="action-card">
-            <h4>🎁 10만원 내고 13만원 혜택받기 <span>고향사랑기부 막차</span></h4>
-            <p>10만원 기부 시 10만원 전액 세액공제 + 3만원 상당 지역 특산품(한우, 쌀 등)을 공짜로 받습니다. 12월 31일 자정 마감됩니다.</p>
-          </div>
-        `;
-      }
+    function formatNum(val) {
+      return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     }
 
-    function showToast(text) {
-      const toast = document.getElementById('toast');
-      toast.innerText = text;
-      toast.className = 'show';
-      setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 2500);
+    // 소득세율 브래킷 판별 (2026 소득세 기준 근사치 과세표준 환산)
+    function getMarginalTaxRate(totalSalary) {
+      // 총급여 -> 근로소득공제 차감 대략치 과표 추정
+      let deduction = 0;
+      if (totalSalary <= 500) deduction = totalSalary * 0.7;
+      else if (totalSalary <= 1500) deduction = 350 + (totalSalary - 500) * 0.4;
+      else if (totalSalary <= 4500) deduction = 750 + (totalSalary - 1500) * 0.15;
+      else if (totalSalary <= 10000) deduction = 1200 + (totalSalary - 4500) * 0.05;
+      else deduction = 1475 + (totalSalary - 10000) * 0.02;
+
+      const taxableIncome = Math.max(0, totalSalary - deduction - 150); // 기본 1인 공제 가정
+
+      if (taxableIncome <= 1400) return { rate: 0.06, label: '6%', localRate: 0.066 };
+      if (taxableIncome <= 5000) return { rate: 0.15, label: '15%', localRate: 0.165 };
+      if (taxableIncome <= 8800) return { rate: 0.24, label: '24%', localRate: 0.264 };
+      if (taxableIncome <= 15000) return { rate: 0.35, label: '35%', localRate: 0.385 };
+      if (taxableIncome <= 30000) return { rate: 0.38, label: '38%', localRate: 0.418 };
+      return { rate: 0.40, label: '40%+', localRate: 0.44 };
     }
 
-    function copyResult() {
-      const salary = document.getElementById('annualSalary').value;
-      const total = document.getElementById('totalSaving').innerText;
-      const pension = document.getElementById('pensionTaxSaving').innerText;
-      
-      const text = `[2026 연말정산 절세 계산 결과]\n- 총급여: ${salary}만원\n- 12월 말 막판 절세 예상액: ${total}\n- 연금계좌 절세액: ${pension}\n\n12월 31일까지 IRP 납입 및 카드 비율 조정하고 13월의 보너스 챙기세요!`;
-      
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('결과가 클립보드에 복사되었습니다!');
-      }).catch(() => {
-        showToast('복사 권한이 필요합니다.');
+    // 인풋 천단위 콤마 이벤트
+    ['hus-salary', 'hus-card', 'wife-salary', 'wife-card', 'family-medical'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', function(e) {
+        const cursor = this.selectionStart;
+        const raw = parseNum(this.value);
+        this.value = formatNum(raw);
+        updateTaxBadges();
       });
+    });
+
+    function updateTaxBadges() {
+      const husSal = parseNum(document.getElementById('hus-salary').value);
+      const wifeSal = parseNum(document.getElementById('wife-salary').value);
+      
+      const husTax = getMarginalTaxRate(husSal);
+      const wifeTax = getMarginalTaxRate(wifeSal);
+
+      document.getElementById('husband-rate-badge').textContent = `한계세율 ${husTax.label}`;
+      document.getElementById('wife-rate-badge').textContent = `한계세율 ${wifeTax.label}`;
     }
 
-    function shareKakao() {
-      copyResult();
-      showToast('텍스트가 복사되었습니다. 단톡방에 붙여넣으세요!');
+    // 카운터 스텝
+    function adjustCount(type, delta) {
+      const el = document.getElementById(`val-${type}`);
+      let current = parseInt(el.textContent, 10) + delta;
+      if (current < 0) current = 0;
+      if (current > 5) current = 5;
+      el.textContent = current;
     }
 
-    // 초기 실행
-    window.onload = calculateAll;
+    // 핵심 최적화 알고리즘
+    function calculateOptimization() {
+      const husSal = parseNum(document.getElementById('hus-salary').value); // 만원
+      const wifeSal = parseNum(document.getElementById('wife-salary').value);
+      const husCard = parseNum(document.getElementById('hus-card').value);
+      const wifeCard = parseNum(document.getElementById('wife-card').value);
+      const childCount = parseInt(document.getElementById('val-child').textContent, 10);
+      const parentCount = parseInt(document.getElementById('val-parent').textContent, 10);
+      const medical = parseNum(document.getElementById('family-medical').value);
+
+      const husTax = getMarginalTaxRate(husSal);
+      const wifeTax = getMarginalTaxRate(wifeSal);
+
+      // 인적공제: 1인당 150만원 소득공제 (지방소득세 포함 세율 적용 환급액)
+      const depCount = childCount + parentCount;
+      const husDepBenefit = (depCount * 150) * husTax.localRate;
+      const wifeDepBenefit = (depCount * 150) * wifeTax.localRate;
+
+      // 자녀세액공제: 1명 15만, 2명 35만, 3명 65만 등
+      let childTaxCredit = 0;
+      if (childCount === 1) childTaxCredit = 15;
+      else if (childCount === 2) childTaxCredit = 35;
+      else if (childCount >= 3) childTaxCredit = 35 + (childCount - 2) * 30;
+
+      // 의료비 공제: 총급여의 3% 초과분의 15% (지방세 포함 16.5%)
+      const husMedThreshold = husSal * 0.03;
+      const wifeMedThreshold = wifeSal * 0.03;
+
+      const husMedBenefit = Math.max(0, (medical - husMedThreshold) * 0.165);
+      const wifeMedBenefit = Math.max(0, (medical - wifeMedThreshold) * 0.165);
+
+      // 신용카드 문턱(25%) 도달 여부 및 공제효과
+      const husCardThreshold = husSal * 0.25;
+      const wifeCardThreshold = wifeSal * 0.25;
+
+      // 시나리오 1: 남편 몰빵 (인적공제 + 의료비 전부 남편)
+      const scHus = (husDepBenefit + (childCount > 0 ? childTaxCredit : 0) + husMedBenefit) * 10000;
+
+      // 시나리오 3: 아내 몰빵 (인적공제 + 의료비 전부 아내)
+      const scWife = (wifeDepBenefit + (childCount > 0 ? childTaxCredit : 0) + wifeMedBenefit) * 10000;
+
+      // 시나리오 2: 최적화 황금조합
+      // 규칙 1: 인적공제는 한계세율이 높은 쪽에 몰아준다.
+      // 규칙 2: 의료비는 총급여 3% 문턱이 낮은(소득 적은) 쪽에 몰아준다.
+      let optHusDep = 0;
+      let optWifeDep = 0;
+      let depTarget = 'hus';
+
+      if (husTax.rate > wifeTax.rate) {
+        optHusDep = husDepBenefit + (childCount > 0 ? childTaxCredit : 0);
+        depTarget = 'hus';
+      } else if (wifeTax.rate > husTax.rate) {
+        optWifeDep = wifeDepBenefit + (childCount > 0 ? childTaxCredit : 0);
+        depTarget = 'wife';
+      } else {
+        // 세율 같으면 총급여 조금이라도 더 높은 쪽이 과표 하락 효과 유리
+        if (husSal >= wifeSal) {
+          optHusDep = husDepBenefit + (childCount > 0 ? childTaxCredit : 0);
+          depTarget = 'hus';
+        } else {
+          optWifeDep = wifeDepBenefit + (childCount > 0 ? childTaxCredit : 0);
+          depTarget = 'wife';
+        }
+      }
+
+      // 의료비는 문턱 낮은 쪽에 몰아주는 것이 무조건 이득
+      let optMedBenefit = 0;
+      let medTarget = 'hus';
+      if (wifeMedThreshold < husMedThreshold) {
+        optMedBenefit = wifeMedBenefit;
+        medTarget = 'wife';
+      } else {
+        optMedBenefit = husMedBenefit;
+        medTarget = 'hus';
+      }
+
+      const scOpt = (optHusDep + optWifeDep + optMedBenefit) * 10000;
+
+      // 최악의 경우 대비 차액 계산
+      const minScenario = Math.min(scHus, scWife);
+      const diff = Math.max(0, scOpt - minScenario);
+
+      // UI 렌더링
+      document.getElementById('sc-hus-amount').textContent = `${formatNum(Math.round(scHus))}원`;
+      document.getElementById('sc-wife-amount').textContent = `${formatNum(Math.round(scWife))}원`;
+      document.getElementById('sc-opt-amount').textContent = `${formatNum(Math.round(scOpt))}원`;
+
+      const diffWon = Math.round(diff);
+      document.getElementById('result-diff-amount').textContent = `+${formatNum(diffWon)}원 추가 환급!`;
+      document.getElementById('result-diff-text').textContent = 
+        `배분 전략 없이 한쪽에 대충 몰았을 때보다 부부 합산 최대 ${formatNum(diffWon)}원을 더 돌려받습니다.`;
+
+      // 전략 테이블 구성
+      const tbody = document.getElementById('strategy-tbody');
+      tbody.innerHTML = '';
+
+      // 1) 부양가족 인적공제
+      const depTargetName = depTarget === 'hus' ? '👨 남편' : '👩 아내';
+      const depTagClass = depTarget === 'hus' ? 'hus' : 'wif';
+      const depHighRate = Math.max(husTax.rate, wifeTax.rate) * 100;
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>부양가족 기본공제</strong><br><span style="font-size:11px;color:#64748b;">(자녀 + 부모님 ${depCount}명)</span></td>
+          <td><span class="target-tag ${depTagClass}">${depTargetName} 몰아주기</span></td>
+          <td>한계세율(${depHighRate}%)이 더 높은 쪽으로 공제받아야 1인당 환급 단가가 1.5~2.5배 큽니다.</td>
+        </tr>
+      `;
+
+      // 2) 의료비 세액공제
+      const medTargetName = medTarget === 'hus' ? '👨 남편' : '👩 아내';
+      const medTagClass = medTarget === 'hus' ? 'hus' : 'wif';
+      const medThresholdVal = medTarget === 'hus' ? husMedThreshold : wifeMedThreshold;
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>가족 합산 의료비</strong><br><span style="font-size:11px;color:#64748b;">(총 ${formatNum(medical)}만원)</span></td>
+          <td><span class="target-tag ${medTagClass}">${medTargetName} 몰아주기</span></td>
+          <td>연봉이 낮을수록 3% 문턱(${Math.round(medThresholdVal)}만원)을 쉽게 넘겨 세액공제 구간에 빠르게 진입합니다.</td>
+        </tr>
+      `;
+
+      // 3) 신용카드 전략
+      let cardHeroName = '남편';
+      let cardDesc = '';
+      if (husCard >= husCardThreshold && wifeCard < wifeCardThreshold) {
+        cardHeroName = '남편';
+        cardDesc = `남편은 이미 문턱(${Math.round(husCardThreshold)}만원)을 넘겨 15% 공제 중! 남은 12일은 남편 카드로 결제 집중 권장`;
+      } else if (wifeCard >= wifeCardThreshold && husCard < husCardThreshold) {
+        cardHeroName = '아내';
+        cardDesc = `아내는 이미 문턱(${Math.round(wifeCardThreshold)}만원)을 넘겨 15% 공제 중! 남은 12일은 아내 카드로 결제 집중 권장`;
+      } else if (husCard < husCardThreshold && wifeCard < wifeCardThreshold) {
+        cardHeroName = husSal < wifeSal ? '아내' : '남편';
+        cardDesc = `둘 다 문턱 미달 상태입니다. 총급여가 적은 쪽에 몰아 최저 25% 문턱을 우선 돌파해야 합니다.`;
+      } else {
+        cardHeroName = husTax.rate >= wifeTax.rate ? '남편' : '아내';
+        cardDesc = `부부 둘 다 문턱 초과! 한계세율이 높은 쪽 카드를 쓰거나 체크카드/제로페이(30%)로 전환하세요.`;
+      }
+
+      tbody.innerHTML += `
+        <tr>
+          <td><strong>12월 말 카드 결제</strong><br><span style="font-size:11px;color:#64748b;">(골든타임 막차)</span></td>
+          <td><span class="target-tag ${cardHeroName === '남편' ? 'hus' : 'wif'}">${cardHeroName === '남편' ? '👨 남편' : '👩 아내'} 집중</span></td>
+          <td>${cardDesc}</td>
+        </tr>
+      `;
+
+      // 행동 강령 텍스트 업데이트
+      document.getElementById('card-hero-name').textContent = cardHeroName;
+      document.getElementById('med-hero-name').textContent = medTargetName.replace(/[^가-힣]/g, '');
+
+      // 결과 보이기
+      const resultCard = document.getElementById('resultCard');
+      resultCard.style.display = 'block';
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // 링크 복사
+    function copyShareLink() {
+      const url = window.location.href;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => showToast('배우자 공유 링크가 복사되었습니다! 카톡으로 전송하세요.'));
+      } else {
+        const dummy = document.createElement('input');
+        document.body.appendChild(dummy);
+        dummy.value = url;
+        dummy.select();
+        document.execCommand('copy');
+        document.body.removeChild(dummy);
+        showToast('공유 링크가 복사되었습니다!');
+      }
+    }
+
+    function saveInputs() {
+      const data = {
+        husSal: document.getElementById('hus-salary').value,
+        wifeSal: document.getElementById('wife-salary').value,
+        husCard: document.getElementById('hus-card').value,
+        wifeCard: document.getElementById('wife-card').value,
+        child: document.getElementById('val-child').textContent,
+        parent: document.getElementById('val-parent').textContent,
+        med: document.getElementById('family-medical').value
+      };
+      localStorage.setItem('soupium_couple_tax', JSON.stringify(data));
+      showToast('입력하신 맞벌이 정보가 안전하게 임시 저장되었습니다.');
+    }
+
+    function loadSavedInputs() {
+      const saved = localStorage.getItem('soupium_couple_tax');
+      if (saved) {
+        try {
+          const d = JSON.parse(saved);
+          if (d.husSal) document.getElementById('hus-salary').value = d.husSal;
+          if (d.wifeSal) document.getElementById('wife-salary').value = d.wifeSal;
+          if (d.husCard) document.getElementById('hus-card').value = d.husCard;
+          if (d.wifeCard) document.getElementById('wife-card').value = d.wifeCard;
+          if (d.child) document.getElementById('val-child').textContent = d.child;
+          if (d.parent) document.getElementById('val-parent').textContent = d.parent;
+          if (d.med) document.getElementById('family-medical').value = d.med;
+          updateTaxBadges();
+        } catch (e) {}
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // 초기화
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedInputs();
+      updateTaxBadges();
+      calculateOptimization();
+    });
   </script>
 
 <div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
@@ -637,4 +1071,4 @@
 </div>
 </body>
 </html>
-===HTML===
+```
