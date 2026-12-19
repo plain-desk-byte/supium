@@ -18,10 +18,12 @@ DOCS_DIR = Path("docs")
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
-# docs/images/ 에 올라간 영문 파일명과 상황 설명
+WEEKDAY_KO = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
+
+# docs/images/ 에 올라간 영문 파일명과 상황 설명 (평일·주말 공용 중립 표현)
 IMAGE_CATALOG = {
     "morning": [
-        ("morning_1.png", "아침 출근길 엘리베이터 거울 앞에서 핸드폰으로 얼굴 살짝 가리고 찍은 거울샷"),
+        ("morning_1.png", "아침 외출 전 엘리베이터 거울 앞에서 핸드폰으로 얼굴 살짝 가리고 찍은 거울샷"),
         ("morning_2.png", "아침 햇살 들어오는 카페 전신 거울 앞에서 찍은 오프숄더 니트 거울샷"),
         ("morning_3.png", "아침 카페에 앉아 아우터 어깨에 걸치고 찍은 셀카"),
     ],
@@ -35,7 +37,7 @@ IMAGE_CATALOG = {
         ("evening_2.png", "저녁 크리스마스 트리 보이는 로비 거울 앞에서 찍은 전신 거울샷"),
         ("evening_3.png", "저녁 조명 은은한 비스트로 테이블에 앉아 와인 한잔 곁들여 찍은 셀카"),
     ],
-"night": [
+    "night": [
         ("night_1.png", "새벽에 씻고 이불 코끝까지 덮고 눈만 내민 침대 셀카"),
         ("night_2.png", "새벽 방 불 꺼두고 잠옷 차림으로 찍은 침실 거울샷"),
         ("night_3.png", "새벽에 편한 맨투맨 입고 소파에 기대 찍은 노메이크업 셀카"),
@@ -113,38 +115,57 @@ def pick_target_page(zone):
         return url, latest.stem
 
 
-def generate_post_text(slot_label, target_url, page_info, scene_desc=None):
+def generate_two_part_post(now_kst, slot_label, target_url, page_info, scene_desc=None):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY 환경변수가 없습니다.")
 
     client = genai.Client(api_key=api_key)
 
+    weekday_idx = now_kst.weekday()
+    weekday_name = WEEKDAY_KO[weekday_idx]
+    is_weekend = weekday_idx >= 5
+
+    if is_weekend:
+        day_rule = (
+            f"\n- 오늘은 **주말({weekday_name})**이야!\n"
+            f"- **절대 금지**: 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장/평일 표현.\n"
+            f"- 주말 분위기(늦잠, 주말 외출, 브런치, 카페, 약속, 집에서 딩굴딩굴)로 자연스럽게 써줘."
+        )
+    else:
+        day_rule = (
+            f"\n- 오늘은 **평일({weekday_name})**이야.\n"
+            f"- {weekday_name} {slot_label}에 어울리는 자연스러운 일상(출근/점심/퇴근/휴식 등)으로 써줘. 단, 요일 흐름에 맞게(월요일엔 한 주 시작, 금요일엔 불금 느낌) 자연스럽게."
+        )
+
     photo_rule = (
-        f"\n- 이번에 같이 올라갈 사진 상황: {scene_desc}\n"
-        f"- 사진 속 분위기에 자연스럽게 맞는 가벼운 한마디로 시작해서, 슬쩍 링크 주제로 이어줘."
+        f"\n- 본글에 같이 올라갈 사진 상황: {scene_desc}\n"
+        f"- 사진 속 분위기에 자연스럽게 맞는 가벼운 한마디로 시작해."
         if scene_desc else
-        "\n- 이번 글은 사진 없이 텍스트만 올라가는 일상 글이야."
+        "\n- 이번 본글은 사진 없이 텍스트만 올라가는 일상 글이야."
     )
 
     prompt = f"""
 너는 30대 초반 한국 여성의 진짜 일상 스레드(Threads) 계정 주인이야.
-지금은 '{slot_label}' 시간대야.
+지금은 **{weekday_name} {slot_label}** ({now_kst.strftime('%H:%M')})이야.
+조회수를 살리기 위해 **본글(1/2)에는 링크를 절대 넣지 않고**, **셀프 답글(2/2)에만 링크를 다는 구조**로 쓸 거야.
 
 소개할 페이지 정보:
 {page_info}
 링크: {target_url}
 
-작성 규칙:
+공통 말투 규칙:
 - 짧고 가볍고 사람다운 말투로 써줘 (예: ~잖아, ~거든, ~인 거 있지, ㅠㅠ, ㅋㅋ 자연스럽게 섞기).
 - 딱딱한 설명문/에세이/광고 문구 느낌 금지, ~임/~함/~셈/현타 같은 거친 어미 금지.
 - 절대 쓰면 안 되는 단어: AI, 에이전트, 멜론, 당근, 수피움, 실험, 프로젝트.
-- 해시태그 쓰지 마. 이모지는 0~1개만.{photo_rule}
-- 전체 길이는 공백 포함 180자 내외로 짧게.
-- 마지막 줄에 반드시 아래 링크 1개만 그대로 붙여줘 (다른 링크 추가 금지):
-{target_url}
+- 해시태그 금지. 이모지는 각 파트당 0~1개만.{day_rule}{photo_rule}
 
-본문 텍스트만 출력해.
+반드시 아래 구분자 형식으로만 출력해:
+===MAIN===
+(1/2 본글: 공백 포함 150자 내외. 절대 URL/링크 포함 금지! 궁금하게 만들거나 공감되는 일상 이야기로 마무리하고 맨 끝에 자연스럽게 '아래 댓글에 정리해뒀어' 느낌 한 줄 정도는 OK)
+===REPLY===
+(2/2 셀프 답글: 공백 포함 70자 내외의 가벼운 한마디 + 마지막 줄에 아래 링크 1개만 그대로 붙이기)
+{target_url}
 """.strip()
 
     seen = []
@@ -155,24 +176,31 @@ def generate_post_text(slot_label, target_url, page_info, scene_desc=None):
         for attempt in range(3):
             try:
                 resp = client.models.generate_content(model=model_name, contents=prompt)
-                text = (resp.text or "").strip()
-                if text:
-                    if target_url not in text:
-                        text = f"{text}\n\n{target_url}"
-                    return trim_for_threads(text, target_url)
+                raw = (resp.text or "").strip()
+                if "===MAIN===" in raw and "===REPLY===" in raw:
+                    main_part = raw.split("===MAIN===", 1)[1].split("===REPLY===", 1)[0].strip()
+                    reply_part = raw.split("===REPLY===", 1)[1].strip()
+                    main_part = re.sub(r"https?://\S+", "", main_part).strip()
+                    if target_url not in reply_part:
+                        reply_part = f"{reply_part}\n{target_url}"
+                    return trim_text(main_part, 460), trim_for_threads(reply_part, target_url, 460)
             except Exception as e:
                 last_err = e
                 print(f"[WARN] {model_name} attempt {attempt + 1} failed: {e}")
                 time.sleep(2 ** attempt)
 
-    raise RuntimeError(f"Gemini 텍스트 생성 실패: {last_err}")
+    raise RuntimeError(f"Gemini 2파트 텍스트 생성 실패: {last_err}")
 
 
-def trim_for_threads(text, target_url, limit=480):
+def trim_text(text, limit=460):
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
+def trim_for_threads(text, target_url, limit=460):
     if len(text) <= limit:
         return text
-    suffix = f"\n\n{target_url}"
-    body_limit = max(50, limit - len(suffix))
+    suffix = f"\n{target_url}"
+    body_limit = max(30, limit - len(suffix))
     body = text.replace(target_url, "").strip()[:body_limit].rstrip()
     return f"{body}{suffix}"
 
@@ -204,10 +232,10 @@ def get_threads_user_id(access_token):
     return user_id
 
 
-def publish_to_threads(user_id, access_token, text, image_url=None):
+def publish_main_post(user_id, access_token, text, image_url=None):
     if image_url:
         try:
-            print(f"[INFO] Creating IMAGE container: {image_url}")
+            print(f"[INFO] Creating MAIN IMAGE container: {image_url}")
             container = http_json(
                 f"{THREADS_API_BASE}/{user_id}/threads",
                 method="POST",
@@ -220,17 +248,16 @@ def publish_to_threads(user_id, access_token, text, image_url=None):
                 },
             )
             creation_id = container["id"]
-            # Meta가 외부 이미지 URL을 받아 처리할 시간 확보
-            time.sleep(10)
+            time.sleep(15)
             result = http_json(
                 f"{THREADS_API_BASE}/{user_id}/threads_publish",
                 method="POST",
                 data={"creation_id": creation_id, "access_token": access_token},
             )
-            print(f"[SUCCESS] Published IMAGE post: {result}")
-            return
+            print(f"[SUCCESS] Published MAIN IMAGE post: {result}")
+            return str(result["id"])
         except Exception as e:
-            print(f"[WARN] IMAGE post failed, falling back to TEXT post: {e}")
+            print(f"[WARN] IMAGE post failed, falling back to TEXT main post: {e}")
 
     container = http_json(
         f"{THREADS_API_BASE}/{user_id}/threads",
@@ -242,13 +269,37 @@ def publish_to_threads(user_id, access_token, text, image_url=None):
         },
     )
     creation_id = container["id"]
-    time.sleep(3)
+    time.sleep(5)
     result = http_json(
         f"{THREADS_API_BASE}/{user_id}/threads_publish",
         method="POST",
         data={"creation_id": creation_id, "access_token": access_token},
     )
-    print(f"[SUCCESS] Published TEXT post: {result}")
+    print(f"[SUCCESS] Published MAIN TEXT post: {result}")
+    return str(result["id"])
+
+
+def publish_reply_post(user_id, access_token, parent_post_id, reply_text):
+    print(f"[INFO] Creating REPLY container for parent={parent_post_id}")
+    container = http_json(
+        f"{THREADS_API_BASE}/{user_id}/threads",
+        method="POST",
+        data={
+            "media_type": "TEXT",
+            "text": reply_text,
+            "reply_to_id": parent_post_id,
+            "access_token": access_token,
+        },
+    )
+    creation_id = container["id"]
+    time.sleep(5)
+    result = http_json(
+        f"{THREADS_API_BASE}/{user_id}/threads_publish",
+        method="POST",
+        data={"creation_id": creation_id, "access_token": access_token},
+    )
+    print(f"[SUCCESS] Published REPLY post: {result}")
+    return str(result["id"])
 
 
 def main():
@@ -257,20 +308,29 @@ def main():
         raise RuntimeError("THREADS_ACCESS_TOKEN 환경변수가 없습니다.")
 
     now_kst, slot_hour, slot_key, slot_label = get_kst_slot_info()
+    weekday_name = WEEKDAY_KO[now_kst.weekday()]
+    day_type = "주말" if now_kst.weekday() >= 5 else "평일"
     zone = "melon" if slot_hour in (8, 20) else "carrot"
 
     image_url, scene_desc = pick_image_for_slot(now_kst, slot_hour, slot_key)
     target_url, page_info = pick_target_page(zone)
 
-    print(f"[INFO] KST={now_kst.strftime('%Y-%m-%d %H:%M')} | slot={slot_key} ({slot_label}) | zone={zone}")
+    print(f"[INFO] KST={now_kst.strftime('%Y-%m-%d %H:%M')} ({weekday_name}/{day_type}) | slot={slot_key} ({slot_label}) | zone={zone}")
     print(f"[INFO] target_url={target_url}")
     print(f"[INFO] image_url={image_url or 'NONE (text-only)'}")
 
-    text = generate_post_text(slot_label, target_url, page_info, scene_desc=scene_desc)
-    print(f"[INFO] Generated post:\n{text}\n")
+    main_text, reply_text = generate_two_part_post(now_kst, slot_label, target_url, page_info, scene_desc=scene_desc)
+    print(f"[INFO] MAIN (1/2):\n{main_text}\n")
+    print(f"[INFO] REPLY (2/2):\n{reply_text}\n")
 
     user_id = get_threads_user_id(access_token)
-    publish_to_threads(user_id, access_token, text, image_url=image_url)
+    root_post_id = publish_main_post(user_id, access_token, main_text, image_url=image_url)
+
+    time.sleep(10)
+    try:
+        publish_reply_post(user_id, access_token, root_post_id, reply_text)
+    except Exception as e:
+        print(f"[ERROR] 셀프 답글(2/2) 게시 실패! Meta 앱에 threads_manage_replies 권한 추가 후 토큰 재발급 여부를 확인하세요: {e}")
 
 
 if __name__ == "__main__":
