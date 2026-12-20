@@ -10,9 +10,9 @@ from datetime import datetime, timezone, timedelta
 
 from google import genai
 
-SITE_BASE_URL = "https://plain-desk-byte.github.io/supium"
+SITE_BASE_URL = "[https://plain-desk-byte.github.io/supium](https://plain-desk-byte.github.io/supium)"
 IMAGE_BASE_URL = f"{SITE_BASE_URL}/images"
-THREADS_API_BASE = "https://graph.threads.net/v1.0"
+THREADS_API_BASE = "[https://graph.threads.net/v1.0](https://graph.threads.net/v1.0)"
 DOCS_DIR = Path("docs")
 
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
@@ -20,7 +20,6 @@ FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lit
 
 WEEKDAY_KO = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
 
-# docs/images/ 에 올라간 영문 파일명과 상황 설명 (평일·주말 공용 중립 표현)
 IMAGE_CATALOG = {
     "morning": [
         ("morning_1.png", "아침 외출 전 엘리베이터 거울 앞에서 핸드폰으로 얼굴 살짝 가리고 찍은 거울샷"),
@@ -66,10 +65,6 @@ def get_kst_slot_info():
 
 
 def pick_image_for_slot(now_kst, slot_hour, slot_key):
-    """하루 1~2장만 자연스럽게 첨부:
-    - 낮·저녁(08/14/20시) 중 하루 딱 1개 시간대만 착장 사진 첨부
-    - 새벽(02시)은 격일(짝수날)에만 홈웨어/이불 사진 첨부
-    """
     day_seed = now_kst.date().toordinal()
     outfit_slot_today = [8, 14, 20][day_seed % 3]
 
@@ -135,7 +130,7 @@ def generate_two_part_post(now_kst, slot_label, target_url, page_info, scene_des
     else:
         day_rule = (
             f"\n- 오늘은 **평일({weekday_name})**이야.\n"
-            f"- {weekday_name} {slot_label}에 어울리는 자연스러운 일상(출근/점심/퇴근/휴식 등)으로 써줘. 단, 요일 흐름에 맞게(월요일엔 한 주 시작, 금요일엔 불금 느낌) 자연스럽게."
+            f"- {weekday_name} {slot_label}에 어울리는 자연스러운 일상(출근/점심/퇴근/휴식 등)으로 써줘."
         )
 
     photo_rule = (
@@ -150,9 +145,9 @@ def generate_two_part_post(now_kst, slot_label, target_url, page_info, scene_des
 지금은 **{weekday_name} {slot_label}** ({now_kst.strftime('%H:%M')})이야.
 조회수를 살리기 위해 **본글(1/2)에는 링크를 절대 넣지 않고**, **셀프 답글(2/2)에만 링크를 다는 구조**로 쓸 거야.
 
-소개할 페이지 정보:
+오늘 참고할 페이지 정보:
 {page_info}
-링크: {target_url}
+메인 홈페이지 링크: {target_url}
 
 공통 말투 규칙:
 - 짧고 가볍고 사람다운 말투로 써줘 (예: ~잖아, ~거든, ~인 거 있지, ㅠㅠ, ㅋㅋ 자연스럽게 섞기).
@@ -162,7 +157,7 @@ def generate_two_part_post(now_kst, slot_label, target_url, page_info, scene_des
 
 반드시 아래 구분자 형식으로만 출력해:
 ===MAIN===
-(1/2 본글: 공백 포함 150자 내외. 절대 URL/링크 포함 금지! 궁금하게 만들거나 공감되는 일상 이야기로 마무리하고 맨 끝에 자연스럽게 '아래 댓글에 정리해뒀어' 느낌 한 줄 정도는 OK)
+(1/2 본글: 공백 포함 150자 내외. 절대 URL/링크 포함 금지! 궁금하게 만들거나 공감되는 일상 이야기로 마무리하고 맨 끝에 자연스럽게 '아래 댓글에 모아뒀어' 느낌 한 줄 정도는 OK)
 ===REPLY===
 (2/2 셀프 답글: 공백 포함 70자 내외의 가벼운 한마디 + 마지막 줄에 아래 링크 1개만 그대로 붙이기)
 {target_url}
@@ -313,7 +308,8 @@ def main():
     zone = "melon" if slot_hour in (8, 20) else "carrot"
 
     image_url, scene_desc = pick_image_for_slot(now_kst, slot_hour, slot_key)
-    target_url, page_info = pick_target_page(zone)
+    _, page_info = pick_target_page(zone)
+    target_url = f"{SITE_BASE_URL}/"
 
     print(f"[INFO] KST={now_kst.strftime('%Y-%m-%d %H:%M')} ({weekday_name}/{day_type}) | slot={slot_key} ({slot_label}) | zone={zone}")
     print(f"[INFO] target_url={target_url}")
