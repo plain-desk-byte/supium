@@ -3,132 +3,165 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>수피움 | 일상을 가꾸는 라이프 아카이브</title>
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <title>수피움 | 숲처럼 자라나는 일상 라이프스타일 아카이브</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
   <style>
     :root {
-      --bg: #F9F9F8;
-      --card-bg: #FFFFFF;
-      --text-main: #191F28;
-      --text-sub: #4E5968;
-      --text-muted: #8B95A1;
-      --border: #ECEEF0;
-      --accent: #25282B;
-      --accent-soft: #F2F4F6;
+      --bg: #F7F6F3;
+      --surface: #FFFFFF;
+      --surface-subtle: #F0EFEA;
+      --text-main: #1D1E1F;
+      --text-sub: #63686E;
+      --text-muted: #8E9398;
+      --accent: #2E4036;
+      --accent-soft: #E8ECE9;
+      --border: #E5E4DE;
       --radius-sm: 8px;
       --radius-md: 14px;
       --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
       --max-width: 720px;
-      --font-main: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
       background-color: var(--bg);
       color: var(--text-main);
-      font-family: var(--font-main);
       line-height: 1.6;
-      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
     }
 
     a {
-      text-decoration: none;
       color: inherit;
+      text-decoration: none;
     }
 
-    .container {
-      max-width: var(--max-width);
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* Sticky Header */
-    header.sticky-header {
+    /* 상단 고정 헤더 */
+    .header {
       position: sticky;
       top: 0;
       z-index: 100;
-      background: rgba(249, 249, 248, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      background: rgba(247, 246, 243, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
     }
 
-    .header-top {
+    .header-inner {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 16px 20px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 56px;
     }
 
     .brand-logo {
       font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .header-subtext {
-      font-size: 13px;
+    .brand-logo::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .brand-date {
+      font-size: 12px;
       color: var(--text-muted);
       font-weight: 500;
+      letter-spacing: 0.2px;
     }
 
-    /* Scrollable Tabs */
-    .tab-wrapper {
-      padding-bottom: 12px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
+    /* 가로 스크롤 탭 바 */
+    .tabs-wrapper {
       overflow-x: auto;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      padding: 2px 0;
+      padding-bottom: 6px;
     }
 
-    .tabs::-webkit-scrollbar {
+    .tabs-wrapper::-webkit-scrollbar {
       display: none;
     }
 
-    .tab-item {
-      flex-shrink: 0;
-      padding: 7px 16px;
-      font-size: 14px;
+    .tabs {
+      display: inline-flex;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      outline: none;
+      background: transparent;
+      padding: 7px 15px;
+      font-size: 13.5px;
       font-weight: 600;
-      border-radius: 20px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
       color: var(--text-sub);
+      border-radius: 999px;
       cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.2s ease;
     }
 
-    .tab-item.active {
-      background: var(--text-main);
+    .tab-btn:hover {
+      color: var(--text-main);
+      background-color: var(--surface-subtle);
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent);
       color: #FFFFFF;
-      border-color: var(--text-main);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      box-shadow: var(--shadow-sm);
     }
 
-    /* Hero Section */
-    .hero {
-      margin-top: 24px;
+    /* 본문 레이아웃 */
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* 히어로 섹션 */
+    .hero-card {
       position: relative;
       border-radius: var(--radius-lg);
       overflow: hidden;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-      background: #000;
-      min-height: 240px;
+      color: #FFFFFF;
+      min-height: 250px;
       display: flex;
-      align-items: flex-end;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 32px 28px;
+      box-shadow: var(--shadow-md);
+      background-color: #202422;
     }
 
     .hero-bg {
@@ -138,192 +171,272 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.65;
+      opacity: 0.46;
       transform: scale(1.02);
-      transition: transform 0.6s ease;
+      transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    .hero:hover .hero-bg {
-      transform: scale(1.05);
+    .hero-card:hover .hero-bg {
+      transform: scale(1.06);
     }
 
     .hero-content {
       position: relative;
       z-index: 2;
-      padding: 28px 24px;
-      color: #FFFFFF;
-      width: 100%;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.75) 100%);
     }
 
-    .hero-badge {
+    .hero-label {
       display: inline-block;
       font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
+      font-weight: 700;
+      letter-spacing: 1px;
       text-transform: uppercase;
       padding: 4px 10px;
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(4px);
-      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      margin-bottom: 12px;
     }
 
     .hero-title {
       font-size: 22px;
       font-weight: 700;
       line-height: 1.35;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
+      letter-spacing: -0.6px;
+      margin-bottom: 8px;
     }
 
     .hero-desc {
-      font-size: 14px;
+      font-size: 13.5px;
       color: rgba(255, 255, 255, 0.85);
       line-height: 1.5;
     }
 
-    /* Search Box */
-    .search-box-section {
-      margin-top: 20px;
-      background: var(--card-bg);
-      border-radius: var(--radius-md);
+    /* 감성 검색 영역 */
+    .search-section {
+      background: var(--surface);
       border: 1px solid var(--border);
-      padding: 12px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
-      overflow: hidden;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .search-box-section iframe {
-      display: block;
+    .search-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .search-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .search-frame-wrap {
       border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-subtle);
     }
 
-    /* Grid Section */
+    /* 카드 그리드 */
     .section-header {
-      margin-top: 36px;
-      margin-bottom: 16px;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 0 4px;
     }
 
     .section-title {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.4px;
+      color: var(--text-main);
     }
 
-    .section-counter {
-      font-size: 13px;
+    .section-count {
+      font-size: 12px;
       color: var(--text-muted);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .card-grid {
-      display: grid;
-      grid-template-columns: 1fr;
+      display: flex;
+      flex-direction: column;
       gap: 14px;
     }
 
-    .card-item {
+    .item-card {
       display: block;
-      background: var(--card-bg);
-      border-radius: var(--radius-md);
-      padding: 20px 22px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
       position: relative;
     }
 
-    .card-item:hover {
-      border-color: rgba(0, 0, 0, 0.15);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    .item-card:hover {
       transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: #D2D0C7;
     }
 
-    .card-top {
+    .card-meta {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
-    .card-tag {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-sub);
+    .card-category {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
       background: var(--accent-soft);
-      padding: 4px 10px;
-      border-radius: 6px;
+      color: var(--accent);
+      letter-spacing: -0.2px;
     }
 
     .card-date {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
     }
 
     .card-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
+      line-height: 1.45;
       color: var(--text-main);
-      margin-bottom: 8px;
-      letter-spacing: -0.015em;
+      margin-bottom: 6px;
+      letter-spacing: -0.4px;
     }
 
     .card-summary {
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text-sub);
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
+    .card-arrow {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .card-arrow svg {
+      width: 13px;
+      height: 13px;
+      transition: transform 0.2s ease;
+    }
+
+    .item-card:hover .card-arrow svg {
+      transform: translateX(3px);
+    }
+
+    /* 비어있을 때 상태 */
     .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 40px 20px;
       text-align: center;
-      padding: 48px 0;
       color: var(--text-muted);
       font-size: 14px;
     }
 
-    /* Recommendation Section */
-    .recommend-section {
-      margin-top: 40px;
-      padding-top: 28px;
-      border-top: 1px solid var(--border);
+    /* 큐레이션 추천 & 파트너스 */
+    .curation-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .recommend-title {
+    .curation-title {
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      letter-spacing: -0.3px;
+    }
+
+    .curation-sub {
+      font-size: 12px;
       color: var(--text-muted);
       margin-bottom: 14px;
-      letter-spacing: -0.01em;
     }
 
     .banner-container {
-      background: var(--card-bg);
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      padding: 12px;
+      width: 100%;
+      overflow-x: auto;
       display: flex;
       justify-content: center;
-      align-items: center;
-      overflow: hidden;
+      background: #FAFAFA;
+      border-radius: var(--radius-sm);
+      padding: 10px 0;
     }
 
-    .disclaimer {
-      margin-top: 10px;
+    .partners-notice {
       font-size: 11px;
       color: var(--text-muted);
       text-align: center;
+      margin-top: 12px;
       line-height: 1.4;
     }
 
-    @media (min-width: 600px) {
-      .hero-title {
-        font-size: 26px;
+    /* 푸터 */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      text-align: center;
+    }
+
+    .footer-brand {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .footer-copy {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 480px) {
+      .header-inner {
+        padding: 14px 16px 6px;
       }
-      .card-grid {
-        grid-template-columns: repeat(2, 1fr);
+      .container {
+        padding: 16px 16px 40px;
+        gap: 24px;
+      }
+      .hero-card {
+        padding: 24px 20px;
+        min-height: 220px;
+      }
+      .hero-title {
+        font-size: 19px;
+      }
+      .item-card {
+        padding: 18px;
+      }
+      .card-title {
+        font-size: 15px;
       }
     }
   </style>
@@ -331,144 +444,171 @@
 </head>
 <body>
 
-  <!-- Sticky Header -->
-  <header class="sticky-header">
-    <div class="container">
-      <div class="header-top">
-        <span class="brand-logo">수피움</span>
-        <span class="header-subtext">2026.12.20</span>
+  <!-- 상단 고정 헤더 -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <a href="./index.html" class="brand-logo">수피움</a>
+        <span class="brand-date">2026. 12. 21</span>
       </div>
-      <div class="tab-wrapper">
+      <div class="tabs-wrapper">
         <nav class="tabs" id="topTabs">
-          <button class="tab-item active" data-category="전체">전체</button>
-          <button class="tab-item" data-category="절약·계산기">절약·계산기</button>
-          <button class="tab-item" data-category="플래너·루틴">플래너·루틴</button>
+          <button class="tab-btn active" data-category="전체">전체</button>
+          <button class="tab-btn" data-category="절약·계산기">절약·계산기</button>
+          <button class="tab-btn" data-category="플래너·루틴">플래너·루틴</button>
         </nav>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- Hero Section -->
-    <section class="hero">
-      <img 
-        src="https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=1200&q=80" 
-        alt="아카이브 배경" 
-        class="hero-bg"
-      >
+    <!-- 히어로 비주얼 카드 -->
+    <section class="hero-card">
+      <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80" alt="단정한 작업 공간" class="hero-bg">
       <div class="hero-content">
-        <span class="hero-badge">Lifestyle Archive</span>
-        <h1 class="hero-title">정돈된 하루를 위한<br>담백한 기록과 계산</h1>
-        <p class="hero-desc">복잡한 일상을 가볍게 만드는 실용적인 도구들을 만나보세요.</p>
+        <span class="hero-label">Lifestyle Routine</span>
+        <h1 class="hero-title">비우고 채우며, 단정하게 맞이하는 새해의 시작</h1>
+        <p class="hero-desc">복잡한 지출과 어질러진 일상을 가지런히 정돈하는 실천형 라이프 도구 모음</p>
       </div>
     </section>
 
-    <!-- Search Section -->
-    <section class="search-box-section">
-      <iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe>
+    <!-- 검색 영역 -->
+    <section class="search-section">
+      <div class="search-header">
+        <span class="search-title">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          빠른 도서·살림 아이템 검색
+        </span>
+      </div>
+      <div class="search-frame-wrap">
+        <iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe>
+      </div>
     </section>
 
-    <!-- Cards Section -->
+    <!-- 아카이브 카드 목록 -->
     <section>
       <div class="section-header">
-        <h2 class="section-title">큐레이션 도구</h2>
-        <span class="section-counter" id="itemCounter">모아보기</span>
+        <h2 class="section-title">아카이브 둘러보기</h2>
+        <span class="section-count" id="itemCount">0건</span>
       </div>
-      <div class="card-grid" id="cardGrid">
-        <!-- JS Render -->
-      </div>
+      <div class="card-grid" id="cardGrid"></div>
     </section>
 
-    <!-- Recommendation Section -->
-    <section class="recommend-section">
-      <p class="recommend-title">일상의 발견</p>
+    <!-- 큐레이션 추천 & 제휴 영역 -->
+    <section class="curation-section">
+      <h3 class="curation-title">이달의 일상 에센셜 큐레이션</h3>
+      <p class="curation-sub">정갈한 루틴을 위해 선별한 추천 아이템</p>
       <div class="banner-container">
         <script src="https://ads-partners.coupang.com/g.js"></script>
-<script>
-  new PartnersCoupang.G({
-    "id": 1068410,
-    "template": "carousel",
-    "trackingCode": "AF2863137",
-    "width": "680",
-    "height": "140",
-    "tsource": ""
-  });
-</script>
+        <script>
+          new PartnersCoupang.G({
+            "id": 1068410,
+            "template": "carousel",
+            "trackingCode": "AF2863137",
+            "width": "680",
+            "height": "140",
+            "tsource": ""
+          });
+        </script>
       </div>
-      <p class="disclaimer">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      <p class="partners-notice">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </section>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+      <p class="footer-brand">수피움 · SUPIUM</p>
+      <p class="footer-copy">매일의 삶을 조금 더 단단하고 지혜롭게 가꾸는 작은 숲</p>
+    </footer>
   </main>
 
   <script>
     const fallbackData = [
       {
-        "title": "절약·계산기 모음",
-        "summary": "연말정산, 생활비 절약 등 바로 써먹는 계산 도구를 모았어요.",
-        "url": "./melon/",
-        "category": "절약·계산기",
-        "date": "업데이트 중"
+        "title": "새해맞이 공간별 대청소 & 비우기 플래너 | 미니멀 라이프 체크리스트",
+        "summary": "새해맞이 집안 곳곳 미니멀 비우기 & 연말 대청소 필수 체크리스트",
+        "url": "./carrot/p9.html",
+        "category": "플래너·루틴",
+        "date": "2026-12-20"
       },
       {
-        "title": "플래너·루틴 아카이브",
-        "summary": "새해 목표, 체크리스트처럼 매일 쓰기 좋은 정리 도구를 모았어요.",
-        "url": "./carrot/",
-        "category": "플래너·루틴",
-        "date": "업데이트 중"
+        "title": "스마트 통신·구독비 다이어트 계산기 | 고정지출 1초 진단",
+        "summary": "매달 나가는 통신비와 구독료, 내게 맞는 최적의 절약 플랜 찾기",
+        "url": "./melon/p9.html",
+        "category": "절약·계산기",
+        "date": "2026-12-20"
       }
     ];
 
-    let allItems = [];
-    let currentFilter = '전체';
+    let itemsData = [];
+    let currentCategory = "전체";
 
-    const cardGrid = document.getElementById('cardGrid');
-    const tabs = document.querySelectorAll('#topTabs .tab-item');
-    const itemCounter = document.getElementById('itemCounter');
+    const cardGrid = document.getElementById("cardGrid");
+    const topTabs = document.getElementById("topTabs");
+    const itemCount = document.getElementById("itemCount");
 
-    function renderCards() {
-      const filtered = currentFilter === '전체' 
-        ? allItems 
-        : allItems.filter(item => item.category === currentFilter);
-
-      itemCounter.textContent = `${filtered.length}개의 항목`;
-
-      if (filtered.length === 0) {
-        cardGrid.innerHTML = '<div class="empty-state">해당 카테고리의 콘텐츠를 준비하고 있습니다.</div>';
+    function renderCards(list) {
+      if (!list || list.length === 0) {
+        cardGrid.innerHTML = '<div class="empty-state">해당 카테고리에 등록된 콘텐츠가 없습니다.</div>';
+        itemCount.textContent = '0건';
         return;
       }
 
-      cardGrid.innerHTML = filtered.map(item => `
-        <a href="${item.url}" class="card-item">
-          <div class="card-top">
-            <span class="card-tag">${item.category || '기록'}</span>
+      itemCount.textContent = list.length + '건';
+
+      cardGrid.innerHTML = list.map(item => `
+        <a href="${item.url}" class="item-card">
+          <div class="card-meta">
+            <span class="card-category">${item.category || '일상'}</span>
             <span class="card-date">${item.date || ''}</span>
           </div>
           <h3 class="card-title">${item.title}</h3>
-          <p class="card-summary">${item.summary}</p>
+          <p class="card-summary">${item.summary || ''}</p>
+          <div class="card-arrow">
+            <span>확인하기</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path>
+              <path d="M12 5l7 7-7 7"></path>
+            </svg>
+          </div>
         </a>
       `).join('');
     }
 
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        currentFilter = tab.getAttribute('data-category');
-        renderCards();
-      });
-    });
-
-    async function initialize() {
-      try {
-        const res = await fetch('./menu.json');
-        if (!res.ok) throw new Error('Network error');
-        allItems = await res.json();
-      } catch (err) {
-        allItems = fallbackData;
-      }
-      renderCards();
+    function applyFilter(category) {
+      currentCategory = category;
+      const filtered = category === "전체"
+        ? itemsData
+        : itemsData.filter(item => item.category === category);
+      renderCards(filtered);
     }
 
-    initialize();
+    // 탭 클릭 이벤트
+    topTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab-btn");
+      if (!btn) return;
+
+      topTabs.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+
+      const category = btn.getAttribute("data-category");
+      applyFilter(category);
+    });
+
+    // 데이터 불러오기
+    async function loadData() {
+      try {
+        const res = await fetch("./menu.json");
+        if (!res.ok) throw new Error("네트워크 응답 오류");
+        const json = await res.json();
+        itemsData = Array.isArray(json) && json.length > 0 ? json : fallbackData;
+      } catch (err) {
+        itemsData = fallbackData;
+      } finally {
+        applyFilter(currentCategory);
+      }
+    }
+
+    loadData();
   </script>
 </body>
 </html>
