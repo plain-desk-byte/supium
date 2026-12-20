@@ -13,7 +13,7 @@ MENU_PATH = DOCS_DIR / "menu.json"
 INDEX_PATH = DOCS_DIR / "index.html"
 
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+FALLBACK_MODELS = list(dict.fromkeys([DEFAULT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]))
 
 GOATCOUNTER_SITE = os.environ.get("GOATCOUNTER_SITE", "").strip()
 
@@ -48,11 +48,16 @@ FORBIDDEN_WORDS = ["회차", "제작·배포", "위젯:", "국민 1", "국민 2"
 
 
 def inject_tracker(html: str) -> str:
-    if not GOATCOUNTER_SITE or "gc.zgo.at/count.js" in html:
+    if not GOATCOUNTER_SITE or "data-goatcounter=" in html:
         return html
-    site_host = GOATCOUNTER_SITE.replace("https://", "").replace("http://", "").split("/")[0]
-    script = f'<script data-goatcounter="https://{site_host}/count" async src="//gc.zgo.at/count.js"></script>'
-    return html.replace("</body>", f"  {script}\n</body>") if "</body>" in html else html + script
+    site_slug = GOATCOUNTER_SITE.replace("https://", "").replace("http://", "").split(".")[0]
+    script = (
+        f'<script data-goatcounter="https://{site_slug}.goatcounter.com/count" '
+        'async src="//gc.zgo.at/count.js"></script>'
+    )
+    if "</head>" in html.lower():
+        return re.sub(r"</head>", f"{script}\n</head>", html, count=1, flags=re.IGNORECASE)
+    return html + "\n" + script
 
 
 def load_menu_items():
@@ -65,17 +70,17 @@ def load_menu_items():
             pass
     return [
         {
-            "title": "생활 꿀팁·계산기 모음",
-            "summary": "연말정산, 생활비 절약 등 바로 써먹는 실용 도구를 모았어요.",
+            "title": "절약·계산기 모음",
+            "summary": "연말정산, 생활비 절약 등 바로 써먹는 계산 도구를 모았어요.",
             "url": "./melon/",
-            "category": "생활 꿀팁",
+            "category": "절약·계산기",
             "date": "업데이트 중",
         },
         {
             "title": "플래너·루틴 아카이브",
-            "summary": "새해 목표, 일일 체크리스트처럼 매일 보기 좋은 페이지를 정리했어요.",
+            "summary": "새해 목표, 체크리스트처럼 매일 쓰기 좋은 정리 도구를 모았어요.",
             "url": "./carrot/",
-            "category": "건강·루틴",
+            "category": "플래너·루틴",
             "date": "업데이트 중",
         },
     ]
@@ -84,7 +89,7 @@ def load_menu_items():
 def validate_html(html: str):
     if "<html" not in html.lower() or "</html>" not in html.lower():
         return False, "완성된 HTML 구조가 아님"
-    required = ["menu.json", "topTabs", "cardGrid", "coupang", DISCLOSURE_TEXT]
+    required = ["menu.json", "topTabs", "cardGrid", "coupang", "절약·계산기", "플래너·루틴", DISCLOSURE_TEXT]
     for token in required:
         if token not in html:
             return False, f"필수 요소 누락: {token}"
@@ -110,7 +115,7 @@ def generate_homepage(menu_items, now_kst):
 
 반드시 지켜야 할 조건:
 1. 상단 고정 헤더(`position: sticky`)에 브랜드명 `수피움`과 가로 스크롤 가능한 탭 바(`id="topTabs"`)를 넣어줘.
-   - 기본 탭: `전체`, `생활 꿀팁`, `리빙·쇼핑`, `건강·루틴`
+   - 탭은 딱 3개 고정: `전체`, `절약·계산기`, `플래너·루틴`
 2. 히어로 섹션에 아래 고화질 배경 이미지 URL을 은은한 오버레이나 카드 썸네일 형태로 세련되게 활용해줘:
    `{hero_img}`
    - 감각적인 짧은 헤드라인과 한 줄 소개 포함 (매주 색감·배치 분위기를 신선하게 바꿔도 좋음).
@@ -119,7 +124,7 @@ def generate_homepage(menu_items, now_kst):
 4. 모아둔 페이지 카드 그리드(`id="cardGrid"`)를 만들고, JS에서 `./menu.json`을 `fetch`해서 카드들을 렌더링해줘.
    - 만약 `menu.json` 불러오기 실패 시 아래 fallback 배열을 써줘:
    {menu_preview}
-   - 상단 탭 클릭 시 카테고리별로 카드가 필터링되게 해줘.
+   - 상단 탭 클릭 시 `category` 값(`절약·계산기`, `플래너·루틴`) 기준으로 필터링되게 해줘.
 5. 하단 추천 영역에 아래 쿠팡 파트너스 동적 배너 코드와 필수 대가성 문구를 글자 하나 틀리지 말고 그대로 넣어줘:
    {COUPANG_BANNER_BLOCK}
    문구: {DISCLOSURE_TEXT}
@@ -133,11 +138,8 @@ def generate_homepage(menu_items, now_kst):
 (<!DOCTYPE html>로 시작해서 </html>로 끝나는 완전한 HTML만 출력. 마크다운 코드블록 ``` 쓰지 마.)
 """.strip()
 
-    seen = []
-    models = [m for m in FALLBACK_MODELS if not (m in seen or seen.append(m))]
     last_err = None
-
-    for model_name in models:
+    for model_name in FALLBACK_MODELS:
         for attempt in range(3):
             try:
                 resp = client.models.generate_content(model=model_name, contents=prompt)
