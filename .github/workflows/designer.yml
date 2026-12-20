@@ -1,0 +1,42 @@
+name: Supium Homepage Designer
+
+on:
+  schedule:
+    - cron: '59 14 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  redesign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run homepage designer
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOATCOUNTER_SITE: ${{ secrets.GOATCOUNTER_SITE }}
+        run: python designer.py
+
+      - name: Commit and push updated homepage
+        run: |
+          git config user.name "supium-designer"
+          git config user.email "actions@github.com"
+          git add docs/index.html reports/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: weekly homepage redesign by designer"
+            git push
+          fi
