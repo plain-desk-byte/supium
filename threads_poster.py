@@ -10,9 +10,9 @@ from datetime import datetime, timezone, timedelta
 
 from google import genai
 
-SITE_BASE_URL = "[https://plain-desk-byte.github.io/supium](https://plain-desk-byte.github.io/supium)"
+SITE_BASE_URL = "https://plain-desk-byte.github.io/supium"
 IMAGE_BASE_URL = f"{SITE_BASE_URL}/images"
-THREADS_API_BASE = "[https://graph.threads.net/v1.0](https://graph.threads.net/v1.0)"
+THREADS_API_BASE = "https://graph.threads.net/v1.0"
 DOCS_DIR = Path("docs")
 
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
