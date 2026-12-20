@@ -3,409 +3,594 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2027 황금연휴 & 연차 꿀조합 시뮬레이터 | 칼퇴 플래너</title>
+<title>2027 새해 목표 만다라트 플래너 | 나만의 갓생 81칸 달성표</title>
 <style>
 :root {
-  --primary: #2563eb;
-  --primary-light: #eff6ff;
-  --accent: #f97316;
-  --accent-light: #fff7ed;
-  --holiday: #ef4444;
-  --bridge: #f59e0b;
-  --weekend: #3b82f6;
-  --gray-50: #f8fafc;
-  --gray-100: #f1f5f9;
-  --gray-200: #e2e8f0;
-  --gray-700: #334155;
-  --gray-900: #0f172a;
+  --primary: #4f46e5;
+  --primary-light: #e0e7ff;
+  --primary-dark: #3730a3;
+  --center-bg: #fef3c7;
+  --center-border: #f59e0b;
+  --sub-bg: #e0f2fe;
+  --sub-border: #0284c7;
+  --item-bg: #ffffff;
+  --item-done: #dcfce7;
+  --item-done-border: #22c55e;
+  --text-main: #1f2937;
+  --text-muted: #6b7280;
+  --border-color: #cbd5e1;
+  --bg-page: #f8fafc;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif; }
-body { background-color: var(--gray-50); color: var(--gray-900); line-height: 1.6; padding-bottom: 60px; }
-.container { max-width: 900px; margin: 0 auto; padding: 20px 16px; }
 
-header { text-align: center; margin-bottom: 24px; padding: 16px 0; }
-.badge { display: inline-block; background: #dbeafe; color: var(--primary); font-size: 0.82rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-bottom: 8px; }
-h1 { font-size: 1.85rem; font-weight: 800; color: var(--gray-900); letter-spacing: -0.03em; margin-bottom: 8px; }
-.subtitle { color: #64748b; font-size: 0.95rem; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Pretendard", sans-serif; }
+body { background: var(--bg-page); color: var(--text-main); line-height: 1.5; padding: 16px; display: flex; flex-direction: column; align-items: center; }
+.container { max-width: 1040px; width: 100%; margin: 0 auto; }
 
-.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 24px; }
-.stat-card { background: #fff; padding: 14px; border-radius: 12px; border: 1px solid var(--gray-200); text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-.stat-val { font-size: 1.45rem; font-weight: 800; color: var(--primary); }
-.stat-label { font-size: 0.78rem; color: #64748b; margin-top: 2px; }
+/* 헤더 */
+header { text-align: center; margin-bottom: 24px; }
+.badge { display: inline-block; background: #e0e7ff; color: #4338ca; padding: 4px 12px; border-radius: 9999px; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; }
+h1 { font-size: 1.8rem; font-weight: 800; color: #111827; letter-spacing: -0.5px; margin-bottom: 8px; }
+header p { color: var(--text-muted); font-size: 0.95rem; }
 
-/* Control Box */
-.card { background: #fff; border-radius: 16px; border: 1px solid var(--gray-200); padding: 20px; margin-bottom: 24px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
-.card-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; }
-.form-group { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 16px; }
-.input-wrap { flex: 1; min-width: 200px; }
-label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; }
-select, input[type="number"] { width: 100%; padding: 10px 12px; border: 1.5px solid var(--gray-200); border-radius: 8px; font-size: 0.95rem; outline: none; transition: border-color 0.2s; background: #fff; }
-select:focus, input[type="number"]:focus { border-color: var(--primary); }
-.btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn { padding: 9px 16px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; border: none; transition: 0.2s; }
-.btn-primary { background: var(--primary); color: #fff; }
-.btn-primary:hover { background: #1d4ed8; }
-.btn-outline { background: #fff; border: 1.5px solid var(--gray-200); color: var(--gray-700); }
-.btn-outline.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+/* 컨트롤 바 & 프리셋 */
+.toolbar { background: white; border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+.toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.toolbar-row:last-child { margin-bottom: 0; }
+.preset-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.preset-label { font-size: 0.85rem; font-weight: 700; color: #475569; }
+.btn-preset { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.btn-preset:hover { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary); }
+.btn-action { background: var(--primary); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+.btn-action:hover { background: var(--primary-dark); }
+.btn-outline { background: white; border: 1px solid #cbd5e1; color: #475569; padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+.btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
 
-/* Timeline Recommendations */
-.rec-list { display: grid; gap: 12px; }
-.rec-card { background: #fff; border: 1.5px solid var(--gray-200); border-radius: 12px; padding: 16px; transition: transform 0.15s, border-color 0.15s; }
-.rec-card.highlight { border-color: var(--accent); background: var(--accent-light); }
-.rec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.rec-title { font-size: 1.05rem; font-weight: 700; color: var(--gray-900); }
-.rec-tag { background: #fee2e2; color: #dc2626; font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
-.rec-tag.best { background: #ffedd5; color: #c2410c; }
-.rec-desc { font-size: 0.88rem; color: #475569; margin-bottom: 10px; }
-.rec-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.82rem; font-weight: 600; color: var(--gray-700); }
-.meta-chip { background: var(--gray-100); padding: 4px 10px; border-radius: 6px; }
-.meta-chip strong { color: var(--primary); }
+/* 진행률 바 */
+.progress-container { margin-top: 8px; background: #f1f5f9; border-radius: 999px; height: 14px; overflow: hidden; position: relative; }
+.progress-bar { background: linear-gradient(90deg, #6366f1, #10b981); height: 100%; width: 0%; transition: width 0.4s ease; }
+.progress-text { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; color: #475569; margin-top: 4px; }
 
-/* Interactive Month Navigator */
-.month-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; -webkit-overflow-scrolling: touch; }
-.month-btn { flex: 0 0 auto; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--gray-200); background: #fff; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-.month-btn.active { background: var(--gray-900); color: #fff; border-color: var(--gray-900); }
+/* 만다라트 그리드 레이아웃 */
+.mandalart-wrapper { overflow-x: auto; padding-bottom: 8px; margin-bottom: 24px; }
+.mandalart-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  min-width: 680px;
+  background: #cbd5e1;
+  padding: 12px;
+  border-radius: 16px;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.06);
+}
 
-/* Mini Calendar Grid */
-.calendar-wrap { background: #fff; border-radius: 12px; border: 1px solid var(--gray-200); padding: 16px; }
-.calendar-head { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 0.78rem; font-weight: 700; color: #64748b; margin-bottom: 8px; }
-.calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.cal-cell { min-height: 52px; border-radius: 6px; border: 1px solid transparent; padding: 4px; font-size: 0.82rem; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
-.cal-cell.empty { pointer-events: none; }
-.cal-cell:hover:not(.empty) { border-color: var(--primary); }
-.cal-cell.is-sun { color: var(--holiday); }
-.cal-cell.is-sat { color: var(--weekend); }
-.cal-cell.is-holiday { background: #fee2e2; color: #b91c1c; font-weight: 700; }
-.cal-cell.is-used-leave { background: #fef08a !important; border-color: #ca8a04 !important; color: #854d0e !important; font-weight: 700; }
-.cell-name { font-size: 0.65rem; line-height: 1.1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sub-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  background: white;
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.sub-grid.center-block {
+  background: #fffbeb;
+  border: 2px solid #f59e0b;
+}
 
-/* My Summary Drawer */
-.summary-box { background: #f8fafc; border: 1.5px dashed var(--gray-200); border-radius: 12px; padding: 14px; margin-top: 16px; }
-.summary-row { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; }
-.summary-row:last-child { margin-bottom: 0; padding-top: 6px; border-top: 1px dashed var(--gray-200); font-weight: 700; }
+/* 개별 셀 스타일 */
+.m-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: var(--item-bg);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.m-cell:hover { border-color: var(--primary); transform: scale(1.02); z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+.m-cell textarea {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: transparent;
+  resize: none;
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: #1f2937;
+  padding: 0;
+  outline: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+.m-cell textarea:focus { cursor: text; }
 
-.btn-share { width: 100%; margin-top: 12px; padding: 12px; background: #059669; color: #fff; font-weight: 700; border-radius: 10px; border: none; cursor: pointer; font-size: 0.95rem; }
-.btn-share:hover { background: #047857; }
+/* 핵심 목표 (정중앙) */
+.cell-core {
+  background: var(--center-bg) !important;
+  border: 2px solid var(--center-border) !important;
+  font-weight: 800;
+}
+.cell-core textarea {
+  font-size: 0.85rem !important;
+  font-weight: 800;
+  color: #92400e;
+}
 
-/* Travel Tip */
-.tip-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin-top: 20px; font-size: 0.85rem; color: #166534; }
-.tip-title { font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+/* 8대 핵심 주제 */
+.cell-topic {
+  background: var(--sub-bg) !important;
+  border: 1.5px solid var(--sub-border) !important;
+  font-weight: 700;
+}
+.cell-topic textarea {
+  font-size: 0.78rem !important;
+  font-weight: 700;
+  color: #0369a1;
+}
 
-footer { margin-top: 36px; text-align: center; font-size: 0.75rem; color: #94a3b8; }
+/* 완료된 셀 */
+.m-cell.is-done {
+  background: var(--item-done) !important;
+  border-color: var(--item-done-border) !important;
+}
+.m-cell.is-done textarea {
+  text-decoration: line-through;
+  color: #166534;
+}
+.done-toggle {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 10px;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.8);
+  border: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #64748b;
+  opacity: 0.6;
+}
+.done-toggle:hover { opacity: 1; }
+.m-cell.is-done .done-toggle {
+  background: #22c55e;
+  color: white;
+  border-color: #16a34a;
+  opacity: 1;
+}
+
+/* 모바일 모드 안내 & 팁 */
+.guide-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 24px;
+  font-size: 0.85rem;
+  color: #475569;
+}
+.guide-card h3 { font-size: 0.95rem; color: #1e293b; margin-bottom: 6px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.guide-card ul { padding-left: 18px; margin-top: 6px; }
+.guide-card li { margin-bottom: 4px; }
+
+/* 텍스트 복사 모달/토스트 */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: #1e293b;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* 하단 크레딧 */
+footer {
+  text-align: center;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  padding: 16px 0 24px;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  h1 { font-size: 1.45rem; }
+  .toolbar-row { flex-direction: column; align-items: flex-start; }
+  .preset-group { width: 100%; overflow-x: auto; padding-bottom: 4px; }
+  .btn-group { display: flex; width: 100%; gap: 6px; }
+  .btn-group button { flex: 1; text-align: center; justify-content: center; }
+  .mandalart-grid { min-width: 640px; }
+}
 </style>
 <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+
 <div class="container">
   <header>
-    <div class="badge">🚀 2027 직장인 황금연휴 완전정복</div>
-    <h1>2027 황금연휴 & 연차 꿀조합기</h1>
-    <p class="subtitle">연차 몇 개로 며칠 쉴 수 있을까? 최적의 휴가 루트와 인터랙티브 달력</p>
+    <span class="badge">🔥 2027 새해 다짐 공식 툴</span>
+    <h1>2027 새해 목표 만다라트 플래너</h1>
+    <p>오타니 쇼헤이가 실천한 81칸 목표 달성법. 중앙 목표부터 64개 세부 액션 플랜을 채워보세요!</p>
   </header>
 
-  <!-- 상단 요약 스탯 -->
-  <div class="stat-grid">
-    <div class="stat-card">
-      <div class="stat-val" id="statHolidays">68일</div>
-      <div class="stat-label">2027 공식 공휴일(대체공휴일 포함)</div>
+  <!-- 컨트롤 바 -->
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="preset-group">
+        <span class="preset-label">⚡ 추천 템플릿:</span>
+        <button class="btn-preset" onclick="loadPreset('allround')">갓생 직장인</button>
+        <button class="btn-preset" onclick="loadPreset('wealth')">1억 재테크</button>
+        <button class="btn-preset" onclick="loadPreset('career')">취준·이직 스펙</button>
+        <button class="btn-preset" onclick="loadPreset('health')">바디프로필·건강</button>
+        <button class="btn-preset" onclick="resetBoard()">초기화</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn-outline" onclick="copyAsText()">📋 텍스트 복사</button>
+        <button class="btn-action" onclick="window.print()">🖨️ PDF/인쇄 저장</button>
+      </div>
     </div>
-    <div class="stat-card">
-      <div class="stat-val" id="statMaxDays">9일</div>
-      <div class="stat-label">단일 최장 연휴 (연차2개 조합)</div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
     </div>
-    <div class="stat-card">
-      <div class="stat-val" id="statLongWeekends">8회</div>
-      <div class="stat-label">3일 이상 연속 롱위켄드 기회</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-val" id="statMyLeave">15일</div>
-      <div class="stat-label">내 연차 잔여 (기본값)</div>
+    <div class="progress-text">
+      <span>실천 달성률 (소목표 64개 기준)</span>
+      <span id="progressPercent">0% (0 / 64 완료)</span>
     </div>
   </div>
 
-  <!-- 맞춤 연차 추천 설정 -->
-  <div class="card">
-    <div class="card-title">
-      <span>🎯 내 연차 성향 맞춤 시뮬레이터</span>
-      <span style="font-size:0.8rem; font-weight:normal; color:#64748b;">원클릭 조합</span>
-    </div>
-    <div class="form-group">
-      <div class="input-wrap">
-        <label>내 2027년 사용 가능 연차(일수)</label>
-        <input type="number" id="userLeaves" value="15" min="1" max="30" onchange="updateCustomRec()">
-      </div>
-      <div class="input-wrap">
-        <label>내 휴가 스타일</label>
-        <div class="btn-group">
-          <button class="btn btn-outline active" id="styleLong" onclick="setStyle('long')">✈️ 롱베케이션(해외파)</button>
-          <button class="btn btn-outline" id="styleShort" onclick="setStyle('short')">☕ 징검다리 분산(힐링파)</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 추천 루트 카드 -->
-    <div class="rec-list" id="recListContainer">
-      <!-- JS dynamic -->
+  <!-- 만다라트 그리드 (가로스크롤 대응) -->
+  <div class="mandalart-wrapper">
+    <div class="mandalart-grid" id="mandalartBoard">
+      <!-- JS로 81칸 자동 생성 -->
     </div>
   </div>
 
-  <!-- 인터랙티브 캘린더 뷰어 -->
-  <div class="card">
-    <div class="card-title">
-      <span>📅 2027 월별 연차 콕콕 시뮬레이터</span>
-      <span style="font-size:0.8rem; font-weight:normal; color:#64748b;">날짜를 누르면 연차 지정</span>
-    </div>
-
-    <div class="month-tabs" id="monthTabs">
-      <!-- 1월~12월 버튼 동적 생성 -->
-    </div>
-
-    <div class="calendar-wrap">
-      <div class="calendar-head">
-        <span style="color:var(--holiday);">일</span>
-        <span>월</span><span>화</span><span>수</span><span>목</span><span>금</span>
-        <span style="color:var(--weekend);">토</span>
-      </div>
-      <div class="calendar-days" id="calendarGrid">
-        <!-- 일자 타일 동적 렌더링 -->
-      </div>
-    </div>
-
-    <!-- 현재 내가 콕 찍은 연차 요약 -->
-    <div class="summary-box">
-      <div class="summary-row">
-        <span>내가 찍은 연차 수</span>
-        <span id="pickedLeaveCount">0일</span>
-      </div>
-      <div class="summary-row">
-        <span>선택 연차로 만들어낸 총 휴식 일수(주말+공휴일+연차)</span>
-        <span id="totalRestDays">0일</span>
-      </div>
-      <div class="summary-row">
-        <span>남은 연차 일수</span>
-        <span id="remainingLeaveCount" style="color:var(--primary);">15일</span>
-      </div>
-    </div>
-
-    <button class="btn-share" onclick="copySchedule()">📋 내 2027 황금연차 플랜 클립보드 복사하기</button>
-  </div>
-
-  <!-- 직장인 꿀팁 가이드 -->
-  <div class="tip-box">
-    <div class="tip-title">💡 2027년 휴가 예약 프로 팁</div>
-    <ul style="padding-left: 18px; margin-top: 6px; line-height: 1.7;">
-      <li><strong>설날(2월):</strong> 2월 6일(토)~2월 9일(화, 대체휴일) 4일 기본 연휴에 2월 10일(수)~12일(금) 3일 연차를 내면 <strong>최장 9일 연속 휴가</strong>가 완성됩니다.</li>
-      <li><strong>5월 가정의달:</strong> 5월 5일(수, 어린이날)과 5월 13일(목, 석탄일)에 연차를 징검다리로 쪼개 쓰면 5월 한 달 내내 피로도 제로 근무가 가능합니다.</li>
-      <li><strong>추석(9월):</strong> 가을 추석 연휴에 샌드위치 연차 2개를 쓰면 가을 유럽/미주 장거리 여행 최적기가 열립니다.</li>
+  <!-- 사용 꿀팁 가이드 -->
+  <div class="guide-card">
+    <h3>💡 만다라트(Mandalart) 100% 갓생 활용법</h3>
+    <ul>
+      <li><strong>1단계:</strong> 한가운데 노란색 핵심 칸에 <strong>'2027년 가장 이루고 싶은 1대 핵심 목표'</strong>를 입력합니다.</li>
+      <li><strong>2단계:</strong> 하늘색 8개 영역에 이를 달성하기 위한 <strong>8대 핵심 키워드(건강, 재테크, 독서, 이직 등)</strong>를 적으면 외곽 8개 블록 중심에 자동 동기화됩니다.</li>
+      <li><strong>3단계:</strong> 각 주제를 둘러싼 8개의 구체적인 <strong>실천 행동(하루 30분 걷기, 월 100만원 저축 등)</strong>을 채웁니다.</li>
+      <li><strong>체크 기능:</strong> 각 칸 우측 상단의 <strong>[✓] 버튼</strong>을 누르면 실천 완료로 표시되며 상단 달성률이 실시간 반영됩니다. (자동 브라우저 저장)</li>
     </ul>
   </div>
 
   <footer>
-    수피움 · 당근 구역 · 2026-12-19 09:38 KST
+    수피움 · 당근 구역 · 2026-12-20 09:30 KST
   </footer>
 </div>
 
+<div id="toast">복사되었습니다!</div>
+
 <script>
-// 2027 공휴일 데이터 (양력 기준 고정 및 대체공휴일 반영)
-// key: 'YYYY-MM-DD', val: 휴일 이름
-const HOLIDAYS_2027 = {
-  "2027-01-01": "신정",
-  "2027-02-06": "설연휴(토)",
-  "2027-02-07": "설날(일)",
-  "2027-02-08": "설연휴",
-  "2027-02-09": "설 대체공휴일",
-  "2027-03-01": "삼일절",
-  "2027-05-05": "어린이날",
-  "2027-05-13": "부처님오신날",
-  "2027-06-06": "현충일(일)",
-  "2027-06-07": "현충일 대체공휴일",
-  "2027-08-15": "광복절(일)",
-  "2027-08-16": "광복절 대체공휴일",
-  "2027-09-14": "추석전날",
-  "2027-09-15": "추석",
-  "2027-09-16": "추석다음날",
-  "2027-10-03": "개천절(일)",
-  "2027-10-04": "개천절 대체공휴일",
-  "2027-10-09": "한글날(토)",
-  "2027-10-11": "한글날 대체공휴일",
-  "2027-12-25": "성탄절(토)",
-  "2027-12-27": "성탄절 대체공휴일"
-};
+// 9x9 구조 매핑
+// Block index (0~8):
+// 0: 좌상, 1: 상, 2: 우상, 3: 좌, 4: 정중앙(핵심), 5: 우, 6: 좌하, 7: 하, 8: 우하
+// Block 4(정중앙)의 8방위 셀 인덱스는 블록 0~8 (4제외)의 중심과 연동됨.
 
-let currentMonth = 1;
-let currentStyle = 'long';
-let selectedLeaves = new Set(); // Set of 'YYYY-MM-DD'
+const TOPIC_POS_MAP = [
+  { block: 0, bIndex: 4, centerIndex: 0 },
+  { block: 1, bIndex: 4, centerIndex: 1 },
+  { block: 2, bIndex: 4, centerIndex: 2 },
+  { block: 3, bIndex: 4, centerIndex: 3 },
+  { block: 5, bIndex: 4, centerIndex: 5 },
+  { block: 6, bIndex: 4, centerIndex: 6 },
+  { block: 7, bIndex: 4, centerIndex: 7 },
+  { block: 8, bIndex: 4, centerIndex: 8 }
+];
 
-// 추천 세트
-const RECOMMENDATIONS = {
-  long: [
-    { title: "2월 설 명절 9일 골든 로드", tag: "초강추", desc: "2월 10일(수)~12일(금) 연차 3개 사용", leaves: ["2027-02-10", "2027-02-11", "2027-02-12"], totalOff: "9일 연속", leaveCost: 3 },
-    { title: "9월 가을 추석 유럽/미주 장기 트립", tag: "인기", desc: "9월 13일(월), 17일(금) 연차 2개 사용", leaves: ["2027-09-13", "2027-09-17"], totalOff: "9일 연속", leaveCost: 2 },
-    { title: "5월 가정의달 샌드위치 연휴", tag: "효율짱", desc: "5월 6일(목)~7일(금) 연차 2개 사용", leaves: ["2027-05-06", "2027-05-07"], totalOff: "5일 연속", leaveCost: 2 },
-    { title: "10월 개천절·한글날 릴레이 연휴", tag: "가을여행", desc: "10월 5일~8일 연차 4개 사용", leaves: ["2027-10-05", "2027-10-06", "2027-10-07", "2027-10-08"], totalOff: "10일 연속", leaveCost: 4 }
-  ],
-  short: [
-    { title: "1월 신정 롱위켄드", tag: "가성비", desc: "1월 1일(금) 신정 앞뒤 12월31일(목) 연차", leaves: ["2027-01-04"], totalOff: "4일 휴식", leaveCost: 1 },
-    { title: "3월 삼일절 롱위켄드", tag: "봄나들이", desc: "3월 1일(월) 앞 금요일(2/26) 또는 화요일(3/2) 연차 1개", leaves: ["2027-03-02"], totalOff: "4일 휴식", leaveCost: 1 },
-    { title: "6월 현충일 대체휴일 연계", tag: "초여름", desc: "6월 8일(화) 연차 1개로 4일 연속 충전", leaves: ["2027-06-08"], totalOff: "4일 휴식", leaveCost: 1 },
-    { title: "8월 광복절 피서 연휴", tag: "여름휴가", desc: "8월 17일(화) 연차 1개로 4일 피서 겟", leaves: ["2027-08-17"], totalOff: "4일 휴식", leaveCost: 1 }
-  ]
-};
+// 81칸 데이터 상태 { [blockIndex_cellIndex]: { text: "", done: false } }
+let boardData = {};
 
-function init() {
-  renderMonthTabs();
-  renderCalendar(currentMonth);
-  renderRecommendations();
-  updateSummary();
-}
-
-function setStyle(style) {
-  currentStyle = style;
-  document.getElementById('styleLong').classList.toggle('active', style === 'long');
-  document.getElementById('styleShort').classList.toggle('active', style === 'short');
-  renderRecommendations();
-}
-
-function updateCustomRec() {
-  const leaves = parseInt(document.getElementById('userLeaves').value) || 15;
-  document.getElementById('statMyLeave').innerText = leaves + '일';
-  updateSummary();
-}
-
-function renderRecommendations() {
-  const container = document.getElementById('recListContainer');
-  const list = RECOMMENDATIONS[currentStyle];
-  container.innerHTML = list.map((item, idx) => `
-    <div class="rec-card ${idx === 0 ? 'highlight' : ''}">
-      <div class="rec-header">
-        <span class="rec-title">${item.title}</span>
-        <span class="rec-tag ${idx === 0 ? 'best' : ''}">${item.tag}</span>
-      </div>
-      <div class="rec-desc">${item.desc}</div>
-      <div class="rec-meta">
-        <span class="meta-chip">소요 연차: <strong>${item.leaveCost}일</strong></span>
-        <span class="meta-chip">총 휴식 기간: <strong>${item.totalOff}</strong></span>
-        <button class="btn btn-outline" style="padding:4px 10px; font-size:0.75rem; margin-left:auto;" onclick='applyPreset(${JSON.stringify(item.leaves)})'>
-          이 플랜 달력에 적용
-        </button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function applyPreset(leavesArr) {
-  leavesArr.forEach(d => selectedLeaves.add(d));
-  renderCalendar(currentMonth);
-  updateSummary();
-}
-
-function renderMonthTabs() {
-  const tabs = document.getElementById('monthTabs');
-  let html = '';
-  for (let m = 1; m <= 12; m++) {
-    html += `<button class="month-btn ${m === currentMonth ? 'active' : ''}" onclick="changeMonth(${m})">${m}월</button>`;
-  }
-  tabs.innerHTML = html;
-}
-
-function changeMonth(m) {
-  currentMonth = m;
-  renderMonthTabs();
-  renderCalendar(m);
-}
-
-function renderCalendar(month) {
-  const grid = document.getElementById('calendarGrid');
-  grid.innerHTML = '';
-
-  const year = 2027;
-  const firstDay = new Date(year, month - 1, 1).getDay();
-  const lastDate = new Date(year, month, 0).getDate();
-
-  // 빈 칸
-  for (let i = 0; i < firstDay; i++) {
-    const emptyCell = document.createElement('div');
-    emptyCell.className = 'cal-cell empty';
-    grid.appendChild(emptyCell);
-  }
-
-  // 일자 렌더링
-  for (let d = 1; d <= lastDate; d++) {
-    const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const dayOfWeek = (firstDay + d - 1) % 7;
-    const isSun = (dayOfWeek === 0);
-    const isSat = (dayOfWeek === 6);
-    const holidayName = HOLIDAYS_2027[dateStr];
-    const isHoliday = !!holidayName;
-    const isLeave = selectedLeaves.has(dateStr);
-
-    const cell = document.createElement('div');
-    let classes = ['cal-cell'];
-    if (isSun) classes.push('is-sun');
-    if (isSat) classes.push('is-sat');
-    if (isHoliday) classes.push('is-holiday');
-    if (isLeave) classes.push('is-used-leave');
-
-    cell.className = classes.join(' ');
-    cell.innerHTML = `
-      <span style="font-weight:700;">${d}</span>
-      <span class="cell-name">${isHoliday ? holidayName : (isLeave ? '연차' : '')}</span>
-    `;
-
-    // 공휴일이나 주말이 아닌 경우에만 연차 토글 가능
-    if (!isHoliday && !isSat && !isSun) {
-      cell.onclick = () => toggleLeave(dateStr);
-    } else if (isHoliday || isSat || isSun) {
-      cell.title = isHoliday ? holidayName : (isSun ? '일요일' : '토요일');
+function initBoard() {
+  const saved = localStorage.getItem('mandalart_2027_carrot');
+  if (saved) {
+    try {
+      boardData = JSON.parse(saved);
+    } catch(e) {
+      boardData = {};
     }
-
-    grid.appendChild(cell);
   }
+
+  const container = document.getElementById('mandalartBoard');
+  container.innerHTML = '';
+
+  for (let b = 0; b < 9; b++) {
+    const subGrid = document.createElement('div');
+    subGrid.className = 'sub-grid' + (b === 4 ? ' center-block' : '');
+    subGrid.id = `block-${b}`;
+
+    for (let c = 0; c < 9; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'm-cell';
+      cell.id = `cell-${b}-${c}`;
+
+      const key = `${b}_${c}`;
+      const item = boardData[key] || { text: '', done: false };
+
+      // 셀 속성 판별
+      const isCoreCenter = (b === 4 && c === 4);
+      const isCenterTopic = (b === 4 && c !== 4);
+      const isSubTopic = (b !== 4 && c === 4);
+
+      if (isCoreCenter) {
+        cell.classList.add('cell-core');
+      } else if (isCenterTopic || isSubTopic) {
+        cell.classList.add('cell-topic');
+      }
+
+      if (item.done) {
+        cell.classList.add('is-done');
+      }
+
+      const textarea = document.createElement('textarea');
+      textarea.value = item.text || '';
+      textarea.placeholder = getPlaceholder(b, c);
+      textarea.maxLength = 50;
+
+      // 입력 이벤트 연동
+      textarea.addEventListener('input', (e) => {
+        handleTextInput(b, c, e.target.value);
+      });
+
+      cell.appendChild(textarea);
+
+      // 소목표(체크 가능한 셀)에만 체크 버튼 추가 (주제/핵심 제외)
+      if (!isCoreCenter && !isCenterTopic && !isSubTopic) {
+        const checkBtn = document.createElement('button');
+        checkBtn.className = 'done-toggle';
+        checkBtn.innerHTML = '✓';
+        checkBtn.title = '완료 여부 체크';
+        checkBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleDone(b, c);
+        });
+        cell.appendChild(checkBtn);
+      }
+
+      subGrid.appendChild(cell);
+    }
+    container.appendChild(subGrid);
+  }
+
+  updateProgress();
 }
 
-function toggleLeave(dateStr) {
-  if (selectedLeaves.has(dateStr)) {
-    selectedLeaves.delete(dateStr);
+function getPlaceholder(b, c) {
+  if (b === 4 && c === 4) return '2027 핵심목표\n(예: 최고의 해)';
+  if (b === 4 || c === 4) return '핵심주제';
+  return '실천 계획';
+}
+
+// 텍스트 동기화 로직
+function handleTextInput(b, c, text) {
+  const key = `${b}_${c}`;
+  if (!boardData[key]) boardData[key] = { text: '', done: false };
+  boardData[key].text = text;
+
+  // 정중앙 블록 외곽 8칸 -> 해당 서브블록의 중심(4)으로 동기화
+  if (b === 4 && c !== 4) {
+    const targetBlock = c;
+    const targetKey = `${targetBlock}_4`;
+    if (!boardData[targetKey]) boardData[targetKey] = { text: '', done: false };
+    boardData[targetKey].text = text;
+    const targetTextarea = document.querySelector(`#cell-${targetBlock}-4 textarea`);
+    if (targetTextarea) targetTextarea.value = text;
+  }
+  // 서브블록 중심(4) -> 정중앙 블록(4)의 해당 칸으로 동기화
+  else if (b !== 4 && c === 4) {
+    const targetKey = `4_${b}`;
+    if (!boardData[targetKey]) boardData[targetKey] = { text: '', done: false };
+    boardData[targetKey].text = text;
+    const targetTextarea = document.querySelector(`#cell-4-${b} textarea`);
+    if (targetTextarea) targetTextarea.value = text;
+  }
+
+  saveData();
+}
+
+// 완료 토글
+function toggleDone(b, c) {
+  const key = `${b}_${c}`;
+  if (!boardData[key]) boardData[key] = { text: '', done: false };
+  boardData[key].done = !boardData[key].done;
+
+  const cell = document.getElementById(`cell-${b}-${c}`);
+  if (boardData[key].done) {
+    cell.classList.add('is-done');
   } else {
-    const userLeavesMax = parseInt(document.getElementById('userLeaves').value) || 15;
-    if (selectedLeaves.size >= userLeavesMax) {
-      alert(`설정하신 최대 연차(${userLeavesMax}일)를 모두 소진하셨습니다.`);
-      return;
+    cell.classList.remove('is-done');
+  }
+
+  saveData();
+  updateProgress();
+}
+
+// 진행률 계산
+function updateProgress() {
+  let totalTasks = 64; // 81칸 중 핵심(1) + 8개 주제(8) + 동기화(8) = 17칸 제외한 64개 세부행동
+  let completedTasks = 0;
+
+  for (let b = 0; b < 9; b++) {
+    for (let c = 0; c < 9; c++) {
+      if (b === 4 || c === 4) continue; // 주제/핵심 제외
+      const key = `${b}_${c}`;
+      if (boardData[key] && boardData[key].done) {
+        completedTasks++;
+      }
     }
-    selectedLeaves.add(dateStr);
   }
-  renderCalendar(currentMonth);
-  updateSummary();
+
+  const percent = Math.round((completedTasks / totalTasks) * 100);
+  document.getElementById('progressBar').style.width = `${percent}%`;
+  document.getElementById('progressPercent').innerText = `${percent}% (${completedTasks} / ${totalTasks} 완료)`;
 }
 
-function updateSummary() {
-  const totalUserLeave = parseInt(document.getElementById('userLeaves').value) || 15;
-  const used = selectedLeaves.size;
-  document.getElementById('pickedLeaveCount').innerText = `${used}일`;
-  document.getElementById('remainingLeaveCount').innerText = `${Math.max(0, totalUserLeave - used)}일`;
-
-  // 연차와 연계된 휴일 계산 (주말 + 공휴일 + 연차)
-  let restDaysCount = used;
-  // 간단 집계: 선택된 연차 리스트 반환
-  document.getElementById('totalRestDays').innerText = `${used}일 지정됨 (주말/연휴 연결 시 배가)`;
+function saveData() {
+  localStorage.setItem('mandalart_2027_carrot', JSON.stringify(boardData));
 }
 
-function copySchedule() {
-  if (selectedLeaves.size === 0) {
-    alert("지정된 연차가 없습니다. 달력에서 날짜를 클릭하거나 추천 플랜을 적용해보세요!");
-    return;
+// 템플릿 프리셋
+const PRESETS = {
+  allround: {
+    core: "2027 갓생 달성",
+    topics: ["건강·운동", "재테크", "자기계발", "커리어", "어학·글로벌", "취미·휴식", "마인드셋", "인간관계"],
+    sub: [
+      ["주 3회 헬스", "하루 8천보", "야식 끊기", "영양제 매일 챙기기", "주 1회 등산", "물 2L 마시기", "수면 7시간", "정기 건강검진"],
+      ["시드 2천 저축", "가계부 쓰기", "불필요 구독해지", "월 50 주식투자", "IRP 세액공제", "신용점수 950+", "경제기사 매일 읽기", "외식비 월 20 한도"],
+      ["월 2권 독서", "독서노트 작성", "업무 자격증 1개", "온라인 강의 완강", "노션 포트폴리오", "코딩 기초 배우기", "신문 사설 필사", "퇴근 후 1시간 공부"],
+      ["상반기 이직 성공", "연봉 15% 인상", "핵심 프로젝트 리드", "사내 업무평가 A", "링크드인 네트워킹", "직무 콘퍼런스 참가", "업무 매뉴얼 제작", "칼퇴 루틴 확보"],
+      ["토익 900+ / 오픽 AL", "영어 회화 매일 15분", "미드 섀도잉 1편", "영문 뉴스레터 구독", "해외여행 1회 회화", "언어교환 모임", "단어 20개 암기", "영작 일기 쓰기"],
+      ["필름 카메라 출사", "악기 1곡 완곡", "국내 기차여행 3회", "전시회 분기 1회", "나만의 요리 5가지", "주말 디지털 디톡스", "도예 원데이 클래스", "플레이리스트 발굴"],
+      ["아침 10분 명상", "감사일기 3줄 쓰기", "부정적 언어 금지", "남과 비교 안 하기", "실패에 낙담 말기", "충동구매 전 3일 대기", "감정 롤러코스터 조절", "현재 순간 집중"],
+      ["부모님 주 1회 안부", "소중한 친구 생일챙기기", "부정적 인연 정리", "경청하는 태도", "먼저 칭찬하기", "고마움 즉시 표현", "주 1회 가족 식사", "약속시간 10분 전 도착"]
+    ]
+  },
+  wealth: {
+    core: "2027 1억 달성",
+    topics: ["지출통제", "시드머니", "주식/ETF", "부동산/청약", "파이프라인", "세테크", "금융공부", "마인드"],
+    sub: [
+      ["배달음식 월 2회 이하", "커피 텀블러 할인", "지역화폐 적극사용", "통신비 알뜰폰 변경", "택시 안 타기", "충동쇼핑 장바구니 3일", "의류비 분기별 예산", "무지출 데이 주 1회"],
+      ["월 150만원 자동이체", "비상금 500만원 파킹통장", "연말 보너스 90% 저축", "중고물품 판매수익 저축", "만기 적금 재예치", "공모주 청약 참여", "청년도약계좌 납입", "수시 특판금리 체크"],
+      ["미국 S&P500 적립식", "배당성장주 분할매수", "국내 우량주 분산", "수익률 월 1회만 확인", "매매일지 작성", "원칙 없는 추격매수 금지", "연금저축펀드 채우기", "환율 변동성 체크"],
+      ["주택청약 매월 10만원", "관심지역 임장 분기 1회", "부동산 실거래가 알림", "내집마련 청사진 수립", "전세보증보험 확인", "대출금리 비교하기", "청약홈 공고 주 1회", "경매 기초강의 수강"],
+      ["블로그 애드센스 개설", "전자책 1권 출간", "재능마켓 서비스 등록", "해외구매대행 탐색", "스마트스토어 벤치마킹", "유튜브 쇼츠 주 2회", "부업 월 30만원 달성", "수익 다각화 검토"],
+      ["IRP 900만원 한도", "연말정산 소득공제 체크", "체크카드 비율 50%", "현금영수증 100% 발행", "비과세 혜택 적극활용", "ISA 계좌 만기연장", "해외주식 기본공제 250만", "세무상식 서적 정독"],
+      ["매일 경제신문 1면", "금리·환율 지표 기록", "워런 버핏 주주서한", "경제 팟캐스트 출퇴근", "기업 사업보고서 읽기", "거시경제 베스트셀러 5권", "스터디 모임 참여", "FOMC 금리결정 팔로우"],
+      ["돈 자랑하지 않기", "소비보다 자산에 집중", "장기투자의 힘 믿기", "부자들의 습관 모방", "투기성 코인 배제", "가치 있는 곳엔 과감 소비", "기부 정기후원 시작", "실패 투자 복기하기"]
+    ]
+  },
+  career: {
+    core: "2027 이직·커리어점프",
+    topics: ["자격증", "포트폴리오", "어학", "네트워킹", "실무역량", "면접대비", "퍼스널브랜딩", "멘탈케어"],
+    sub: [
+      ["기사/전문자격 1차 합격", "실기시험 완벽준비", "자격증 인강 완강", "기출문제 5개년 회독", "오답노트 철저 정리", "시험 1달 전 집중 모의", "자격 가산점 최대화", "응시료 환급제도 신청"],
+      ["노션 포트폴리오 리뉴얼", "수치 중심 성과 기술", "대표 프로젝트 3개 선정", "깃허브/블로그 링크 연결", "주변 전문가 피드백 3회", "PDF 포트폴리오 디자인", "주요 성과 카드뉴스화", "작업물 주기적 백업"],
+      ["오픽 AL 등급 취득", "비즈니스 영이메일 연습", "영문 이력서(Resume) 작성", "영어 면접 스크립트 완성", "TED 강연 주 2회 듣기", "글로벌 직무용어 정리", "전화영어 주 3회", "외국계 채용공고 분석"],
+      ["링크드인 프로필 100% 완성", "동종업계 커피챗 5회", "직무 콘퍼런스 오프라인 참석", "사외 스터디 리딩", "선배/멘토 조언 구하기", "현직자 Q&A 참여", "동문 네트워크 교류", "헤드헌터 컨택 관리"],
+      ["생성형 AI 업무활용 마스터", "데이터 분석(SQL/GA4)", "협업툴(Slack, Jira) 숙달", "업무 자동화 스크립트 작성", "신규 프로젝트 기획안 채택", "트렌드 리포트 월 1회", "경쟁사 서비스 역기획", "고객 데이터 기반 의사결정"],
+      ["1분 자기소개 암기 및 체화", "STAR 기법 답변 구성", "모의면접 영상 녹화 5회", "예상 압박질문 리스트업", "역질문 5가지 준비", "기업 분석 노트 작성", "단점 극복 스토리텔링", "자신감 있는 발성/시선처리"],
+      ["브런치/블로그 전문글 월 2편", "링크드인 인사이트 주 1회", "직무 관련 세미나 발표", "오픈소스/템플릿 무료배포", "명확한 한 줄 슬로건", "프로필 사진 전문가 촬영", "지식 나눔 카드뉴스", "개인 뉴스레터 발행"],
+      ["번아웃 신호 즉각 감지", "주말엔 일 생각 완전 차단", "탈락에 상처받지 않기", "나만의 속도 인정하기", "동기부여 영상 시청", "충분한 수면과 휴식", "일기 쓰며 감정 환기", "작은 성공 축하하기"]
+    ]
+  },
+  health: {
+    core: "2027 바디프로필 & 활력",
+    topics: ["웨이트", "유산소", "식단관리", "체성분목표", "수면·회복", "스트레칭", "생활습관", "멘탈·동기"],
+    sub: [
+      ["주 4회 분할 루틴", "벤치/스쿼트/데드 점진적 과부하", "정확한 자세 코칭 5회", "운동일지 매일 기록", "부위별 웜업 10분", "타겟 부위 자극 집중", "운동 전후 보충제", "스트랩/벨트 보호장비"],
+      ["러닝 주 2회 5km", "인클라인 트레드밀 30분", "천국의 계단 주 1회", "심박수 존2 유지", "출퇴근 계단 이용하기", "주말 인터벌 러닝", "야외 자전거 라이딩", "수영/배드민턴 유산소"],
+      ["단백질 체중x1.8g 섭취", "닭가슴살/자연식 위주", "클린 식단 도시락 싸기", "탄수화물 스마트 섭취", "당류 하루 20g 미만", "배달음식/과자 절대 금지", "주말 치팅 1끼 제한", "물 하루 2.5L 필수"],
+      ["체지방률 남10%/여18%", "골격근량 2kg 증가", "인바디 2주 1회 측정", "눈바디 사진 주 1회 촬영", "허리둘레 2인치 감소", "목표 체중 달성", "복근 선명도 확보", "자세 교정 및 붓기 제거"],
+      ["매일 7시간 수면 사수", "취침 1시간 전 스마트폰 금지", "폼롤러 전신 마사지 15분", "암막커튼 설치", "마그네슘 섭취", "주 1회 반신욕/사우나", "오버트레이닝 방지 휴식", "낮잠 20분 파워냅"],
+      ["아침 기상 5분 스트레칭", "고관절 모빌리티 운동", "라운드숄더 교정 운동", "햄스트링 유연성 확보", "거북목 턱 당기기 습관", "장시간 근무 시 50분마다 기립", "요가 원데이 수강", "발목 관절 가동성 강화"],
+      ["금주 / 술자리 무알콜 대체", "카페인 오후 2시 이후 금지", "엘리베이터 대신 계단", "바른 자세로 걷기", "점심 식후 15분 산책", "주말 늦잠 1시간 이내", "가공식품 성분표 확인", "흡연 금지 / 맑은 공기"],
+      ["바디프로필 스튜디오 예약", "동기부여 배경화면 설정", "운동 파트너와 인증샷", "정체기 와도 포기 안 하기", "스스로의 변화 칭찬하기", "운동 후 엔도르핀 즐기기", "의상 및 컨셉 미리 기획", "건강이 최고라는 믿음"]
+    ]
   }
-  const arr = Array.from(selectedLeaves).sort();
-  const text = `[2027 나의 연차 플랜 🗓️]\n총 사용 연차: ${arr.length}일\n지정 일자:\n` + arr.map(d => `- ${d} (${HOLIDAYS_2027[d] || '연차'})`).join('\n') + `\n\n* 출처: 2027 황금연휴 시뮬레이터 (수피움 당근)`;
-  
-  navigator.clipboard.writeText(text).then(() => {
-    alert("클립보드에 복사되었습니다! 메신저나 메모장에 붙여넣어 활용하세요.");
+};
+
+function loadPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+
+  boardData = {};
+
+  // 1. 핵심목표
+  boardData['4_4'] = { text: p.core, done: false };
+
+  // 2. 8개 주제 및 동기화
+  const topicMap = [0, 1, 2, 3, 5, 6, 7, 8];
+  topicMap.forEach((targetBlock, idx) => {
+    const topicText = p.topics[idx];
+    // 정중앙 블록 외곽
+    boardData[`4_${targetBlock}`] = { text: topicText, done: false };
+    // 각 서브블록의 중심
+    boardData[`${targetBlock}_4`] = { text: topicText, done: false };
+
+    // 3. 서브 소목표 8개 채우기
+    const subActions = p.sub[idx];
+    const subIndices = [0, 1, 2, 3, 5, 6, 7, 8];
+    subIndices.forEach((cellIdx, sIdx) => {
+      boardData[`${targetBlock}_${cellIdx}`] = { text: subActions[sIdx] || '', done: false };
+    });
+  });
+
+  saveData();
+  initBoard();
+  showToast(`'${p.core}' 템플릿이 적용되었습니다!`);
+}
+
+function resetBoard() {
+  if (confirm('모든 만다라트 목표를 초기화하시겠습니까?')) {
+    boardData = {};
+    saveData();
+    initBoard();
+    showToast('초기화되었습니다.');
+  }
+}
+
+// 텍스트 복사 (카톡/메모장용)
+function copyAsText() {
+  const core = (boardData['4_4'] && boardData['4_4'].text) ? boardData['4_4'].text : '2027 새해 목표';
+  let txt = `🎯 [2027 새해 만다라트] 핵심목표: ${core}\n\n`;
+
+  const topicIndices = [0, 1, 2, 3, 5, 6, 7, 8];
+  const subIndices = [0, 1, 2, 3, 5, 6, 7, 8];
+
+  topicIndices.forEach((b, idx) => {
+    const topic = (boardData[`4_${b}`] && boardData[`4_${b}`].text) ? boardData[`4_${b}`].text : `주제 ${idx+1}`;
+    txt += `📌 [${idx+1}. ${topic}]\n`;
+    subIndices.forEach((c) => {
+      const item = boardData[`${b}_${c}`];
+      const check = (item && item.done) ? '✅' : '▫️';
+      const val = (item && item.text) ? item.text : '(미입력)';
+      txt += `  ${check} ${val}\n`;
+    });
+    txt += `\n`;
+  });
+
+  navigator.clipboard.writeText(txt).then(() => {
+    showToast('전체 계획표가 텍스트로 복사되었습니다!');
   }).catch(() => {
-    prompt("아래 내용을 복사하세요:", text);
+    showToast('복사 권한이 필요합니다.');
   });
 }
 
-window.onload = init;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.innerText = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2400);
+}
+
+// 초기 로드
+document.addEventListener('DOMContentLoaded', () => {
+  initBoard();
+  // 데이터가 아예 비어있으면 기본으로 '갓생 직장인' 로드
+  if (!localStorage.getItem('mandalart_2027_carrot')) {
+    loadPreset('allround');
+  }
+});
 </script>
 
 <div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
@@ -415,3 +600,4 @@ window.onload = init;
 </div>
 </body>
 </html>
+```
