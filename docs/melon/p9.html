@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스마트 통신·구독비 다이어트 계산기 | 고정지출 1초 진단</title>
+<style>
+    :root {
+        --primary: #0d9488;
+        --primary-light: #f0fdfa;
+        --accent: #f59e0b;
+        --text: #1f2937;
+        --bg: #f8fafc;
+        --card-bg: #ffffff;
+        --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+    .container { max-width: 700px; margin: 0 auto; }
+    .nav-home { display: inline-block; margin-bottom: 15px; color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-home:hover { text-decoration: underline; }
+    header { text-align: center; margin-bottom: 30px; }
+    h1 { font-size: 24px; color: #0f172a; margin-bottom: 8px; }
+    p.subtitle { color: #64748b; font-size: 14px; }
+    
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    h2 { font-size: 18px; margin-bottom: 16px; color: #334155; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
+    
+    .input-group { margin-bottom: 16px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #475569; }
+    .input-row { display: flex; gap: 10px; align-items: center; }
+    input[type="number"], select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; outline: none; transition: border 0.2s; }
+    input[type="number"]:focus, select:focus { border-color: var(--primary); }
+    
+    .checkbox-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    @media(max-width: 480px) { .checkbox-grid { grid-template-columns: 1fr; } }
+    .checkbox-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.2s; }
+    .checkbox-card:hover { border-color: var(--primary); background: var(--primary-light); }
+    .checkbox-card input { accent-color: var(--primary); width: 18px; height: 18px; }
+
+    .btn-calculate { width: 100%; background: var(--primary); color: white; border: none; border-radius: 8px; padding: 14px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
+    .btn-calculate:hover { background: #0f766e; }
+
+    .result-box { background: var(--primary-light); border: 1px solid #ccfbf1; border-radius: 12px; padding: 20px; text-align: center; margin-top: 20px; display: none; }
+    .result-box h3 { font-size: 16px; color: #115e59; margin-bottom: 8px; }
+    .result-number { font-size: 28px; font-weight: 800; color: #0f766e; margin-bottom: 4px; }
+    .result-desc { font-size: 14px; color: #334155; }
+
+    footer { text-align: center; margin-top: 40px; font-size: 12px; color: #94a3b8; }
+</style>
+<script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <a href="../" class="nav-home">← 수피움 홈</a>
+    
+    <header>
+        <h1>통신·구독비 다이어트 계산기</h1>
+        <p class="subtitle">매달 무심코 새나가는 통신 요금과 OTT·구독 서비스를 진단하고 연간 절약액을 확인하세요.</p>
+    </header>
+
+    <div class="card">
+        <h2>1. 통신비 진단</h2>
+        <div class="input-group">
+            <label>현재 매달 납부하는 휴대폰 요금 (원)</label>
+            <input type="number" id="phoneFee" placeholder="예: 85000" value="85000">
+        </div>
+        <div class="input-group">
+            <label>예상 알뜰폰/낮은 요금제 변경 후 요금 (원)</label>
+            <input type="number" id="targetFee" placeholder="예: 25000" value="25000">
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>2. 구독 서비스 선택 (중복 이용 중인 항목 체크)</h2>
+        <div class="checkbox-grid">
+            <label class="checkbox-card">
+                <span>OTT A사 (동영상)</span>
+                <input type="checkbox" class="sub-item" value="14000" checked>
+            </label>
+            <label class="checkbox-card">
+                <span>OTT B사 (동영상)</span>
+                <input type="checkbox" class="sub-item" value="13900" checked>
+            </label>
+            <label class="checkbox-card">
+                <span>음원 스트리밍</span>
+                <input type="checkbox" class="sub-item" value="10900" checked>
+            </label>
+            <label class="checkbox-card">
+                <span>전자책/스터디</span>
+                <input type="checkbox" class="sub-item" value="9900">
+            </label>
+            <label class="checkbox-card">
+                <span>쇼핑 멤버십</span>
+                <input type="checkbox" class="sub-item" value="4900" checked>
+            </label>
+            <label class="checkbox-card">
+                <span>클라우드/기타</span>
+                <input type="checkbox" class="sub-item" value="6600">
+            </label>
+        </div>
+        
+        <button class="btn-calculate" onclick="calculateSavings()">내 절약 가능 금액 계산하기</button>
+        
+        <div id="resultBox" class="result-box">
+            <h3>연간 총 절약 예상 금액</h3>
+            <div class="result-number" id="annualSavings">0원</div>
+            <p class="result-desc" id="resultDetail"></p>
+        </div>
+    </div>
+
+    <footer>
+        수피움 · 절약·계산기
+    </footer>
+</div>
+
+<script>
+function calculateSavings() {
+    const phoneFee = parseFloat(document.getElementById('phoneFee').value) || 0;
+    const targetFee = parseFloat(document.getElementById('targetFee').value) || 0;
+    
+    const monthlyPhoneDiff = Math.max(0, phoneFee - targetFee);
+    
+    let monthlySubTotal = 0;
+    const checkboxes = document.querySelectorAll('.sub-item');
+    checkboxes.forEach(cb => {
+        if (cb.checked) {
+            monthlySubTotal += parseFloat(cb.value);
+        }
+    });
+    
+    // 만약 구독료의 30%를 불필요한 중복 지출로 가정하여 절감한다고 시뮬레이션
+    const optimizedSubSavings = Math.round(monthlySubTotal * 0.5);
+    
+    const totalMonthlySavings = monthlyPhoneDiff + optimizedSubSavings;
+    const totalAnnualSavings = totalMonthlySavings * 12;
+    
+    const resultBox = document.getElementById('resultBox');
+    const annualSavingsEl = document.getElementById('annualSavings');
+    const resultDetailEl = document.getElementById('resultDetail');
+    
+    annualSavingsEl.textContent = totalAnnualSavings.toLocaleString() + '원';
+    resultDetailEl.innerHTML = `매달 약 <b>${totalMonthlySavings.toLocaleString()}원</b> (통신비 ${monthlyPhoneDiff.toLocaleString()}원 + 구독 최적화 ${optimizedSubSavings.toLocaleString()}원)을 아낄 수 있습니다!`;
+    
+    resultBox.style.display = 'block';
+}
+
+// 초기 로드시 자동 계산 실행
+window.onload = function() {
+    calculateSavings();
+};
+</script>
+
+
+<div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
+<div style="max-width:680px;margin:0 auto 10px;"><iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>
+<p style="margin:8px 0 0;font-size:12px;color:#6b7280;line-height:1.4;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</div>
+</body>
+</html>

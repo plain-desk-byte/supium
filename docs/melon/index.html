@@ -1,433 +1,161 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2026 연말정산 막판 10일 절세 계산기 | 연금저축·IRP 환급금 시뮬레이터</title>
-  <style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스마트 통신·구독비 다이어트 계산기 | 고정지출 1초 진단</title>
+<style>
     :root {
-      --primary: #059669;
-      --primary-dark: #047857;
-      --primary-light: #d1fae5;
-      --accent: #f59e0b;
-      --accent-light: #fef3c7;
-      --danger: #ef4444;
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --text: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --radius: 14px;
+        --primary: #0d9488;
+        --primary-light: #f0fdfa;
+        --accent: #f59e0b;
+        --text: #1f2937;
+        --bg: #f8fafc;
+        --card-bg: #ffffff;
+        --border: #e2e8f0;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+    .container { max-width: 700px; margin: 0 auto; }
+    .nav-home { display: inline-block; margin-bottom: 15px; color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-home:hover { text-decoration: underline; }
+    header { text-align: center; margin-bottom: 30px; }
+    h1 { font-size: 24px; color: #0f172a; margin-bottom: 8px; }
+    p.subtitle { color: #64748b; font-size: 14px; }
+    
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    h2 { font-size: 18px; margin-bottom: 16px; color: #334155; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
+    
+    .input-group { margin-bottom: 16px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #475569; }
+    .input-row { display: flex; gap: 10px; align-items: center; }
+    input[type="number"], select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; outline: none; transition: border 0.2s; }
+    input[type="number"]:focus, select:focus { border-color: var(--primary); }
+    
+    .checkbox-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    @media(max-width: 480px) { .checkbox-grid { grid-template-columns: 1fr; } }
+    .checkbox-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.2s; }
+    .checkbox-card:hover { border-color: var(--primary); background: var(--primary-light); }
+    .checkbox-card input { accent-color: var(--primary); width: 18px; height: 18px; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", Roboto, "Segoe UI", sans-serif; }
-    body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 70px; }
-    .container { max-width: 680px; margin: 0 auto; padding: 18px; }
+    .btn-calculate { width: 100%; background: var(--primary); color: white; border: none; border-radius: 8px; padding: 14px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
+    .btn-calculate:hover { background: #0f766e; }
 
-    /* Header */
-    .header { text-align: center; margin-bottom: 22px; padding: 20px 16px; background: linear-gradient(135deg, #065f46 0%, #059669 100%); color: white; border-radius: var(--radius); box-shadow: 0 10px 20px -5px rgba(5, 150, 105, 0.3); }
-    .badge { display: inline-block; background: rgba(255, 255, 255, 0.22); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px; letter-spacing: -0.2px; }
-    .badge-dday { background: #ef4444; color: #fff; animation: pulse 2s infinite; }
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.75; } 100% { opacity: 1; } }
-    .header h1 { font-size: 22px; font-weight: 800; line-height: 1.35; margin-bottom: 6px; }
-    .header p { font-size: 13.5px; opacity: 0.92; font-weight: 400; }
+    .result-box { background: var(--primary-light); border: 1px solid #ccfbf1; border-radius: 12px; padding: 20px; text-align: center; margin-top: 20px; display: none; }
+    .result-box h3 { font-size: 16px; color: #115e59; margin-bottom: 8px; }
+    .result-number { font-size: 28px; font-weight: 800; color: #0f766e; margin-bottom: 4px; }
+    .result-desc { font-size: 14px; color: #334155; }
 
-    /* Card */
-    .card { background: var(--card-bg); border-radius: var(--radius); padding: 22px; margin-bottom: 18px; border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
-    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; color: #0f172a; }
-    .card-title span.tag { font-size: 11px; background: var(--primary-light); color: var(--primary-dark); padding: 3px 8px; border-radius: 6px; font-weight: 600; }
-
-    /* Form Fields */
-    .form-group { margin-bottom: 16px; }
-    .form-group label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; color: #334155; }
-    .form-group .sub-label { font-size: 12px; font-weight: normal; color: var(--text-muted); margin-left: 4px; }
-    .input-wrap { position: relative; display: flex; align-items: center; }
-    .input-wrap input { width: 100%; padding: 11px 40px 11px 14px; font-size: 16px; font-weight: 600; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--text); outline: none; transition: all 0.2s; text-align: right; }
-    .input-wrap input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15); }
-    .input-wrap .unit { position: absolute; right: 14px; font-size: 14px; color: var(--text-muted); font-weight: 600; pointer-events: none; }
-
-    /* Quick Preset Buttons */
-    .preset-group { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-    .preset-btn { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 11.5px; font-weight: 600; color: #475569; cursor: pointer; transition: all 0.15s; }
-    .preset-btn:hover, .preset-btn:active { background: #e2e8f0; color: #0f172a; }
-
-    /* Salary Select */
-    .salary-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .salary-opt { padding: 10px; border: 1.5px solid var(--border); border-radius: 10px; text-align: center; cursor: pointer; transition: 0.2s; background: #fafafa; }
-    .salary-opt input { display: none; }
-    .salary-opt.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); font-weight: 700; }
-    .salary-opt .tax-rate { font-size: 12px; display: block; margin-top: 2px; }
-
-    /* Results Dashboard */
-    .result-box { background: linear-gradient(145deg, #047857, #065f46); color: white; border-radius: var(--radius); padding: 22px; margin-bottom: 20px; box-shadow: 0 8px 24px -4px rgba(4, 120, 87, 0.35); text-align: center; }
-    .result-box .res-caption { font-size: 13px; opacity: 0.88; margin-bottom: 4px; letter-spacing: -0.2px; }
-    .result-box .res-total { font-size: 32px; font-weight: 900; color: #fef08a; letter-spacing: -0.5px; margin-bottom: 8px; }
-    .result-box .res-sub { font-size: 13px; background: rgba(255, 255, 255, 0.15); padding: 6px 14px; border-radius: 20px; display: inline-block; }
-
-    /* Breakdown Grid */
-    .breakdown-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    .breakdown-item { background: rgba(255,255,255,0.1); border-radius: 10px; padding: 12px; text-align: left; }
-    .breakdown-item .b-title { font-size: 11.5px; opacity: 0.85; }
-    .breakdown-item .b-val { font-size: 16px; font-weight: 700; color: #fff; margin-top: 2px; }
-
-    /* Recommendation Section */
-    .rec-item { display: flex; align-items: flex-start; justify-content: space-between; padding: 12px 14px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
-    .rec-item.best { border: 1.5px solid #10b981; background: #ecfdf5; }
-    .rec-info .rec-name { font-size: 14px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 6px; }
-    .rec-info .rec-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-    .rec-badge { font-size: 10.5px; background: #10b981; color: white; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
-    .rec-amount { text-align: right; }
-    .rec-amount .val { font-size: 16px; font-weight: 800; color: #059669; }
-    .rec-amount .sub { font-size: 11px; color: var(--text-muted); }
-
-    /* Deadline Alert Callout */
-    .deadline-alert { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 14px; margin-bottom: 20px; }
-    .deadline-alert h4 { color: #9f1239; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
-    .deadline-alert ul { list-style: none; font-size: 12.5px; color: #881337; line-height: 1.5; }
-    .deadline-alert li { margin-bottom: 4px; position: relative; padding-left: 14px; }
-    .deadline-alert li::before { content: "•"; position: absolute; left: 3px; }
-
-    /* Action Buttons */
-    .btn-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
-    .btn { padding: 13px; border-radius: 10px; font-size: 14px; font-weight: 700; text-align: center; border: none; cursor: pointer; transition: 0.15s; }
-    .btn-primary { background: #059669; color: white; }
-    .btn-primary:hover { background: #047857; }
-    .btn-secondary { background: #e2e8f0; color: #334155; }
-    .btn-secondary:hover { background: #cbd5e1; }
-
-    /* Checklist Section */
-    .check-list { list-style: none; }
-    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border); font-size: 13px; color: #334155; cursor: pointer; }
-    .check-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); margin-top: 2px; }
-    .check-item.done span { text-decoration: line-through; color: #94a3b8; }
-
-    /* Footer Meta */
-    .footer-meta { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 30px; }
-
-    /* Toast */
-    #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 10px 20px; border-radius: 20px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 999; }
-    #toast.show { opacity: 1; }
-
-    @media (max-width: 480px) {
-      .header h1 { font-size: 19px; }
-      .result-box .res-total { font-size: 28px; }
-      .breakdown-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+    footer { text-align: center; margin-top: 40px; font-size: 12px; color: #94a3b8; }
+</style>
 <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 
 <div class="container">
+    <a href="../" class="nav-home">← 수피움 홈</a>
+    
+    <header>
+        <h1>통신·구독비 다이어트 계산기</h1>
+        <p class="subtitle">매달 무심코 새나가는 통신 요금과 OTT·구독 서비스를 진단하고 연간 절약액을 확인하세요.</p>
+    </header>
 
-  <!-- Header -->
-  <header class="header">
-    <div class="badge badge-dday">🚨 12월 31일 납입 마감 D-11</div>
-    <h1>2026 연말정산 막판 10일 절세 계산기</h1>
-    <p>지금 입금하면 내년 2월 월급 통장에 얼마가 꽂힐까? 실시간 즉시 계산</p>
-  </header>
-
-  <!-- Step 1: 소득 구간 선택 -->
-  <div class="card">
-    <div class="card-title">
-      1. 나의 올해 총급여(소득) 선택
-      <span class="tag">공제율 자동적용</span>
-    </div>
-    <div class="salary-toggle">
-      <label class="salary-opt active" id="opt-low" onclick="setSalaryType('low')">
-        <input type="radio" name="salary" value="low" checked>
-        총급여 5,500만원 이하
-        <span class="tax-rate">(종합소득 4,500만 이하) · <strong>16.5% 환급</strong></span>
-      </label>
-      <label class="salary-opt" id="opt-high" onclick="setSalaryType('high')">
-        <input type="radio" name="salary" value="high">
-        총급여 5,500만원 초과
-        <span class="tax-rate">(종합소득 4,500만 초과) · <strong>13.2% 환급</strong></span>
-      </label>
-    </div>
-  </div>
-
-  <!-- Step 2: 현재 납입액 및 추가 납입 계획 -->
-  <div class="card">
-    <div class="card-title">
-      2. 12월 추가 납입 시뮬레이션
-      <span class="tag">연금 합산 최대 900만원</span>
-    </div>
-
-    <!-- 연금저축펀드/보험 -->
-    <div class="form-group">
-      <label for="pensionIn">
-        ① 연금저축 (펀드/신탁/보험)
-        <span class="sub-label">연간 최대 인정 600만원</span>
-      </label>
-      <div class="input-wrap">
-        <input type="number" id="pensionIn" value="300" min="0" max="600" step="10" oninput="calculate()">
-        <span class="unit">만원</span>
-      </div>
-      <div class="preset-group">
-        <button class="preset-btn" onclick="addValue('pensionIn', 100)">+100만</button>
-        <button class="preset-btn" onclick="addValue('pensionIn', 300)">+300만</button>
-        <button class="preset-btn" onclick="setValue('pensionIn', 600)">한도 풀채우기(600만)</button>
-        <button class="preset-btn" onclick="setValue('pensionIn', 0)">0원 초기화</button>
-      </div>
-    </div>
-
-    <!-- IRP / DC 개인부담금 -->
-    <div class="form-group">
-      <label for="irpIn">
-        ② IRP (개인형 퇴직연금)
-        <span class="sub-label">연금저축 합산 총 900만원까지 가능</span>
-      </label>
-      <div class="input-wrap">
-        <input type="number" id="irpIn" value="300" min="0" max="900" step="10" oninput="calculate()">
-        <span class="unit">만원</span>
-      </div>
-      <div class="preset-group">
-        <button class="preset-btn" onclick="addValue('irpIn', 100)">+100만</button>
-        <button class="preset-btn" onclick="fillRemainIRP()">남은 연금한도 맞춤</button>
-        <button class="preset-btn" onclick="setValue('irpIn', 900)">IRP만 900만 풀채우기</button>
-        <button class="preset-btn" onclick="setValue('irpIn', 0)">0원 초기화</button>
-      </div>
-    </div>
-
-    <!-- 주택청약종합저축 -->
-    <div class="form-group">
-      <label for="housingIn">
-        ③ 주택청약종합저축
-        <span class="sub-label">무주택 세대주(연봉 7천만 이하) 연 300만 한도 40% 소득공제</span>
-      </label>
-      <div class="input-wrap">
-        <input type="number" id="housingIn" value="120" min="0" max="300" step="10" oninput="calculate()">
-        <span class="unit">만원</span>
-      </div>
-      <div class="preset-group">
-        <button class="preset-btn" onclick="setValue('housingIn', 120)">월 10만(연 120만)</button>
-        <button class="preset-btn" onclick="setValue('housingIn', 240)">월 20만(연 240만)</button>
-        <button class="preset-btn" onclick="setValue('housingIn', 300)">한도 확대분(300만)</button>
-        <button class="preset-btn" onclick="setValue('housingIn', 0)">해당 없음</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Result Dashboard -->
-  <div class="result-box">
-    <div class="res-caption">2027년 2월 급여일에 통장으로 입금될 예상 환급액</div>
-    <div class="res-total" id="totalRefundText">1,079,000 원</div>
-    <div class="res-sub" id="summaryRate">납입금 대비 연 환급수익률 약 15.2%</div>
-
-    <div class="breakdown-grid">
-      <div class="breakdown-item">
-        <div class="b-title">연금계좌(연금저축+IRP) 세액공제</div>
-        <div class="b-val" id="pensionRefundText">990,000 원</div>
-      </div>
-      <div class="breakdown-item">
-        <div class="b-title">주택청약 소득공제 절세 추정액</div>
-        <div class="b-val" id="housingRefundText">89,000 원</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Smart Allocation Recommendation -->
-  <div class="card">
-    <div class="card-title">
-      💡 막판 10일 최적 배분 & 절세 꿀팁
-    </div>
-
-    <div class="rec-item best">
-      <div class="rec-info">
-        <div class="rec-name">
-          연금저축 600만 + IRP 300만 황금 조합
-          <span class="rec-badge">강력추천</span>
+    <div class="card">
+        <h2>1. 통신비 진단</h2>
+        <div class="input-group">
+            <label>현재 매달 납부하는 휴대폰 요금 (원)</label>
+            <input type="number" id="phoneFee" placeholder="예: 85000" value="85000">
         </div>
-        <div class="rec-desc">IRP 단독보다 수수료가 저렴하고 ETF 거래 제약(안전자산 30% 의무)이 없는 연금저축을 먼저 600만원 채우고, 나머지를 IRP로 채우는 것이 정석입니다.</div>
-      </div>
+        <div class="input-group">
+            <label>예상 알뜰폰/낮은 요금제 변경 후 요금 (원)</label>
+            <input type="number" id="targetFee" placeholder="예: 25000" value="25000">
+        </div>
     </div>
 
-    <div class="rec-item">
-      <div class="rec-info">
-        <div class="rec-name">올해 개정된 주택청약 납입 인정액</div>
-        <div class="rec-desc">주택청약 월 납입 인정 한도가 10만원에서 25만원으로 상향되었습니다. 연 300만원 한도까지 불입하면 최대 120만원 소득공제를 받습니다.</div>
-      </div>
+    <div class="card">
+        <h2>2. 구독 서비스 선택 (중복 이용 중인 항목 체크)</h2>
+        <div class="checkbox-grid">
+            <label class="checkbox-card">
+                <span>OTT A사 (동영상)</span>
+                <input type="checkbox" class="sub-item" value="14000" checked>
+            </label>
+            <label class="checkbox-card">
+                <span>OTT B사 (동영상)</span>
+                <input type="checkbox" class="sub-item" value="13900" checked>
+            </label>
+            <label class="checkbox-card">
+                <span>음원 스트리밍</span>
+                <input type="checkbox" class="sub-item" value="10900" checked>
+            </label>
+            <label class="checkbox-card">
+                <span>전자책/스터디</span>
+                <input type="checkbox" class="sub-item" value="9900">
+            </label>
+            <label class="checkbox-card">
+                <span>쇼핑 멤버십</span>
+                <input type="checkbox" class="sub-item" value="4900" checked>
+            </label>
+            <label class="checkbox-card">
+                <span>클라우드/기타</span>
+                <input type="checkbox" class="sub-item" value="6600">
+            </label>
+        </div>
+        
+        <button class="btn-calculate" onclick="calculateSavings()">내 절약 가능 금액 계산하기</button>
+        
+        <div id="resultBox" class="result-box">
+            <h3>연간 총 절약 예상 금액</h3>
+            <div class="result-number" id="annualSavings">0원</div>
+            <p class="result-desc" id="resultDetail"></p>
+        </div>
     </div>
 
-    <div class="rec-item">
-      <div class="rec-info">
-        <div class="rec-name">ISA 만기 자금 연금 전환 시 추가 10% 공제</div>
-        <div class="rec-desc">3년 만기가 지난 ISA 계좌 금액을 연금계좌로 전환하면 전환금액의 10%(최대 300만원)까지 추가 세액공제를 받을 수 있습니다.</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Deadline Critical Warning -->
-  <div class="deadline-alert">
-    <h4>⚠️ 12월 31일 입금 시 절대 주의사항 (놓치면 1년 날림)</h4>
-    <ul>
-      <li><strong>금융기관별 마감 시간:</strong> 12월 31일 23시 59분에 입금하면 반영 안 될 수 있습니다. 대다수 증권사·은행의 연금계좌 납입 인정 마감은 <strong>12월 31일(목) 16:00 ~ 18:00</strong>입니다.</li>
-      <li><strong>IRP 전용계좌 개설 시간:</strong> IRP 신규 개설은 모바일 본인인증과 자격확인(직장인/자영업자)에 평일 기준 수 시간~하루가 소요되므로 <strong>최소 12월 29일까지 개설 완료</strong>해야 안전합니다.</li>
-      <li><strong>이체 메모:</strong> 자동이체 날짜가 매월 말일인 경우, 휴일 여부나 전산 마감 전에 즉시 '수동 이체'로 입금 내역을 확인하세요.</li>
-    </ul>
-  </div>
-
-  <!-- Action Checklist -->
-  <div class="card">
-    <div class="card-title">
-      ✅ 12월 31일 전 체크리스트
-    </div>
-    <ul class="check-list">
-      <li class="check-item" onclick="toggleCheck(this)">
-        <input type="checkbox">
-        <span>홈택스 '연말정산 미리보기'에서 올해 총 납입액 조회하기</span>
-      </li>
-      <li class="check-item" onclick="toggleCheck(this)">
-        <input type="checkbox">
-        <span>연금저축 계좌에 추가 입금할 여유 자금 확인 (최대 600만원)</span>
-      </li>
-      <li class="check-item" onclick="toggleCheck(this)">
-        <input type="checkbox">
-        <span>IRP 계좌 개설 여부 확인 및 추가 300만원 입금 준비</span>
-      </li>
-      <li class="check-item" onclick="toggleCheck(this)">
-        <input type="checkbox">
-        <span>무주택 세대주인 경우 청약통장 소득공제 등록 서류(주민등록등본) 제출 확인</span>
-      </li>
-      <li class="check-item" onclick="toggleCheck(this)">
-        <input type="checkbox">
-        <span>12월 30일 이전에 금융사 앱에서 최종 입금 완료 영수증 출력/확인</span>
-      </li>
-    </ul>
-  </div>
-
-  <!-- Buttons -->
-  <div class="btn-wrap">
-    <button class="btn btn-secondary" onclick="shareResult()">📋 내 계산 결과 복사</button>
-    <button class="btn btn-primary" onclick="resetDefaults()">🔄 기본값 다시 계산</button>
-  </div>
-
-  <!-- Footer Meta -->
-  <div class="footer-meta">
-    수피움 · 멜론 구역 · 2026-12-20 09:30 KST
-  </div>
-
+    <footer>
+        수피움 · 절약·계산기
+    </footer>
 </div>
 
-<div id="toast">복사되었습니다! 지인·동료에게 공유해보세요.</div>
-
 <script>
-  let salaryType = 'low'; // low (<=5500만, 16.5%), high (>5500만, 13.2%)
-
-  function setSalaryType(type) {
-    salaryType = type;
-    document.getElementById('opt-low').classList.toggle('active', type === 'low');
-    document.getElementById('opt-high').classList.toggle('active', type === 'high');
-    calculate();
-  }
-
-  function addValue(id, addVal) {
-    const el = document.getElementById(id);
-    let val = parseFloat(el.value) || 0;
-    el.value = Math.max(0, val + addVal);
-    calculate();
-  }
-
-  function setValue(id, val) {
-    document.getElementById(id).value = val;
-    calculate();
-  }
-
-  function fillRemainIRP() {
-    const pension = parseFloat(document.getElementById('pensionIn').value) || 0;
-    const recognizedPension = Math.min(600, pension);
-    const remain = Math.max(0, 900 - recognizedPension);
-    document.getElementById('irpIn').value = remain;
-    calculate();
-  }
-
-  function toggleCheck(el) {
-    const cb = el.querySelector('input[type="checkbox"]');
-    if (event.target !== cb) {
-      cb.checked = !cb.checked;
-    }
-    el.classList.toggle('done', cb.checked);
-  }
-
-  function calculate() {
-    const pensionVal = Math.max(0, parseFloat(document.getElementById('pensionIn').value) || 0);
-    const irpVal = Math.max(0, parseFloat(document.getElementById('irpIn').value) || 0);
-    const housingVal = Math.max(0, parseFloat(document.getElementById('housingIn').value) || 0);
-
-    // 연금저축 한도: 최대 600만
-    const pensionEligible = Math.min(600, pensionVal);
-
-    // IRP 합산 한도: 연금저축 인정액 + IRP 합쳐서 최대 900만
-    const totalPensionMax = 900;
-    const irpEligible = Math.min(irpVal, Math.max(0, totalPensionMax - pensionEligible));
-
-    const totalPensionIncurred = pensionEligible + irpEligible;
-
-    // 세액공제율 (지방소득세 10% 포함)
-    const rate = salaryType === 'low' ? 0.165 : 0.132;
-    const pensionRefund = Math.round(totalPensionIncurred * 10000 * rate);
-
-    // 주택청약 소득공제 (최대 300만원의 40% = 120만원 한도 소득공제)
-    // 한계세율 추정: 연봉 5500만 이하는 과표 1400~5000만 구간 세율 16.5%(지방세포함) 또는 6.6% 평균 약 16.5% 적용
-    // 연봉 5500만 초과는 대략 26.4%(지방세포함 과표 5000만~8800만 구간) 수준 추정 절세액 산출
-    const housingDeduction = Math.min(300, housingVal) * 0.40; // 최대 120만
-    const estimatedMarginalTax = salaryType === 'low' ? 0.165 : 0.264;
-    const housingRefund = Math.round(housingDeduction * 10000 * estimatedMarginalTax);
-
-    const totalRefund = pensionRefund + housingRefund;
-    const totalDeposited = pensionVal + irpVal + housingVal;
-    const overallReturnRate = totalDeposited > 0 ? ((totalRefund / (totalDeposited * 10000)) * 100).toFixed(1) : 0;
-
-    document.getElementById('totalRefundText').innerText = totalRefund.toLocaleString() + ' 원';
-    document.getElementById('pensionRefundText').innerText = pensionRefund.toLocaleString() + ' 원';
-    document.getElementById('housingRefundText').innerText = housingRefund.toLocaleString() + ' 원';
-
-    document.getElementById('summaryRate').innerText = 
-      `납입 원금 총 ${totalDeposited.toLocaleString()}만원 기준 환급수익률 약 ${overallReturnRate}%`;
-  }
-
-  function resetDefaults() {
-    setSalaryType('low');
-    document.getElementById('pensionIn').value = 300;
-    document.getElementById('irpIn').value = 300;
-    document.getElementById('housingIn').value = 120;
-    calculate();
-  }
-
-  function shareResult() {
-    const total = document.getElementById('totalRefundText').innerText;
-    const pVal = document.getElementById('pensionIn').value;
-    const iVal = document.getElementById('irpIn').value;
-    const text = `[2026 연말정산 10일 골든타임 절세 계산 결과]\n` +
-                 `• 연금저축: ${pVal}만원 / IRP: ${iVal}만원 불입 시\n` +
-                 `• 내년 2월 추가 통장 환급금: ${total}\n` +
-                 `• 12월 31일 마감 전 지금 바로 확인해보세요!\nhttps://supium.ai/supium/melon`;
-
-    navigator.clipboard.writeText(text).then(() => {
-      showToast('계산 결과가 클립보드에 복사되었습니다!');
-    }).catch(() => {
-      showToast('텍스트를 복사했습니다.');
+function calculateSavings() {
+    const phoneFee = parseFloat(document.getElementById('phoneFee').value) || 0;
+    const targetFee = parseFloat(document.getElementById('targetFee').value) || 0;
+    
+    const monthlyPhoneDiff = Math.max(0, phoneFee - targetFee);
+    
+    let monthlySubTotal = 0;
+    const checkboxes = document.querySelectorAll('.sub-item');
+    checkboxes.forEach(cb => {
+        if (cb.checked) {
+            monthlySubTotal += parseFloat(cb.value);
+        }
     });
-  }
+    
+    // 만약 구독료의 30%를 불필요한 중복 지출로 가정하여 절감한다고 시뮬레이션
+    const optimizedSubSavings = Math.round(monthlySubTotal * 0.5);
+    
+    const totalMonthlySavings = monthlyPhoneDiff + optimizedSubSavings;
+    const totalAnnualSavings = totalMonthlySavings * 12;
+    
+    const resultBox = document.getElementById('resultBox');
+    const annualSavingsEl = document.getElementById('annualSavings');
+    const resultDetailEl = document.getElementById('resultDetail');
+    
+    annualSavingsEl.textContent = totalAnnualSavings.toLocaleString() + '원';
+    resultDetailEl.innerHTML = `매달 약 <b>${totalMonthlySavings.toLocaleString()}원</b> (통신비 ${monthlyPhoneDiff.toLocaleString()}원 + 구독 최적화 ${optimizedSubSavings.toLocaleString()}원)을 아낄 수 있습니다!`;
+    
+    resultBox.style.display = 'block';
+}
 
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.innerText = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2300);
-  }
-
-  // Initial Calculation
-  calculate();
+// 초기 로드시 자동 계산 실행
+window.onload = function() {
+    calculateSavings();
+};
 </script>
 
 
 <div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
 <div style="max-width:680px;margin:0 auto 10px;"><iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>
-<div style="display:inline-block;max-width:100%;overflow-x:auto;"><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script></div>
 <p style="margin:8px 0 0;font-size:12px;color:#6b7280;line-height:1.4;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
 </div>
 </body>
 </html>
-===END===
