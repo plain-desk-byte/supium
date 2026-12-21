@@ -1,161 +1,564 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>스마트 통신·구독비 다이어트 계산기 | 고정지출 1초 진단</title>
-<style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>겨울철 난방비 폭탄 방지 계산기 | 보일러·온열기 요금 시뮬레이터</title>
+  <style>
     :root {
-        --primary: #0d9488;
-        --primary-light: #f0fdfa;
-        --accent: #f59e0b;
-        --text: #1f2937;
-        --bg: #f8fafc;
-        --card-bg: #ffffff;
-        --border: #e2e8f0;
+      --primary: #e65100;
+      --primary-light: #fff3e0;
+      --primary-hover: #ef6c00;
+      --accent: #2e7d32;
+      --accent-light: #e8f5e9;
+      --danger: #d32f2f;
+      --danger-light: #ffebee;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-600: #64748b;
+      --gray-800: #1e293b;
+      --radius: 14px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
-    .container { max-width: 700px; margin: 0 auto; }
-    .nav-home { display: inline-block; margin-bottom: 15px; color: var(--primary); text-decoration: none; font-size: 14px; font-weight: 600; }
-    .nav-home:hover { text-decoration: underline; }
-    header { text-align: center; margin-bottom: 30px; }
-    h1 { font-size: 24px; color: #0f172a; margin-bottom: 8px; }
-    p.subtitle { color: #64748b; font-size: 14px; }
-    
-    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    h2 { font-size: 18px; margin-bottom: 16px; color: #334155; border-bottom: 2px solid var(--primary-light); padding-bottom: 8px; }
-    
-    .input-group { margin-bottom: 16px; }
-    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; color: #475569; }
-    .input-row { display: flex; gap: 10px; align-items: center; }
-    input[type="number"], select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; outline: none; transition: border 0.2s; }
-    input[type="number"]:focus, select:focus { border-color: var(--primary); }
-    
-    .checkbox-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
-    @media(max-width: 480px) { .checkbox-grid { grid-template-columns: 1fr; } }
-    .checkbox-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.2s; }
-    .checkbox-card:hover { border-color: var(--primary); background: var(--primary-light); }
-    .checkbox-card input { accent-color: var(--primary); width: 18px; height: 18px; }
 
-    .btn-calculate { width: 100%; background: var(--primary); color: white; border: none; border-radius: 8px; padding: 14px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
-    .btn-calculate:hover { background: #0f766e; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
 
-    .result-box { background: var(--primary-light); border: 1px solid #ccfbf1; border-radius: 12px; padding: 20px; text-align: center; margin-top: 20px; display: none; }
-    .result-box h3 { font-size: 16px; color: #115e59; margin-bottom: 8px; }
-    .result-number { font-size: 28px; font-weight: 800; color: #0f766e; margin-bottom: 4px; }
-    .result-desc { font-size: 14px; color: #334155; }
+    body {
+      background-color: var(--gray-50);
+      color: var(--gray-800);
+      line-height: 1.6;
+      padding: 16px;
+    }
 
-    footer { text-align: center; margin-top: 40px; font-size: 12px; color: #94a3b8; }
-</style>
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .nav-header {
+      margin-bottom: 20px;
+    }
+
+    .nav-header a {
+      color: var(--gray-600);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.2s;
+    }
+
+    .nav-header a:hover {
+      color: var(--gray-800);
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--gray-200);
+      margin-bottom: 20px;
+    }
+
+    .header-card {
+      text-align: center;
+      background: linear-gradient(135deg, #fff8f0, #ffffff);
+      border-top: 4px solid var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #b23c00;
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--gray-600);
+      word-break: keep-all;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: var(--gray-800);
+    }
+
+    .label-desc {
+      font-size: 0.8rem;
+      font-weight: normal;
+      color: var(--gray-600);
+      margin-left: 4px;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      height: 6px;
+    }
+
+    .range-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      min-width: 50px;
+      text-align: right;
+    }
+
+    .btn-calc {
+      width: 100%;
+      padding: 15px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(230, 81, 0, 0.25);
+      transition: background 0.2s;
+    }
+
+    .btn-calc:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Result Section */
+    .result-section {
+      display: none;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .summary-box {
+      background: #fafafa;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 18px;
+      border: 1px dashed var(--gray-200);
+    }
+
+    .summary-title {
+      font-size: 0.9rem;
+      color: var(--gray-600);
+      margin-bottom: 4px;
+    }
+
+    .total-cost {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--danger);
+    }
+
+    .cost-breakdown {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .cost-item {
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--gray-100);
+      text-align: center;
+    }
+
+    .cost-item.gas {
+      border-left: 4px solid #f97316;
+    }
+
+    .cost-item.electric {
+      border-left: 4px solid #0284c7;
+    }
+
+    .cost-item span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--gray-600);
+    }
+
+    .cost-item strong {
+      font-size: 1.1rem;
+      color: var(--gray-800);
+    }
+
+    .danger-alert {
+      background: var(--danger-light);
+      border: 1px solid #ffcdd2;
+      color: var(--danger);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .tips-box {
+      background: var(--accent-light);
+      border: 1px solid #c8e6c9;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .tips-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tips-list {
+      list-style: none;
+      font-size: 0.88rem;
+      color: #1b5e20;
+    }
+
+    .tips-list li {
+      margin-bottom: 6px;
+      position: relative;
+      padding-left: 18px;
+    }
+
+    .tips-list li::before {
+      content: "✔";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent);
+    }
+
+    .saving-highlight {
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 0 12px;
+      font-size: 0.78rem;
+      color: var(--gray-600);
+    }
+
+    @media (max-width: 480px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .cost-breakdown {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
 <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+  <div class="container">
+    <div class="nav-header">
+      <a href="../">← 수피움 홈</a>
+    </div>
 
-<div class="container">
-    <a href="../" class="nav-home">← 수피움 홈</a>
-    
-    <header>
-        <h1>통신·구독비 다이어트 계산기</h1>
-        <p class="subtitle">매달 무심코 새나가는 통신 요금과 OTT·구독 서비스를 진단하고 연간 절약액을 확인하세요.</p>
-    </header>
-
-    <div class="card">
-        <h2>1. 통신비 진단</h2>
-        <div class="input-group">
-            <label>현재 매달 납부하는 휴대폰 요금 (원)</label>
-            <input type="number" id="phoneFee" placeholder="예: 85000" value="85000">
-        </div>
-        <div class="input-group">
-            <label>예상 알뜰폰/낮은 요금제 변경 후 요금 (원)</label>
-            <input type="number" id="targetFee" placeholder="예: 25000" value="25000">
-        </div>
+    <div class="card header-card">
+      <span class="badge">겨울철 난방비 세이프가드</span>
+      <h1>겨울철 난방비 폭탄 방지 계산기</h1>
+      <p class="subtitle">우리 집 주거 환경과 온열기기 패턴을 분석해 이번 달 예상 난방 요금과 절약 플랜을 확인하세요.</p>
     </div>
 
     <div class="card">
-        <h2>2. 구독 서비스 선택 (중복 이용 중인 항목 체크)</h2>
-        <div class="checkbox-grid">
-            <label class="checkbox-card">
-                <span>OTT A사 (동영상)</span>
-                <input type="checkbox" class="sub-item" value="14000" checked>
-            </label>
-            <label class="checkbox-card">
-                <span>OTT B사 (동영상)</span>
-                <input type="checkbox" class="sub-item" value="13900" checked>
-            </label>
-            <label class="checkbox-card">
-                <span>음원 스트리밍</span>
-                <input type="checkbox" class="sub-item" value="10900" checked>
-            </label>
-            <label class="checkbox-card">
-                <span>전자책/스터디</span>
-                <input type="checkbox" class="sub-item" value="9900">
-            </label>
-            <label class="checkbox-card">
-                <span>쇼핑 멤버십</span>
-                <input type="checkbox" class="sub-item" value="4900" checked>
-            </label>
-            <label class="checkbox-card">
-                <span>클라우드/기타</span>
-                <input type="checkbox" class="sub-item" value="6600">
-            </label>
+      <div class="form-group">
+        <label for="housingType">주거 형태 및 공급 면적</label>
+        <select id="housingType">
+          <option value="one_room">원룸 / 소형 오피스텔 (약 6~10평)</option>
+          <option value="villa_mid">빌라 / 투룸 (약 12~18평)</option>
+          <option value="apt_24" selected>아파트 / 주택 (24~26평형)</option>
+          <option value="apt_32">아파트 / 주택 (32~34평형)</option>
+          <option value="large">중대형 주택 (40평형 이상)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="heatingSystem">난방 종류</label>
+        <select id="heatingSystem">
+          <option value="city_gas" selected>도시가스 (개별 보일러)</option>
+          <option value="district">지역난방 (열량계 / 유량계)</option>
+          <option value="oil">등유 / 기름보일러</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>하루 보일러 가동(연소) 시간 <span class="label-desc">(실제 순환 작동 시간)</span></label>
+        <div class="range-wrap">
+          <input type="range" id="boilerHours" min="1" max="24" value="7">
+          <span class="range-val" id="boilerHoursVal">7시간</span>
         </div>
-        
-        <button class="btn-calculate" onclick="calculateSavings()">내 절약 가능 금액 계산하기</button>
-        
-        <div id="resultBox" class="result-box">
-            <h3>연간 총 절약 예상 금액</h3>
-            <div class="result-number" id="annualSavings">0원</div>
-            <p class="result-desc" id="resultDetail"></p>
+      </div>
+
+      <div class="form-group">
+        <label for="boilerMode">보일러 설정 모드</label>
+        <select id="boilerMode">
+          <option value="room">실내온도 모드 (단열 양호한 집 권장)</option>
+          <option value="water" selected>온돌/난방수온 모드 (단열 취약·외풍 있는 집)</option>
+          <option value="interval">예약/반복 가동 모드 (외출 및 평상시)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>추가 전기 온열기기 사용</label>
+        <div class="grid-2">
+          <div>
+            <select id="electricDevice">
+              <option value="none">사용 안 함</option>
+              <option value="mat" selected>전기장판 / 온열매트 (약 150W)</option>
+              <option value="heater">전기온풍기 / 히터 (약 1,500W)</option>
+              <option value="radiator">라디에이터 / 온풍기 2대 (약 2,200W)</option>
+            </select>
+          </div>
+          <div>
+            <select id="electricHours">
+              <option value="2">하루 2시간</option>
+              <option value="5">하루 5시간</option>
+              <option value="8" selected>하루 8시간 (취침 내내)</option>
+              <option value="12">하루 12시간 이상</option>
+            </select>
+          </div>
         </div>
+      </div>
+
+      <button type="button" class="btn-calc" onclick="calculateHeatingCost()">예상 난방비 계산 & 절약 리포트 보기</button>
+    </div>
+
+    <!-- 결과 리포트 섹션 -->
+    <div class="card result-section" id="resultCard">
+      <div id="dangerNotice" class="danger-alert">
+        ⚠️ <strong>누진세 경보:</strong> 고소비전력 히터로 인해 전기요금 누진 3단계에 진입할 위험이 큽니다!
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-title">한 달(30일) 예상 난방 관련 총 지출</div>
+        <div class="total-cost" id="totalCostDisplay">0원</div>
+        <div style="font-size: 0.8rem; color: var(--gray-600); margin-top: 4px;" id="statusSummaryText">전월 대비 평균 수준입니다.</div>
+      </div>
+
+      <div class="cost-breakdown">
+        <div class="cost-item gas">
+          <span>예상 가스/난방 연료비</span>
+          <strong id="gasCostDisplay">0원</strong>
+        </div>
+        <div class="cost-item electric">
+          <span>온열기 추가 전기요금</span>
+          <strong id="electricCostDisplay">0원</strong>
+        </div>
+      </div>
+
+      <div class="tips-box">
+        <div class="tips-title">💡 맞춤 난방비 다이어트 솔루션</div>
+        <ul class="tips-list" id="customTipsList">
+          <!-- 동적 팁 삽입 -->
+        </ul>
+      </div>
     </div>
 
     <footer>
-        수피움 · 절약·계산기
+      수피움 · 절약·계산기
     </footer>
-</div>
+  </div>
 
-<script>
-function calculateSavings() {
-    const phoneFee = parseFloat(document.getElementById('phoneFee').value) || 0;
-    const targetFee = parseFloat(document.getElementById('targetFee').value) || 0;
-    
-    const monthlyPhoneDiff = Math.max(0, phoneFee - targetFee);
-    
-    let monthlySubTotal = 0;
-    const checkboxes = document.querySelectorAll('.sub-item');
-    checkboxes.forEach(cb => {
-        if (cb.checked) {
-            monthlySubTotal += parseFloat(cb.value);
-        }
+  <script>
+    const boilerSlider = document.getElementById('boilerHours');
+    const boilerVal = document.getElementById('boilerHoursVal');
+
+    boilerSlider.addEventListener('input', (e) => {
+      boilerVal.textContent = e.target.value + '시간';
     });
-    
-    // 만약 구독료의 30%를 불필요한 중복 지출로 가정하여 절감한다고 시뮬레이션
-    const optimizedSubSavings = Math.round(monthlySubTotal * 0.5);
-    
-    const totalMonthlySavings = monthlyPhoneDiff + optimizedSubSavings;
-    const totalAnnualSavings = totalMonthlySavings * 12;
-    
-    const resultBox = document.getElementById('resultBox');
-    const annualSavingsEl = document.getElementById('annualSavings');
-    const resultDetailEl = document.getElementById('resultDetail');
-    
-    annualSavingsEl.textContent = totalAnnualSavings.toLocaleString() + '원';
-    resultDetailEl.innerHTML = `매달 약 <b>${totalMonthlySavings.toLocaleString()}원</b> (통신비 ${monthlyPhoneDiff.toLocaleString()}원 + 구독 최적화 ${optimizedSubSavings.toLocaleString()}원)을 아낄 수 있습니다!`;
-    
-    resultBox.style.display = 'block';
-}
 
-// 초기 로드시 자동 계산 실행
-window.onload = function() {
-    calculateSavings();
-};
-</script>
+    function calculateHeatingCost() {
+      const housing = document.getElementById('housingType').value;
+      const heating = document.getElementById('heatingSystem').value;
+      const hours = parseInt(boilerSlider.value, 10);
+      const mode = document.getElementById('boilerMode').value;
+      const electricDevice = document.getElementById('electricDevice').value;
+      const electricHours = parseInt(document.getElementById('electricHours').value, 10);
 
+      // 평형별 시간당 가스 소모 기본 계수
+      let areaFactor = 1.0;
+      if (housing === 'one_room') areaFactor = 0.45;
+      else if (housing === 'villa_mid') areaFactor = 0.75;
+      else if (housing === 'apt_24') areaFactor = 1.0;
+      else if (housing === 'apt_32') areaFactor = 1.35;
+      else if (housing === 'large') areaFactor = 1.8;
+
+      // 난방 방식별 단가 계수
+      let systemFactor = 1.0;
+      if (heating === 'district') systemFactor = 0.88;
+      else if (heating === 'oil') systemFactor = 1.45;
+
+      // 모드별 효율 계수
+      let modeFactor = 1.0;
+      if (mode === 'interval') modeFactor = 0.85;
+      else if (mode === 'water') modeFactor = 0.92;
+
+      // 일 가스비 기본 산출 (단위: 원, 30일 기준)
+      // 기준 24평 아파트 하루 7시간 기준 월 약 95,000원 선 설계
+      const baseGasPerDay = 3200 * (hours / 7) * areaFactor * systemFactor * modeFactor;
+      const monthlyGas = Math.round(baseGasPerDay * 30);
+
+      // 온열기기 전기요금 계산
+      let watts = 0;
+      if (electricDevice === 'mat') watts = 150;
+      else if (electricDevice === 'heater') watts = 1500;
+      else if (electricDevice === 'radiator') watts = 2200;
+
+      const monthlyKwh = (watts * electricHours * 30) / 1000;
+      
+      // 누진제 간이 반영 (기본 가구 전력 250kWh 초과 사용 가정)
+      let electricCost = 0;
+      let isDanger = false;
+
+      if (monthlyKwh > 0) {
+        if (monthlyKwh <= 50) {
+          electricCost = monthlyKwh * 130;
+        } else if (monthlyKwh <= 150) {
+          electricCost = (50 * 130) + ((monthlyKwh - 50) * 220);
+        } else {
+          // 누진 3단계 도달 위험 구간
+          electricCost = (50 * 130) + (100 * 220) + ((monthlyKwh - 150) * 320);
+          isDanger = true;
+        }
+      }
+      electricCost = Math.round(electricCost);
+
+      const totalCost = monthlyGas + electricCost;
+
+      // UI 렌더링
+      const resultCard = document.getElementById('resultCard');
+      resultCard.style.display = 'block';
+
+      document.getElementById('totalCostDisplay').textContent = totalCost.toLocaleString() + '원';
+      document.getElementById('gasCostDisplay').textContent = monthlyGas.toLocaleString() + '원';
+      document.getElementById('electricCostDisplay').textContent = electricCost.toLocaleString() + '원';
+
+      const dangerNotice = document.getElementById('dangerNotice');
+      if (isDanger || watts >= 1500 && electricHours >= 5) {
+        dangerNotice.style.display = 'block';
+      } else {
+        dangerNotice.style.display = 'none';
+      }
+
+      // 상태 문구
+      const statusText = document.getElementById('statusSummaryText');
+      if (totalCost > 200000) {
+        statusText.textContent = '🚨 고위험군: 절감 대책을 바로 적용하지 않으면 요금 폭탄 가능성이 높습니다.';
+        statusText.style.color = '#d32f2f';
+      } else if (totalCost > 120000) {
+        statusText.textContent = '⚠️ 주의: 평균보다 다소 높습니다. 보일러 가동 시간과 단열을 조정해보세요.';
+        statusText.style.color = '#e65100';
+      } else {
+        statusText.textContent = '✅ 알뜰: 적절한 난방 온도를 유지 중입니다.';
+        statusText.style.color = '#2e7d32';
+      }
+
+      // 맞춤 꿀팁 도출
+      const tipsList = document.getElementById('customTipsList');
+      tipsList.innerHTML = '';
+
+      const tips = [];
+      
+      if (watts >= 1500) {
+        tips.push(`고출력 히터(온풍기) 사용을 취침 시 전기장판으로 바꾸면 매달 약 <span class="saving-highlight">${Math.round(electricCost * 0.75).toLocaleString()}원</span>이 절감됩니다.`);
+      }
+      
+      if (mode === 'room') {
+        tips.push('외풍이 있거나 웃풍이 센 방은 [실내온도] 대신 [온돌 모드(60~65℃)]로 설정하면 헛돌지 않아 가스 소모가 15% 줄어듭니다.');
+      } else {
+        tips.push('외출 시 보일러 전원을 끄지 말고 [외출 모드] 또는 평소보다 2~3도 낮게 유지해야 재가동 시 급격한 가스 낭비를 막습니다.');
+      }
+
+      const potGasSaving = Math.round(monthlyGas * 0.18);
+      tips.push(`창문에 에어캡(뽁뽁이)과 암막 커튼만 쳐도 실내온도가 2~3℃ 올라 월 약 <span class="saving-highlight">${potGasSaving.toLocaleString()}원</span> 절감 효과가 발생합니다.`);
+      
+      if (hours > 8) {
+        tips.push(`보일러 가동 시간을 1시간 줄이고 가습기를 함께 틀면 습도가 높아져 체감온도가 유지되며 연간 난방비가 대폭 절약됩니다.`);
+      }
+
+      tips.forEach(t => {
+        const li = document.createElement('li');
+        li.innerHTML = t;
+        tipsList.appendChild(li);
+      });
+
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  </script>
 
 <div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
 <div style="max-width:680px;margin:0 auto 10px;"><iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>
+<div style="display:inline-block;max-width:100%;overflow-x:auto;"><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script></div>
 <p style="margin:8px 0 0;font-size:12px;color:#6b7280;line-height:1.4;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
 </div>
 </body>
 </html>
+```

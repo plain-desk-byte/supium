@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 새해 만다라트 목표 플래너 | 64개 실천 루틴 완성기</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --primary: #1e293b;
+    --accent: #3b82f6;
+    --accent-gold: #d97706;
+    --border: #e2e8f0;
+    --text: #334155;
+    --text-muted: #64748b;
+    --success: #10b981;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 60px; line-height: 1.5; }
+  .top-nav { padding: 14px 20px; font-size: 14px; background: #fff; border-bottom: 1px solid var(--border); }
+  .top-nav a { color: var(--text-muted); text-decoration: none; font-weight: 500; }
+  .top-nav a:hover { color: var(--accent); }
+  
+  .container { max-width: 980px; margin: 0 auto; padding: 24px 16px; }
+  
+  .header { text-align: center; margin-bottom: 28px; }
+  .badge { display: inline-block; padding: 4px 12px; background: #eff6ff; color: var(--accent); border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+  .header h1 { font-size: 26px; font-weight: 800; color: var(--primary); margin-bottom: 8px; letter-spacing: -0.5px; }
+  .header p { font-size: 14px; color: var(--text-muted); }
+
+  /* 대시보드 통계 카드 */
+  .stats-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .stat-item { display: flex; align-items: center; gap: 12px; }
+  .stat-label { font-size: 12px; color: var(--text-muted); display: block; }
+  .stat-val { font-size: 20px; font-weight: 700; color: var(--primary); }
+  .progress-bar-wrap { flex: 1; min-width: 180px; background: #e2e8f0; height: 10px; border-radius: 5px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.3s ease; }
+  .actions { display: flex; gap: 8px; }
+  .btn { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn:hover { background: #f1f5f9; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #2563eb; }
+
+  /* 핵심 목표 설정 섹션 */
+  .center-goal-box { background: linear-gradient(135deg, #1e293b, #0f172a); color: #fff; border-radius: var(--radius); padding: 20px; margin-bottom: 24px; text-align: center; }
+  .center-goal-box label { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; font-weight: 600; display: block; margin-bottom: 6px; }
+  .center-goal-input { width: 100%; max-width: 560px; font-size: 19px; font-weight: 700; text-align: center; border: none; border-bottom: 2px solid #38bdf8; background: transparent; color: #fff; padding: 6px 12px; outline: none; }
+  .center-goal-input::placeholder { color: #64748b; }
+
+  /* 8대 핵심 영역 네비게이션 탭 (모바일 최적화) */
+  .grid-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  
+  .topic-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; transition: transform 0.15s, box-shadow 0.15s; }
+  .topic-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .topic-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+  .topic-num { font-size: 11px; font-weight: 700; background: #e0f2fe; color: #0369a1; padding: 2px 7px; border-radius: 4px; }
+  .topic-title-input { flex: 1; margin: 0 8px; font-size: 15px; font-weight: 700; color: var(--primary); border: 1px solid transparent; border-radius: 6px; padding: 3px 6px; outline: none; background: #f8fafc; }
+  .topic-title-input:focus { border-color: var(--accent); background: #fff; }
+  .topic-count { font-size: 11px; color: var(--text-muted); }
+
+  .action-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .action-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .action-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--success); cursor: pointer; }
+  .action-item input[type="text"] { flex: 1; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-size: 12.5px; outline: none; transition: border-color 0.15s; }
+  .action-item input[type="text"]:focus { border-color: var(--accent); }
+  .action-item.checked input[type="text"] { text-decoration: line-through; color: #94a3b8; background: #f8fafc; }
+
+  /* 가이드 설명 */
+  .guide-box { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+  .guide-box h3 { font-size: 15px; color: var(--primary); margin-bottom: 8px; font-weight: 700; }
+  .guide-box ol { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+  .footer-sub { text-align: center; font-size: 12px; color: #94a3b8; margin-top: 36px; }
+
+  @media (max-width: 600px) {
+    .header h1 { font-size: 22px; }
+    .stats-card { flex-direction: column; align-items: stretch; }
+    .actions { justify-content: flex-end; }
+  }
+</style>
+<script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<div class="top-nav">
+  <a href="../">← 수피움 홈</a>
+</div>
+
+<div class="container">
+  <div class="header">
+    <div class="badge">2027 New Year Goal Setter</div>
+    <h1>새해 만다라트 목표 플래너</h1>
+    <p>1개의 핵심 꿈에서 8개 핵심 영역, 그리고 64개의 구체적 실천 루틴으로 확장하세요.</p>
+  </div>
+
+  <!-- 대시보드 통계 -->
+  <div class="stats-card">
+    <div class="stat-item">
+      <div>
+        <span class="stat-label">작성된 실천 루틴</span>
+        <span class="stat-val" id="fillCount">0 / 64</span>
+      </div>
+    </div>
+    <div class="stat-item" style="flex:1; min-width: 190px;">
+      <div style="width:100%;">
+        <div style="display:flex; justify-content:space-between; margin-bottom: 4px;">
+          <span class="stat-label">루틴 달성 진행률</span>
+          <span class="stat-label" style="font-weight:700; color:var(--accent);" id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="loadTemplate()">예시 템플릿</button>
+      <button class="btn" onclick="resetAll()">초기화</button>
+      <button class="btn btn-primary" onclick="window.print()">인쇄/저장</button>
+    </div>
+  </div>
+
+  <!-- 메인 중심 목표 -->
+  <div class="center-goal-box">
+    <label>2027년 가장 이루고 싶은 단 하나의 중심 목표 (CORE GOAL)</label>
+    <input type="text" id="coreGoal" class="center-goal-input" placeholder="예: 단단한 몸과 마음, 경제적 자유를 향한 도약의 해" oninput="saveData()">
+  </div>
+
+  <!-- 8대 핵심 영역 카드 그리드 -->
+  <div class="grid-wrap" id="mandalGrid">
+    <!-- JS 렌더링 영역 -->
+  </div>
+
+  <!-- 사용 팁 -->
+  <div class="guide-box">
+    <h3>💡 만다라트(Mandal-Art) 100% 실천 작성법</h3>
+    <ol>
+      <li><strong>구체적인 숫자와 빈도:</strong> '운동하기' 대신 '주 3회 30분 달리기', '책 읽기' 대신 '월 2권 완독'처럼 명확하게 작성합니다.</li>
+      <li><strong>언제든 꺼내보기:</strong> 본 페이지에 작성한 내용은 브라우저에 자동 안전 저장되므로 매일 아침 열어 체크박스를 채워보세요.</li>
+      <li><strong>작은 승리의 누적:</strong> 64개를 한 번에 채우지 않아도 좋습니다. 생각날 때마다 하나씩 추가하며 1년간 지속 가능한 루틴을 만드세요.</li>
+    </ol>
+  </div>
+
+  <div class="footer-sub">수피움 · 플래너·루틴</div>
+</div>
+
+<script>
+const DEFAULT_TOPICS = [
+  "건강 & 체력", "재정 & 자산", "커리어 & 성장", "배움 & 독서",
+  "생활습관 & 루틴", "관계 & 가족", "취미 & 여가", "멘탈 & 마인드"
+];
+
+const TEMPLATE_DATA = {
+  core: "2027년 건강하고 풍요로운 균형 잡힌 나 만들기",
+  topics: [
+    { title: "건강 & 체력", tasks: ["주 3회 유산소 30분", "하루 물 2L 마시기", "스쿼트 매일 50개", "7시간 수면 확보", "야식 및 당류 줄이기", "매일 아침 스트레칭", "정기 건강검진 받기", "계단 이용 습관화"] },
+    { title: "재정 & 자산", tasks: ["월 고정지출 10% 절감", "매달 투자통장 선저축", "주 1회 가계부 점검", "불필요한 구독 서비스 해지", "비상금 3개월치 유지", "연말정산 미리 체크", "금융 경제도서 6권 읽기", "충동구매 24시간 보류"] },
+    { title: "커리어 & 성장", tasks: ["업무 포트폴리오 최신화", "관련 자격증 1개 취득", "전문 콘퍼런스 2회 참석", "핵심 업무 체크리스트 작성", "아이디어 노트 매일 기록", "동료 피드백 수용하기", "생산성 툴 숙련도 향상", "반기별 목표 달성도 회고"] },
+    { title: "배움 & 독서", tasks: ["한 달에 2권 책 완독", "독서 요약 노트 기록", "외국어 회화 하루 15분", "글쓰기 주 1회 포스팅", "온라인 직무 강의 완강", "뉴스레터 매일 아침 1개", "새로운 기술 툴 체험", "인문학 고전 1권 읽기"] },
+    { title: "생활습관 & 루틴", tasks: ["기상 후 이불 정리", "잠들기 전 폰 멀리두기", "책상 5분 정리 습관", "비타민/영양제 챙기기", "주말 공간 1곳 비우기", "텀블러 들고 다니기", "하루 3가지 감사 일기", "외출 후 즉시 손씻기"] },
+    { title: "관계 & 가족", tasks: ["부모님 주 1회 안부전화", "가족과 분기별 1회 여행", "소중한 친구 생일 챙기기", "경청하고 끝까지 듣기", "감사한 마음 말로 표현", "부정적 인간관계 거리두기", "식사 중 스마트폰 내려놓기", "멘토에게 정기 안부 전하기"] },
+    { title: "취미 & 여가", tasks: ["새로운 악기/드로잉 도전", "계절별 국내 명소 출사", "나만의 요리 레시피 3개", "주말 온전한 디지털 디톡스", "박물관/전시회 분기 1회", "좋아하는 음악 플레이리스트", "식물 화분 1개 정성 가꾸기", "영화 명작 10편 감상"] },
+    { title: "멘탈 & 마인드", tasks: ["하루 10분 호흡 명상", "타인과 비교하지 않기", "스스로에게 따뜻한 칭찬", "스트레스 해소 산책로 걷기", "감정 충동 시 심호흡 5회", "과거 후회 대신 지금 집중", "실패를 배움의 기회로 전환", "나만의 온전한 휴식 시간 확보"] }
+  ]
+};
+
+const STORAGE_KEY = "supium_mandarat_2027";
+
+function init() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  let data;
+  if (saved) {
+    try {
+      data = JSON.parse(saved);
+    } catch(e) {
+      data = null;
+    }
+  }
+  
+  if (!data) {
+    data = {
+      core: "",
+      topics: DEFAULT_TOPICS.map(t => ({
+        title: t,
+        tasks: Array(8).fill(""),
+        checks: Array(8).fill(false)
+      }))
+    };
+  }
+
+  render(data);
+}
+
+function render(data) {
+  document.getElementById("coreGoal").value = data.core || "";
+  const grid = document.getElementById("mandalGrid");
+  grid.innerHTML = "";
+
+  data.topics.forEach((topic, tIdx) => {
+    const card = document.createElement("div");
+    card.className = "topic-card";
+
+    let taskItemsHtml = "";
+    for (let i = 0; i < 8; i++) {
+      const taskVal = topic.tasks[i] || "";
+      const isChecked = topic.checks && topic.checks[i];
+      taskItemsHtml += `
+        <li class="action-item ${isChecked ? 'checked' : ''}">
+          <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheck(${tIdx}, ${i}, this.checked)">
+          <input type="text" placeholder="실천 행동 ${i+1}" value="${escapeHtml(taskVal)}" oninput="updateTask(${tIdx}, ${i}, this.value)">
+        </li>
+      `;
+    }
+
+    card.innerHTML = `
+      <div class="topic-head">
+        <span class="topic-num">영역 0${tIdx+1}</span>
+        <input type="text" class="topic-title-input" value="${escapeHtml(topic.title)}" oninput="updateTitle(${tIdx}, this.value)" placeholder="영역명 입력">
+      </div>
+      <ul class="action-list">
+        ${taskItemsHtml}
+      </ul>
+    `;
+    grid.appendChild(card);
+  });
+
+  updateStats();
+}
+
+function escapeHtml(str) {
+  return (str || "").replace(/"/g, "&quot;");
+}
+
+function getCurrentData() {
+  const core = document.getElementById("coreGoal").value;
+  const cards = document.querySelectorAll(".topic-card");
+  const topics = [];
+
+  cards.forEach(card => {
+    const title = card.querySelector(".topic-title-input").value;
+    const taskInputs = card.querySelectorAll(".action-item input[type='text']");
+    const checkInputs = card.querySelectorAll(".action-item input[type='checkbox']");
+    const tasks = [];
+    const checks = [];
+    taskInputs.forEach((inp, idx) => {
+      tasks.push(inp.value);
+      checks.push(checkInputs[idx].checked);
+    });
+    topics.push({ title, tasks, checks });
+  });
+
+  return { core, topics };
+}
+
+function saveData() {
+  const data = getCurrentData();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  updateStats();
+}
+
+function updateTitle(tIdx, val) {
+  saveData();
+}
+
+function updateTask(tIdx, taskIdx, val) {
+  saveData();
+}
+
+function toggleCheck(tIdx, taskIdx, checked) {
+  const cards = document.querySelectorAll(".topic-card");
+  const item = cards[tIdx].querySelectorAll(".action-item")[taskIdx];
+  if (checked) {
+    item.classList.add("checked");
+  } else {
+    item.classList.remove("checked");
+  }
+  saveData();
+}
+
+function updateStats() {
+  const data = getCurrentData();
+  let filledCount = 0;
+  let checkedCount = 0;
+
+  data.topics.forEach(t => {
+    t.tasks.forEach((task, i) => {
+      if (task.trim().length > 0) filledCount++;
+      if (t.checks[i]) checkedCount++;
+    });
+  });
+
+  document.getElementById("fillCount").textContent = `${filledCount} / 64`;
+  const pct = filledCount > 0 ? Math.round((checkedCount / filledCount) * 100) : 0;
+  document.getElementById("progressPercent").textContent = `${pct}%`;
+  document.getElementById("progressBar").style.width = `${pct}%`;
+}
+
+function loadTemplate() {
+  if (confirm("예시 템플릿으로 교체하시겠습니까? (현재 작성된 내용은 덮어씌워집니다)")) {
+    const formatted = {
+      core: TEMPLATE_DATA.core,
+      topics: TEMPLATE_DATA.topics.map(t => ({
+        title: t.title,
+        tasks: t.tasks,
+        checks: Array(8).fill(false)
+      }))
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(formatted));
+    render(formatted);
+  }
+}
+
+function resetAll() {
+  if (confirm("모든 계획을 초기화하시겠습니까?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    init();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+
+
+<div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
+<div style="max-width:680px;margin:0 auto 10px;"><iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>
+<div style="display:inline-block;max-width:100%;overflow-x:auto;"><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script></div>
+<p style="margin:8px 0 0;font-size:12px;color:#6b7280;line-height:1.4;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</div>
+</body>
+</html>
