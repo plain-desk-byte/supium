@@ -1,0 +1,42 @@
+name: Supium Threads Auto Reply
+
+on:
+  schedule:
+    - cron: '0 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  auto-reply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run reply bot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+        run: python reply_bot.py
+
+      - name: Save replied IDs
+        run: |
+          git config user.name "supium-reply-bot"
+          git config user.email "actions@github.com"
+          git add replied_ids.json
+          if git diff --cached --quiet; then
+            echo "No new replied IDs."
+          else
+            git commit -m "chore: update replied comment IDs"
+            git push
+          fi
