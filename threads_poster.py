@@ -16,7 +16,7 @@ THREADS_API_BASE = "https://graph.threads.net/v1.0"
 DOCS_DIR = Path("docs")
 
 DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+FALLBACK_MODELS = list(dict.fromkeys([DEFAULT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]))
 
 WEEKDAY_KO = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
 
@@ -110,29 +110,46 @@ def pick_target_page(zone):
         return url, latest.stem
 
 
-def generate_two_part_post(now_kst, slot_label, target_url, page_info, scene_desc=None):
+def get_day_rule(now_kst, slot_label):
+    weekday_idx = now_kst.weekday()
+    weekday_name = WEEKDAY_KO[weekday_idx]
+    if weekday_idx >= 5:
+        return weekday_name, (
+            f"\n- 오늘은 **주말({weekday_name})**이야!\n"
+            f"- **절대 금지**: 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장/평일 표현.\n"
+            f"- 주말 분위기(늦잠, 주말 외출, 브런치, 카페, 약속, 집에서 딩굴딩굴)로 자연스럽게 써줘."
+        )
+    return weekday_name, (
+        f"\n- 오늘은 **평일({weekday_name})**이야.\n"
+        f"- {weekday_name} {slot_label}에 어울리는 자연스러운 일상(출근/점심/퇴근/휴식 등)으로 써줘."
+    )
+
+
+def call_gemini(prompt):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY 환경변수가 없습니다.")
 
     client = genai.Client(api_key=api_key)
+    last_err = None
 
-    weekday_idx = now_kst.weekday()
-    weekday_name = WEEKDAY_KO[weekday_idx]
-    is_weekend = weekday_idx >= 5
+    for model_name in FALLBACK_MODELS:
+        for attempt in range(3):
+            try:
+                resp = client.models.generate_content(model=model_name, contents=prompt)
+                text = (resp.text or "").strip()
+                if text:
+                    return text
+            except Exception as e:
+                last_err = e
+                print(f"[WARN] {model_name} attempt {attempt + 1} failed: {e}")
+                time.sleep(2 ** attempt)
 
-    if is_weekend:
-        day_rule = (
-            f"\n- 오늘은 **주말({weekday_name})**이야!\n"
-            f"- **절대 금지**: 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장/평일 표현.\n"
-            f"- 주말 분위기(늦잠, 주말 외출, 브런치, 카페, 약속, 집에서 딩굴딩굴)로 자연스럽게 써줘."
-        )
-    else:
-        day_rule = (
-            f"\n- 오늘은 **평일({weekday_name})**이야.\n"
-            f"- {weekday_name} {slot_label}에 어울리는 자연스러운 일상(출근/점심/퇴근/휴식 등)으로 써줘."
-        )
+    raise RuntimeError(f"Gemini 텍스트 생성 실패: {last_err}")
 
+
+def generate_promo_post(now_kst, slot_label, target_url, page_info, scene_desc=None):
+    weekday_name, day_rule = get_day_rule(now_kst, slot_label)
     photo_rule = (
         f"\n- 본글에 같이 올라갈 사진 상황: {scene_desc}\n"
         f"- 사진 속 분위기에 자연스럽게 맞는 가벼운 한마디로 시작해."
@@ -142,7 +159,7 @@ def generate_two_part_post(now_kst, slot_label, target_url, page_info, scene_des
 
     prompt = f"""
 너는 30대 초반 한국 여성의 진짜 일상 스레드(Threads) 계정 주인이야.
-지금은 **{weekday_name} {slot_label}** ({now_kst.strftime('%H:%M')})이야.
+지금은 **{weekday_name} {slot_label}** ({now_kst.strftime('%H:%M')})이고, 하루에 딱 한 번만 내 페이지를 슬쩍 소개하는 시간대야.
 조회수를 살리기 위해 **본글(1/2)에는 링크를 절대 넣지 않고**, **셀프 답글(2/2)에만 링크를 다는 구조**로 쓸 거야.
 
 오늘 참고할 페이지 정보:
@@ -157,34 +174,62 @@ def generate_two_part_post(now_kst, slot_label, target_url, page_info, scene_des
 
 반드시 아래 구분자 형식으로만 출력해:
 ===MAIN===
-(1/2 본글: 공백 포함 150자 내외. 절대 URL/링크 포함 금지! 궁금하게 만들거나 공감되는 일상 이야기로 마무리하고 맨 끝에 자연스럽게 '아래 댓글에 모아뒀어' 느낌 한 줄 정도는 OK)
+(1/2 본글: 공백 포함 140자 내외. 절대 URL/링크 포함 금지! 궁금하게 만들거나 공감되는 이야기로 쓰고 맨 끝에 자연스럽게 '아래 댓글에 정리해뒀어' 느낌 한 줄)
 ===REPLY===
-(2/2 셀프 답글: 공백 포함 70자 내외의 가벼운 한마디 + 마지막 줄에 아래 링크 1개만 그대로 붙이기)
+(2/2 셀프 답글: 공백 포함 60자 내외의 가벼운 한마디 + 마지막 줄에 아래 링크 1개만 그대로 붙이기)
 {target_url}
 """.strip()
 
-    seen = []
-    models = [m for m in FALLBACK_MODELS if not (m in seen or seen.append(m))]
-    last_err = None
+    raw = call_gemini(prompt)
+    if "===MAIN===" in raw and "===REPLY===" in raw:
+        main_part = raw.split("===MAIN===", 1)[1].split("===REPLY===", 1)[0].strip()
+        reply_part = raw.split("===REPLY===", 1)[1].strip()
+    else:
+        main_part = raw
+        reply_part = f"혹시 필요할까 봐 여기 모아뒀어!\n{target_url}"
 
-    for model_name in models:
-        for attempt in range(3):
-            try:
-                resp = client.models.generate_content(model=model_name, contents=prompt)
-                raw = (resp.text or "").strip()
-                if "===MAIN===" in raw and "===REPLY===" in raw:
-                    main_part = raw.split("===MAIN===", 1)[1].split("===REPLY===", 1)[0].strip()
-                    reply_part = raw.split("===REPLY===", 1)[1].strip()
-                    main_part = re.sub(r"https?://\S+", "", main_part).strip()
-                    if target_url not in reply_part:
-                        reply_part = f"{reply_part}\n{target_url}"
-                    return trim_text(main_part, 460), trim_for_threads(reply_part, target_url, 460)
-            except Exception as e:
-                last_err = e
-                print(f"[WARN] {model_name} attempt {attempt + 1} failed: {e}")
-                time.sleep(2 ** attempt)
+    main_part = re.sub(r"https?://\S+", "", main_part).strip()
+    if target_url not in reply_part:
+        reply_part = f"{reply_part}\n{target_url}"
+    return trim_text(main_part, 460), trim_for_threads(reply_part, target_url, 460)
 
-    raise RuntimeError(f"Gemini 2파트 텍스트 생성 실패: {last_err}")
+
+def generate_casual_post(now_kst, slot_label, scene_desc=None):
+    weekday_name, day_rule = get_day_rule(now_kst, slot_label)
+    photo_rule = (
+        f"\n- 같이 올라갈 사진 상황: {scene_desc}\n"
+        f"- 사진 속 분위기에 자연스럽게 어울리는 한마디로 써줘."
+        if scene_desc else
+        "\n- 이번 글은 사진 없이 텍스트만 올라가는 순수 일상 글이야."
+    )
+
+    slot_topics = {
+        "오후": "점심 메뉴, 오후 카페인 수혈, 나른한 시간대, 날씨, 사소한 쇼핑 고민, 기분 전환 등",
+        "저녁": "저녁 메뉴, 하루 마무리, 요즘 푹 빠진 것, 퇴근/약속/집콕 소소한 기분, 내일 걱정 등",
+        "새벽": "잠 안 오는 새벽 감성, 이불 속 딩굴딩굴, 야식 참는 중, 쓸데없는 생각, 오늘 하루 돌아보기 등",
+    }
+    topic_hint = slot_topics.get(slot_label, "소소한 일상")
+
+    prompt = f"""
+너는 30대 초반 한국 여성의 진짜 일상 스레드(Threads) 계정 주인이야.
+지금은 **{weekday_name} {slot_label}** ({now_kst.strftime('%H:%M')})이야.
+이번 글은 **홍보·링크가 전혀 없는 100% 순수 일상글**이야. 목표는 사람들이 공감하고 댓글 달고 싶게 만드는 거야!
+
+소재 힌트: {topic_hint}
+
+작성 규칙:
+- 짧고 자연스럽게 2~4줄 (공백 포함 60~140자 내외).
+- 말투: ~잖아, ~거든, ~인 거 있지, ㅠㅠ, ㅋㅋ 자연스럽게 섞기 (거친 ~임/~함/~셈/현타 금지).
+- 마지막은 가볍게 공감 유도나 짧은 질문으로 끝내기 (예: 다들 오늘 뭐 먹어?, 나만 그래? ㅋㅋ).
+- 절대 포함 금지: 링크(URL), 홈페이지/사이트 언급, 홍보, 해시태그, AI/에이전트/멜론/당근/수피움/실험/프로젝트.
+- 이모지 0~1개만.{day_rule}{photo_rule}
+
+본문 텍스트만 출력해.
+""".strip()
+
+    text = call_gemini(prompt)
+    text = re.sub(r"https?://\S+", "", text).strip()
+    return trim_text(text, 460)
 
 
 def trim_text(text, limit=460):
@@ -305,28 +350,34 @@ def main():
     now_kst, slot_hour, slot_key, slot_label = get_kst_slot_info()
     weekday_name = WEEKDAY_KO[now_kst.weekday()]
     day_type = "주말" if now_kst.weekday() >= 5 else "평일"
-    zone = "melon" if slot_hour in (8, 20) else "carrot"
+    is_promo_slot = (slot_hour == 8)
 
     image_url, scene_desc = pick_image_for_slot(now_kst, slot_hour, slot_key)
-    _, page_info = pick_target_page(zone)
-    target_url = f"{SITE_BASE_URL}/"
+    mode_label = "PROMO (08시)" if is_promo_slot else f"CASUAL ({slot_label})"
 
-    print(f"[INFO] KST={now_kst.strftime('%Y-%m-%d %H:%M')} ({weekday_name}/{day_type}) | slot={slot_key} ({slot_label}) | zone={zone}")
-    print(f"[INFO] target_url={target_url}")
+    print(f"[INFO] KST={now_kst.strftime('%Y-%m-%d %H:%M')} ({weekday_name}/{day_type}) | mode={mode_label}")
     print(f"[INFO] image_url={image_url or 'NONE (text-only)'}")
 
-    main_text, reply_text = generate_two_part_post(now_kst, slot_label, target_url, page_info, scene_desc=scene_desc)
-    print(f"[INFO] MAIN (1/2):\n{main_text}\n")
-    print(f"[INFO] REPLY (2/2):\n{reply_text}\n")
-
     user_id = get_threads_user_id(access_token)
-    root_post_id = publish_main_post(user_id, access_token, main_text, image_url=image_url)
 
-    time.sleep(10)
-    try:
-        publish_reply_post(user_id, access_token, root_post_id, reply_text)
-    except Exception as e:
-        print(f"[ERROR] 셀프 답글(2/2) 게시 실패! Meta 앱에 threads_manage_replies 권한 추가 후 토큰 재발급 여부를 확인하세요: {e}")
+    if is_promo_slot:
+        zone = "melon" if now_kst.date().toordinal() % 2 == 0 else "carrot"
+        _, page_info = pick_target_page(zone)
+        target_url = f"{SITE_BASE_URL}/"
+        main_text, reply_text = generate_promo_post(now_kst, slot_label, target_url, page_info, scene_desc=scene_desc)
+        print(f"[INFO] MAIN (1/2):\n{main_text}\n")
+        print(f"[INFO] REPLY (2/2):\n{reply_text}\n")
+
+        root_post_id = publish_main_post(user_id, access_token, main_text, image_url=image_url)
+        time.sleep(10)
+        try:
+            publish_reply_post(user_id, access_token, root_post_id, reply_text)
+        except Exception as e:
+            print(f"[ERROR] 셀프 답글(2/2) 게시 실패! Meta 앱 threads_manage_replies 권한을 확인하세요: {e}")
+    else:
+        casual_text = generate_casual_post(now_kst, slot_label, scene_desc=scene_desc)
+        print(f"[INFO] CASUAL POST:\n{casual_text}\n")
+        publish_main_post(user_id, access_token, casual_text, image_url=image_url)
 
 
 if __name__ == "__main__":
