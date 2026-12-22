@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 나만의 100권 독서 챌린지 플래너 | 완독 기록 & 장르 트래커</title>
+    <style>
+        :root {
+            --primary-color: #2b6cb0;
+            --secondary-color: #3182ce;
+            --bg-color: #f7fafc;
+            --card-bg: #ffffff;
+            --text-color: #2d3748;
+            --border-color: #e2e8f0;
+            --accent-color: #38a169;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .nav-back {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: #4a5568;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .nav-back:hover {
+            color: var(--primary-color);
+            text-decoration: underline;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #2b6cb0 0%, #2c5282 100%);
+            color: white;
+            padding: 35px 20px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .progress-bar-container {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 14px;
+            background-color: var(--border-color);
+            border-radius: 7px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .book-form {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr 1fr auto;
+            gap: 10px;
+        }
+
+        @media(max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            width: 100%;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            padding: 12px 24px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .book-list-container {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .book-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .book-table th, .book-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        .book-table th {
+            background-color: #edf2f7;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .book-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background-color: #ebf8ff;
+            color: #2b6cb0;
+        }
+
+        .btn-delete {
+            background-color: #e53e3e;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-delete:hover {
+            background-color: #c53030;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #a0aec0;
+            font-size: 0.95rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .btn-secondary {
+            background-color: #718096;
+        }
+        .btn-secondary:hover {
+            background-color: #4a5568;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #a0aec0;
+            margin-top: 40px;
+            padding-bottom: 20px;
+        }
+    </style>
+<script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+    <div class="container">
+        <a href="../" class="nav-back">← 수피움 홈</a>
+
+        <header>
+            <h1>2027 나만의 100권 독서 챌린지</h1>
+            <p>올해 읽은 책들을 기록하고 완독의 성취감을 채워보세요.</p>
+        </header>
+
+        <div class="dashboard">
+            <div class="stat-card">
+                <h3>총 완독 도서</h3>
+                <div class="number" id="totalCount">0권</div>
+            </div>
+            <div class="stat-card">
+                <h3>목표 달성률</h3>
+                <div class="number" id="percentRate">0%</div>
+            </div>
+            <div class="stat-card">
+                <h3>남은 도서</h3>
+                <div class="number" id="remainCount">100권</div>
+            </div>
+        </div>
+
+        <div class="progress-bar-container">
+            <div class="progress-label">
+                <span>100권 완독 챌린지 현황</span>
+                <span id="progressText">0 / 100권 (0%)</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="book-form">
+            <h2 class="section-title" style="margin-bottom: 15px; font-size: 1.1rem;">새로운 완독 도서 추가</h2>
+            <div class="form-grid">
+                <input type="text" id="bookTitle" placeholder="책 제목을 입력하세요" />
+                <input type="text" id="bookAuthor" placeholder="저자" />
+                <select id="bookGenre">
+                    <option value="소설/문학">소설/문학</option>
+                    <option value="자기계발">자기계발</option>
+                    <option value="경제/경영">경제/경영</option>
+                    <option value="인문/역사">인문/역사</option>
+                    <option value="과학/기술">과학/기술</option>
+                    <option value="에세이/기타">에세이/기타</option>
+                </select>
+                <button onclick="addBook()">기록하기</button>
+            </div>
+        </div>
+
+        <div class="section-title">
+            <span>완독 기록장</span>
+            <div class="action-buttons" style="margin-bottom: 0;">
+                <button class="btn-secondary" onclick="resetData()" style="padding: 8px 14px; font-size: 0.85rem;">전체 초기화</button>
+            </div>
+        </div>
+
+        <div class="book-list-container">
+            <table class="book-table">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">번호</th>
+                        <th style="width: 42%;">책 제목</th>
+                        <th style="width: 20%;">저자</th>
+                        <th style="width: 18%;">장르</th>
+                        <th style="width: 12%;">관리</th>
+                    </tr>
+                </thead>
+                <tbody id="bookTableBody">
+                    <tr>
+                        <td colspan="5" class="empty-state">아직 기록된 도서가 없습니다. 올해 첫 책을 기록해 보세요!</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            수피움 · 플래너·루틴
+        </footer>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'supium_reading_challenge_2027';
+        let books = [];
+
+        function loadBooks() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            if (data) {
+                try {
+                    books = JSON.parse(data);
+                } catch(e) {
+                    books = [];
+                }
+            }
+            render();
+        }
+
+        function saveBooks() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        }
+
+        function addBook() {
+            const titleInput = document.getElementById('bookTitle');
+            const authorInput = document.getElementById('bookAuthor');
+            const genreSelect = document.getElementById('bookGenre');
+
+            const title = titleInput.value.trim();
+            const author = authorInput.value.trim() || '미상';
+            const genre = genreSelect.value;
+
+            if (!title) {
+                alert('책 제목을 입력해주세요.');
+                titleInput.focus();
+                return;
+            }
+
+            if (books.length >= 100) {
+                alert('축하합니다! 100권 챌린지를 이미 달성하셨습니다.');
+                return;
+            }
+
+            books.push({
+                id: Date.now(),
+                title: title,
+                author: author,
+                genre: genre
+            });
+
+            saveBooks();
+            render();
+
+            titleInput.value = '';
+            authorInput.value = '';
+            titleInput.focus();
+        }
+
+        function deleteBook(id) {
+            if (confirm('이 기록을 삭제하시겠습니까?')) {
+                books = books.filter(b => b.id !== id);
+                saveBooks();
+                render();
+            }
+        }
+
+        function resetData() {
+            if (confirm('모든 독서 기록이 초기화됩니다. 정말 초기화하시겠습니까?')) {
+                books = [];
+                saveBooks();
+                render();
+            }
+        }
+
+        function render() {
+            const tbody = document.getElementById('bookTableBody');
+            const totalCountEl = document.getElementById('totalCount');
+            const percentRateEl = document.getElementById('percentRate');
+            const remainCountEl = document.getElementById('remainCount');
+            const progressTextEl = document.getElementById('progressText');
+            const progressFillEl = document.getElementById('progressFill');
+
+            const count = books.length;
+            const percent = Math.min(Math.round((count / 100) * 100), 100);
+            const remain = Math.max(100 - count, 0);
+
+            totalCountEl.textContent = count + '권';
+            percentRateEl.textContent = percent + '%';
+            remainCountEl.textContent = remain + '권';
+            progressTextEl.textContent = `${count} / 100권 (${percent}%)`;
+            progressFillEl.style.width = percent + '%';
+
+            if (count === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-state">아직 기록된 도서가 없습니다. 올해 첫 책을 기록해 보세요!</td></tr>`;
+                return;
+            }
+
+            let html = '';
+            books.forEach((book, index) => {
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td style="font-weight: 600;">${escapeHtml(book.title)}</td>
+                        <td>${escapeHtml(book.author)}</td>
+                        <td><span class="badge">${escapeHtml(book.genre)}</span></td>
+                        <td><button class="btn-delete" onclick="deleteBook(${book.id})">삭제</button></td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        window.onload = loadBooks;
+    </script>
+
+<div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
+<div style="display:inline-block;max-width:100%;overflow-x:auto;"><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script></div>
+<p style="margin:8px 0 0;font-size:12px;color:#6b7280;line-height:1.4;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</div>
+</body>
+</html>
