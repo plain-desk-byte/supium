@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>내 배우자/연인 '화 풀리는 버튼' 긴급 해독기</title>
+  <meta name="description" content="지금 눈치 보고 있나요? 1분 만에 상대방 성향 파악하고 화해 치트키 받기" />
+  
+  <!-- 카톡/스레드 공유 시 미리보기(OG 태그) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="내 배우자/연인 '화 풀리는 버튼' 긴급 해독기" />
+  <meta property="og:description" content="지금 눈치 보고 있나요? 8가지 질문으로 상대방 화 풀리는 버튼과 절대 금지어 확인하기" />
+
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text-main: #191f28;
+      --text-sub: #4e5968;
+      --text-muted: #8b95a1;
+      --primary: #ff5a5f;
+      --primary-hover: #e6494e;
+      --primary-soft: #fff0f0;
+      --cta-bg: #22262c;
+      --cta-hover: #111317;
+      --border: #e5e8eb;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--card);
+      min-height: 100vh;
+      padding: 26px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 시작 화면 */
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      align-self: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .intro-title {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.32;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .intro-desc {
+      font-size: 15px;
+      color: var(--text-sub);
+      margin-bottom: 32px;
+    }
+
+    .intro-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: auto;
+    }
+
+    .intro-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .intro-box li strong {
+      color: var(--text-main);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 17px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 24px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      background: var(--primary-hover);
+    }
+
+    /* 질문 화면 (3지선다 모바일 최적화) */
+    .progress-wrap {
+      margin-bottom: 24px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #eceff2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .q-number {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .q-text {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.38;
+      letter-spacing: -0.4px;
+      margin-bottom: 26px;
+      min-height: 58px;
+    }
+
+    .options-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 17px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: #fffafa;
+    }
+
+    .option-btn:active {
+      transform: scale(0.985);
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* 결과 화면 */
+    .result-header {
+      text-align: center;
+      padding: 12px 0 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .result-sub {
+      font-size: 14px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .result-emoji {
+      font-size: 52px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .result-word {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--primary);
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .result-tagline {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .info-card {
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .info-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-card p {
+      font-size: 14.5px;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .warning-card {
+      background: #fff3f3;
+      border: 1px solid #ffd6d6;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .warning-card h3 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #d93025;
+      margin-bottom: 6px;
+    }
+
+    .warning-card p {
+      font-size: 15px;
+      font-weight: 700;
+      color: #9e1c14;
+    }
+
+    /* 쿠팡 추천 선물 카드 (2+1 구조) */
+    .gift-card {
+      background: #ffffff;
+      border: 1.5px solid #22262c;
+      border-radius: 16px;
+      padding: 20px 18px;
+      margin-bottom: 20px;
+    }
+
+    .gift-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      background: #22262c;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .gift-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .gift-desc {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .gift-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-coupang {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-decoration: none;
+      background: var(--cta-bg);
+      color: #ffffff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+
+    .btn-coupang.secondary {
+      background: #f2f4f6;
+      color: var(--text-main);
+      border: 1px solid #d9dee4;
+    }
+
+    .btn-coupang:hover {
+      background: var(--cta-hover);
+    }
+
+    .btn-coupang.secondary:hover {
+      background: #e8ecef;
+    }
+
+    .search-widget-wrap {
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+      margin-top: 4px;
+    }
+
+    .search-widget-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .ftc-notice {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    /* 하단 공유 및 재시작 버튼 */
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-share {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-retry {
+      width: 100%;
+      background: #f2f4f6;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(25, 31, 40, 0.92);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 1. 시작 화면 -->
+    <section id="screen-intro" class="screen active">
+      <span class="badge">⏱ 1분 컷 긴급 진단</span>
+      <h1 class="intro-title">내 배우자/연인<br>'화 풀리는 버튼'<br>긴급 해독기</h1>
+      <p class="intro-desc">지금 눈치 보고 있나요? 괜히 말 꺼냈다가 본전도 못 찾기 전에, 상대방 성향부터 정확히 파악하세요.</p>
+
+      <div class="intro-box">
+        <ul>
+          <li>🔍 <strong>8가지 행동 패턴</strong>으로 상대방 성향 한 단어 정의</li>
+          <li>🚫 절대 꺼내면 안 되는 <strong>금지어</strong> 확인</li>
+          <li>🎁 말보다 빠르게 먹히는 <strong>화해 치트키 선물</strong> 추천</li>
+        </ul>
+      </div>
+
+      <button class="btn-primary" onclick="startQuiz()">지금 바로 해독 시작하기</button>
+    </section>
+
+    <!-- 2. 질문 화면 -->
+    <section id="screen-quiz" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <button id="btn-back" class="btn-back" onclick="goBack()">← 이전 질문</button>
+          <span id="progress-text">1 / 8</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div id="q-number" class="q-number">Q1.</div>
+      <h2 id="q-text" class="q-text">질문 내용이 여기에 표시됩니다.</h2>
+
+      <div id="options-wrap" class="options-wrap"></div>
+    </section>
+
+    <!-- 3. 결과 화면 -->
+    <section id="screen-result" class="screen">
+      <div class="result-header">
+        <div class="result-sub">당신 파트너의 화 풀리는 버튼은</div>
+        <span id="res-emoji" class="result-emoji">🐻</span>
+        <div id="res-word" class="result-word">동굴형</div>
+        <div id="res-tagline" class="result-tagline">한 줄 요약</div>
+      </div>
+
+      <div class="info-card">
+        <h3>💡 핵심 성향 & 화해 대처법</h3>
+        <p id="res-desc"></p>
+      </div>
+
+      <div class="warning-card">
+        <h3>🚫 화났을 때 절대 금지어</h3>
+        <p id="res-forbidden"></p>
+      </div>
+
+      <!-- 2+1 쿠팡 추천 선물 카드 -->
+      <div class="gift-card">
+        <span class="gift-label">화해 치트키 처방전</span>
+        <div id="res-gift-title" class="gift-title">추천 선물 이름</div>
+        <p id="res-gift-desc" class="gift-desc">추천 이유</p>
+
+        <div class="gift-btn-group">
+          <a id="res-gift-link-1" class="btn-coupang" href="#" target="_blank" rel="noopener noreferrer">
+            <span id="res-gift-label-1">추천 선물 1</span>
+            <span>→</span>
+          </a>
+          <a id="res-gift-link-2" class="btn-coupang secondary" href="#" target="_blank" rel="noopener noreferrer">
+            <span id="res-gift-label-2">추천 선물 2</span>
+            <span>→</span>
+          </a>
+        </div>
+
+        <!-- 쿠팡 파트너스 검색 위젯 -->
+        <div class="search-widget-wrap">
+          <div class="search-widget-label">🔍 파트너가 좋아하는 다른 선물 직접 찾아보기</div>
+          <iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe>
+        </div>
+
+        <p class="ftc-notice">
+          이 포스팅은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+
+      <div class="action-group">
+        <button class="btn-share" onclick="copyResult()">결과 복사해서 파트너에게 보내기</button>
+        <button class="btn-retry" onclick="restartQuiz()">다시 테스트하기</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">결과와 링크가 복사되었습니다!</div>
+
+  <script>
+    // 8개 질문 (짧은 문장의 3지선다)
+    const QUESTIONS = [
+      {
+        q: "상대방이 화났을 때 첫 반응은?",
+        options: [
+          { text: "입 닫고 방에 들어가거나 폰만 본다.", score: { cave: 2 } },
+          { text: "표정부터 티 나고 서운한 걸 쏟아낸다.", score: { megaphone: 2 } },
+          { text: "차갑게 굳어 잘못된 이유부터 따진다.", score: { calculator: 2 } }
+        ]
+      },
+      {
+        q: "내가 먼저 \"미안해\"라고 사과하면?",
+        options: [
+          { text: "\"뭐가 미안한데?\" 이유부터 묻는다.", score: { calculator: 2 } },
+          { text: "다정한 말투와 진심에 먼저 누그러진다.", score: { sugar: 2 } },
+          { text: "당장은 대답 없이 혼자 생각하려 한다.", score: { cave: 2 } }
+        ]
+      },
+      {
+        q: "싸운 직후 내가 옆에 붙어 있으면?",
+        options: [
+          { text: "숨 막혀하며 일단 떨어져 있자고 한다.", score: { cave: 2 } },
+          { text: "혼자 두면 관심 없다며 오히려 더 화낸다.", score: { megaphone: 2 } },
+          { text: "맛있는 거나 챙겨주며 달래주길 바란다.", score: { sugar: 2 } }
+        ]
+      },
+      {
+        q: "평소 기분 안 좋을 때 푸는 방식은?",
+        options: [
+          { text: "달달한 디저트·커피나 맛집을 찾는다.", score: { sugar: 2 } },
+          { text: "침대에 눕거나 샤워하며 혼자 쉰다.", score: { cave: 2 } },
+          { text: "누군가에게 속마음을 다 털어놓는다.", score: { megaphone: 2 } }
+        ]
+      },
+      {
+        q: "화해할 때 가장 잘 먹히는 방법은?",
+        options: [
+          { text: "길게 대화하며 서운한 걸 다 푸는 것.", score: { megaphone: 2 } },
+          { text: "말보다 확실한 행동·약속·선물 보여주기.", score: { calculator: 2 } },
+          { text: "빠른 사과와 깜짝 기분전환 시켜주기.", score: { sugar: 2 } }
+        ]
+      },
+      {
+        q: "상대방이 가장 질색하는 내 태도는?",
+        options: [
+          { text: "\"그래서 결론이 뭔데?\" 차가운 팩트 폭격.", score: { megaphone: 2, sugar: 1 } },
+          { text: "\"그냥 내가 다 잘못했어\" 영혼 없는 사과.", score: { calculator: 2 } },
+          { text: "혼자 있고 싶은데 끝까지 따라와 말 걸기.", score: { cave: 2 } }
+        ]
+      },
+      {
+        q: "싸우고 다음 날 아침이 되었을 때?",
+        options: [
+          { text: "자고 일어나면 감정이 꽤 가라앉아 있다.", score: { cave: 2, sugar: 1 } },
+          { text: "어제 일이 해결 안 됐으면 냉전이 이어진다.", score: { calculator: 2 } },
+          { text: "아침에 먼저 다정하게 말 걸어주길 기다린다.", score: { megaphone: 2 } }
+        ]
+      },
+      {
+        q: "\"이거 사 왔어\" 했을 때 반응 좋은 건?",
+        options: [
+          { text: "평소 필요하던 실용템이나 몸 편한 물건.", score: { calculator: 2, cave: 1 } },
+          { text: "입이 즐거운 고급 디저트·커피·간식.", score: { sugar: 2 } },
+          { text: "분위기 내기 좋은 감성 소품이나 대화템.", score: { megaphone: 2 } }
+        ]
+      }
+    ];
+
+    // 4가지 결과 및 성향별 쿠팡 파트너스 링크 2종 (최종 반영 완료)
+    const RESULTS = {
+      cave: {
+        word: "동굴형",
+        emoji: "🐻",
+        tagline: "혼자 감정을 식힐 시간이 절대적으로 필요한 타입",
+        desc: "화가 나면 머릿속이 복잡해져 당장 대화할 여유가 사라집니다. 억지로 붙잡고 풀려 하면 동굴 더 깊숙이 숨어버립니다. '생각 정리되면 말해줘'라고 한 마디만 남기고 최소 1~2시간은 혼자만의 휴식 시간을 주는 것이 최고의 대처법입니다.",
+        forbidden: "\"지금 당장 얘기 끝내자. 왜 입을 닫아?\"",
+        giftTitle: "방해 없이 푹 쉬게 해주는 힐링템",
+        giftDesc: "말 걸지 않고 조용히 책상이나 침대 위에 올려두세요. '방해 안 할 테니 푹 쉬어'라는 최고의 배려 시그널이 됩니다.",
+        gifts: [
+          { label: "🎁 추천 1. 온열 수면안대 구경하기", url: "https://link.coupang.com/a/jGmmgFCZl6" },
+          { label: "🛁 추천 2. 배쓰밤 입욕제 구경하기", url: "https://link.coupang.com/a/jGlZOLhSXA" }
+        ]
+      },
+      megaphone: {
+        word: "확성기형",
+        emoji: "📢",
+        tagline: "서운한 감정을 끝까지 들어주고 공감받아야 풀리는 타입",
+        desc: "해결책보다 '네가 그래서 많이 속상했구나'라는 감정적 공감이 최우선입니다. 말을 끊거나 변명하지 말고 끝까지 들어준 뒤, 오늘 밤 조용히 마주 앉아 진지하게 대화할 분위기를 만들어 주면 눈 녹듯 풀립니다.",
+        forbidden: "\"그게 그렇게까지 화낼 일이야? 예민하네\"",
+        giftTitle: "어색한 냉전을 깨는 대화·무드템",
+        giftDesc: "어색한 분위기를 자연스럽게 풀고 속마음 대화로 넘어갈 수 있는 완벽한 명분 아이템입니다.",
+        gifts: [
+          { label: "🃏 추천 1. 커플/부부 질문 카드 게임", url: "https://link.coupang.com/a/jGmwzH493k" },
+          { label: "💡 추천 2. 무선 충전식 터치 무드등", url: "https://link.coupang.com/a/jGmDDCJVuK" }
+        ]
+      },
+      calculator: {
+        word: "계산기형",
+        emoji: "🧮",
+        tagline: "영혼 없는 사과보다 '원인 파악 + 실질적 성의'가 통하는 타입",
+        desc: "대충 얼버무리는 사과에 가장 크게 실망합니다. 내가 정확히 무엇을 잘못했는지 짚어주고, 앞으로 어떻게 바꿀지 약속한 뒤 '말이 아닌 실질적인 보상'으로 성의를 보여줘야 신뢰가 회복됩니다.",
+        forbidden: "\"알았어, 그냥 내가 다 잘못했어. 됐지?\"",
+        giftTitle: "말보다 확실한 성의, 실용 보상템",
+        giftDesc: "평소 피로를 풀어주고 매일 쓰는 실용 선물은 '빈말이 아니라 진짜 신경 쓰고 있구나'를 각인시켜 줍니다.",
+        gifts: [
+          { label: "💆 추천 1. 무선 목·어깨 마사지기", url: "https://link.coupang.com/a/jGmPBcTALk" },
+          { label: "🥤 추천 2. 실용 보온·보냉 텀블러", url: "https://link.coupang.com/a/jGncCJkjZI" }
+        ]
+      },
+      sugar: {
+        word: "당충전형",
+        emoji: "🍫",
+        tagline: "화가 오래가지 않지만 즉각적인 다정함과 도파민에 약한 타입",
+        desc: "심각하고 긴 토론보다 다정한 말투와 즉각적인 기분 전환에 약합니다. 자존심 세우며 시간을 끌면 오히려 서운함이 커지니, 빠른 사과와 함께 입이 즐거운 깜짝 선물을 들이밀면 표정이 바로 풀립니다.",
+        forbidden: "\"알았어, 기분 풀리면 나중에 얘기해\"",
+        giftTitle: "눈앞에 들이밀면 바로 풀리는 도파민템",
+        giftDesc: "긴 설명 필요 없이 쓱 건네는 순간 무장해제되는 가장 가성비 좋고 확실한 화해 치트키입니다.",
+        gifts: [
+          { label: "🍫 추천 1. 고급 초콜릿 선물세트", url: "https://link.coupang.com/a/jGneEetBvw" },
+          { label: "☕ 추천 2. 드립백 커피 선물세트", url: "https://link.coupang.com/a/jGmYv94aHs" }
+        ]
+      }
+    };
+
+    let currentIdx = 0;
+    let history = [];
+    let currentResultKey = "";
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function startQuiz() {
+      currentIdx = 0;
+      history = [];
+      renderQuestion();
+      showScreen("screen-quiz");
+    }
+
+    function renderQuestion() {
+      const qData = QUESTIONS[currentIdx];
+      document.getElementById("progress-text").textContent = `${currentIdx + 1} / ${QUESTIONS.length}`;
+      document.getElementById("progress-fill").style.width = `${((currentIdx + 1) / QUESTIONS.length) * 100}%`;
+      document.getElementById("btn-back").style.visibility = currentIdx === 0 ? "hidden" : "visible";
+
+      document.getElementById("q-number").textContent = `Q${currentIdx + 1}.`;
+      document.getElementById("q-text").textContent = qData.q;
+
+      const wrap = document.getElementById("options-wrap");
+      wrap.innerHTML = "";
+      qData.options.forEach((opt, optIdx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt.text;
+        btn.onclick = () => selectOption(optIdx);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectOption(optIdx) {
+      history[currentIdx] = optIdx;
+      currentIdx++;
+      if (currentIdx < QUESTIONS.length) {
+        renderQuestion();
+      } else {
+        calculateAndShowResult();
+      }
+    }
+
+    function goBack() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    }
+
+    function calculateAndShowResult() {
+      const scores = { cave: 0, megaphone: 0, calculator: 0, sugar: 0 };
+
+      history.forEach((optIdx, qIdx) => {
+        const scoreObj = QUESTIONS[qIdx].options[optIdx].score;
+        for (const [key, val] of Object.entries(scoreObj)) {
+          scores[key] += val;
+        }
+      });
+
+      let maxKey = "cave";
+      let maxVal = -1;
+      for (const [key, val] of Object.entries(scores)) {
+        if (val > maxVal) {
+          maxVal = val;
+          maxKey = key;
+        }
+      }
+
+      currentResultKey = maxKey;
+      const data = RESULTS[maxKey];
+
+      document.getElementById("res-emoji").textContent = data.emoji;
+      document.getElementById("res-word").textContent = data.word;
+      document.getElementById("res-tagline").textContent = data.tagline;
+      document.getElementById("res-desc").textContent = data.desc;
+      document.getElementById("res-forbidden").textContent = data.forbidden;
+      document.getElementById("res-gift-title").textContent = data.giftTitle;
+      document.getElementById("res-gift-desc").textContent = data.giftDesc;
+
+      const link1 = document.getElementById("res-gift-link-1");
+      document.getElementById("res-gift-label-1").textContent = data.gifts[0].label;
+      link1.href = data.gifts[0].url;
+
+      const link2 = document.getElementById("res-gift-link-2");
+      document.getElementById("res-gift-label-2").textContent = data.gifts[1].label;
+      link2.href = data.gifts[1].url;
+
+      showScreen("screen-result");
+    }
+
+    function copyResult() {
+      const word = RESULTS[currentResultKey].word;
+      const url = window.location.href;
+      const text = `우리 집/내 애인 화 풀리는 버튼은 [${word}]이래 ㅋㅋ 이거 진짜 맞냐?\n👉 ${url}`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showToast).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      showToast();
+    }
+
+    function showToast() {
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function restartQuiz() {
+      showScreen("screen-intro");
+    }
+  </script>
+</body>
+</html>
