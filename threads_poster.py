@@ -85,14 +85,14 @@ def pick_image_for_slot(now_kst, slot_hour, slot_key):
 def pick_target_page(zone):
     zone_dir = DOCS_DIR / zone
     if not zone_dir.exists():
-        return f"{SITE_BASE_URL}/{zone}/", "생활에 은근 도움되는 정리 페이지"
+        return f"{SITE_BASE_URL}/", "생활에 은근 도움되는 정리 페이지"
 
     html_files = [
         p for p in zone_dir.glob("*.html")
         if p.name.lower() != "index.html"
     ]
     if not html_files:
-        return f"{SITE_BASE_URL}/{zone}/", "생활에 은근 도움되는 정리 페이지"
+        return f"{SITE_BASE_URL}/", "생활에 은근 도움되는 정리 페이지"
 
     html_files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
     latest = html_files[0]
@@ -169,7 +169,7 @@ def generate_promo_post(now_kst, slot_label, target_url, page_info, scene_desc=N
 공통 말투 규칙:
 - 짧고 가볍고 사람다운 말투로 써줘 (예: ~잖아, ~거든, ~인 거 있지, ㅠㅠ, ㅋㅋ 자연스럽게 섞기).
 - 딱딱한 설명문/에세이/광고 문구 느낌 금지, ~임/~함/~셈/현타 같은 거친 어미 금지.
-- 절대 쓰면 안 되는 단어: AI, 에이전트, 멜론, 당근, 수피움, 실험, 프로젝트.
+- 절대 쓰면 안 되는 단어: AI, 에이전트, 멜론, 당근, 수피움, 모두랩, 실험, 프로젝트.
 - 해시태그 금지. 이모지는 각 파트당 0~1개만.{day_rule}{photo_rule}
 
 반드시 아래 구분자 형식으로만 출력해:
@@ -186,7 +186,7 @@ def generate_promo_post(now_kst, slot_label, target_url, page_info, scene_desc=N
         reply_part = raw.split("===REPLY===", 1)[1].strip()
     else:
         main_part = raw
-        reply_part = f"혹시 필요할까 봐 여기 모아뒀어!\n{target_url}"
+        reply_part = f"혹시 궁금하면 여기 모아뒀어!\n{target_url}"
 
     main_part = re.sub(r"https?://\S+", "", main_part).strip()
     if target_url not in reply_part:
@@ -221,7 +221,7 @@ def generate_casual_post(now_kst, slot_label, scene_desc=None):
 - 짧고 자연스럽게 2~4줄 (공백 포함 60~140자 내외).
 - 말투: ~잖아, ~거든, ~인 거 있지, ㅠㅠ, ㅋㅋ 자연스럽게 섞기 (거친 ~임/~함/~셈/현타 금지).
 - 마지막은 가볍게 공감 유도나 짧은 질문으로 끝내기 (예: 다들 오늘 뭐 먹어?, 나만 그래? ㅋㅋ).
-- 절대 포함 금지: 링크(URL), 홈페이지/사이트 언급, 홍보, 해시태그, AI/에이전트/멜론/당근/수피움/실험/프로젝트.
+- 절대 포함 금지: 링크(URL), 홈페이지/사이트 언급, 홍보, 해시태그, AI/에이전트/멜론/당근/수피움/모두랩/실험/프로젝트.
 - 이모지 0~1개만.{day_rule}{photo_rule}
 
 본문 텍스트만 출력해.
@@ -361,9 +361,11 @@ def main():
     user_id = get_threads_user_id(access_token)
 
     if is_promo_slot:
-        zone = "melon" if now_kst.date().toordinal() % 2 == 0 else "carrot"
+        zone = ["melon", "carrot", "test"][now_kst.date().toordinal() % 3]
         _, page_info = pick_target_page(zone)
         target_url = f"{SITE_BASE_URL}/"
+        print(f"[INFO] promo zone={zone} | target_url={target_url}")
+
         main_text, reply_text = generate_promo_post(now_kst, slot_label, target_url, page_info, scene_desc=scene_desc)
         print(f"[INFO] MAIN (1/2):\n{main_text}\n")
         print(f"[INFO] REPLY (2/2):\n{reply_text}\n")
