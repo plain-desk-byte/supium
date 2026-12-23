@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>내 '야식·폭식' 트리거 긴급 해독기</title>
+  <meta name="description" content="의지가 약한 게 아닙니다. 밤 10시마다 뇌가 무너지는 진짜 이유와 죄책감 0% 대체템 찾기" />
+
+  <!-- 카톡/스레드 공유 시 미리보기(OG 태그) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="내 '야식·폭식' 트리거 긴급 해독기" />
+  <meta property="og:description" content="방금 배달 앱 켰다가 찔렸다면? 1분 만에 내 야식 유형과 죄책감 0% 대체 간식 확인하기" />
+
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zxjblsenjb");
+  </script>
+  <!-- GoatCounter -->
+  <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text-main: #191f28;
+      --text-sub: #4e5968;
+      --text-muted: #8b95a1;
+      --primary: #ff6b2b;
+      --primary-hover: #e5581b;
+      --primary-soft: #fff2ec;
+      --cta-bg: #22262c;
+      --cta-hover: #111317;
+      --border: #e5e8eb;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--card);
+      min-height: 100vh;
+      padding: 18px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .home-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .home-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .home-link:hover {
+      color: var(--text-main);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 시작 화면 */
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      align-self: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .intro-title {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.32;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .intro-desc {
+      font-size: 15px;
+      color: var(--text-sub);
+      margin-bottom: 32px;
+    }
+
+    .intro-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: auto;
+    }
+
+    .intro-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .intro-box li strong {
+      color: var(--text-main);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 17px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 24px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      background: var(--primary-hover);
+    }
+
+    /* 질문 화면 */
+    .progress-wrap {
+      margin-bottom: 24px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #eceff2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .q-number {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .q-text {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.38;
+      letter-spacing: -0.4px;
+      margin-bottom: 26px;
+      min-height: 58px;
+    }
+
+    .options-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 17px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: #fffaf7;
+    }
+
+    .option-btn:active {
+      transform: scale(0.985);
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* 결과 화면 */
+    .result-header {
+      text-align: center;
+      padding: 12px 0 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .result-sub {
+      font-size: 14px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .result-emoji {
+      font-size: 52px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .result-word {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--primary);
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .result-tagline {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .info-card {
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .info-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-card p {
+      font-size: 14.5px;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .warning-card {
+      background: #fff5f0;
+      border: 1px solid #ffd8c4;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .warning-card h3 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #d9480f;
+      margin-bottom: 6px;
+    }
+
+    .warning-card p {
+      font-size: 15px;
+      font-weight: 700;
+      color: #a63205;
+    }
+
+    /* 쿠팡 추천 간식 카드 */
+    .gift-card {
+      background: #ffffff;
+      border: 1.5px solid #22262c;
+      border-radius: 16px;
+      padding: 20px 18px;
+      margin-bottom: 20px;
+    }
+
+    .gift-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      background: #22262c;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .gift-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .gift-desc {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .gift-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-coupang {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-decoration: none;
+      background: var(--cta-bg);
+      color: #ffffff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+
+    .btn-coupang.secondary {
+      background: #f2f4f6;
+      color: var(--text-main);
+      border: 1px solid #d9dee4;
+    }
+
+    .btn-coupang:hover {
+      background: var(--cta-hover);
+    }
+
+    .btn-coupang.secondary:hover {
+      background: #e8ecef;
+    }
+
+    .search-widget-wrap {
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+      margin-top: 4px;
+    }
+
+    .search-widget-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .ftc-notice {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-share {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-retry {
+      width: 100%;
+      background: #f2f4f6;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cross-link-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cross-link-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .btn-cross {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-decoration: none;
+      background: #fff0f0;
+      border: 1px solid #ffd6d6;
+      color: #d93025;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(25, 31, 40, 0.92);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="home-nav">
+      <a class="home-link" href="../index.html">← 모두랩 홈</a>
+    </div>
+
+    <!-- 1. 시작 화면 -->
+    <section id="screen-intro" class="screen active">
+      <span class="badge">🌙 밤 10시 긴급 진단</span>
+      <h1 class="intro-title">내 '야식·폭식'<br>트리거<br>긴급 해독기</h1>
+      <p class="intro-desc">의지가 약한 게 아닙니다. 밤마다 배달 앱을 켜게 만드는 진짜 원인과 죄책감 0% 대체템을 찾아드립니다.</p>
+
+      <div class="intro-box">
+        <ul>
+          <li>🔍 <strong>8가지 야식 패턴</strong>으로 내 폭식 트리거 한 단어 정의</li>
+          <li>🚫 절대 하면 안 되는 <strong>다이어트 실패 습관</strong> 확인</li>
+          <li>🍿 배달 앱 끄게 만드는 <strong>죄책감 0% 대체 간식</strong> 추천</li>
+        </ul>
+      </div>
+
+      <button class="btn-primary" onclick="startQuiz()">1분 만에 내 야식 유형 확인하기</button>
+    </section>
+
+    <!-- 2. 질문 화면 -->
+    <section id="screen-quiz" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <button id="btn-back" class="btn-back" onclick="goBack()">← 이전 질문</button>
+          <span id="progress-text">1 / 8</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div id="q-number" class="q-number">Q1.</div>
+      <h2 id="q-text" class="q-text">질문 내용이 여기에 표시됩니다.</h2>
+
+      <div id="options-wrap" class="options-wrap"></div>
+    </section>
+
+    <!-- 3. 결과 화면 -->
+    <section id="screen-result" class="screen">
+      <div class="result-header">
+        <div class="result-sub">당신의 야식·폭식 트리거는</div>
+        <span id="res-emoji" class="result-emoji">🏆</span>
+        <div id="res-word" class="result-word">보상형</div>
+        <div id="res-tagline" class="result-tagline">한 줄 요약</div>
+      </div>
+
+      <div class="info-card">
+        <h3>💡 핵심 진단 & 야식 방어 전략</h3>
+        <p id="res-desc"></p>
+      </div>
+
+      <div class="warning-card">
+        <h3>🚫 절대 피해야 할 최악의 습관</h3>
+        <p id="res-forbidden"></p>
+      </div>
+
+      <!-- 2+1 쿠팡 추천 간식 카드 -->
+      <div class="gift-card">
+        <span class="gift-label">죄책감 0% 대체템 처방전</span>
+        <div id="res-gift-title" class="gift-title">추천 간식 이름</div>
+        <p id="res-gift-desc" class="gift-desc">추천 이유</p>
+
+        <div class="gift-btn-group">
+          <a id="res-gift-link-1" class="btn-coupang" href="#" target="_blank" rel="noopener noreferrer">
+            <span id="res-gift-label-1">추천 간식 1</span>
+            <span>→</span>
+          </a>
+          <a id="res-gift-link-2" class="btn-coupang secondary" href="#" target="_blank" rel="noopener noreferrer">
+            <span id="res-gift-label-2">추천 간식 2</span>
+            <span>→</span>
+          </a>
+        </div>
+
+        <div class="search-widget-wrap">
+          <div class="search-widget-label">🔍 내가 찾는 다른 저당·다이어트 간식 검색하기</div>
+          <iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe>
+        </div>
+
+        <p class="ftc-notice">
+          이 포스팅은 쿠팡 파트너스 활동의 일환으로,<br>이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+
+      <div class="action-group">
+        <button class="btn-share" onclick="copyResult()">내 야식 유형 복사해서 공유하기</button>
+        <button class="btn-retry" onclick="restartQuiz()">다시 테스트하기</button>
+      </div>
+
+      <div class="cross-link-box">
+        <div class="cross-link-label">🔥 지금 가장 많이 하는 다른 테스트</div>
+        <a id="cross-link" class="btn-cross" href="#" target="_blank" rel="noopener noreferrer">
+          <span>내 배우자/연인 '화 풀리는 버튼' 해독기</span>
+          <span>→</span>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">결과와 링크가 복사되었습니다!</div>
+
+  <script>
+    const CROSS_LINK_URL = "https://plain-desk-byte.github.io/supium/test/partner-anger.html";
+
+    const COUPANG_LINKS = {
+      reward_1: "https://link.coupang.com/a/jIsSWjHlrU",
+      reward_2: "https://link.coupang.com/a/jIsVSq4SCi",
+      bored_1: "https://link.coupang.com/a/jIs5VBtyP6",
+      bored_2: "https://link.coupang.com/a/jItbnlWIeW",
+      stress_1: "https://link.coupang.com/a/jIthI7tlSu",
+      stress_2: "https://link.coupang.com/a/jItkcWREPY",
+      night_1: "https://link.coupang.com/a/jItm3JwsFw",
+      night_2: "https://link.coupang.com/a/jItsnnwuYu"
+    };
+
+    const QUESTIONS = [
+      {
+        q: "밤 10시, 야식이 가장 땡기는 순간은?",
+        options: [
+          { text: "오늘 하루 너무 고생해서 보상받고 싶을 때.", score: { reward: 2 } },
+          { text: "유튜브·넷플릭스 보는데 입이 심심할 때.", score: { bored: 2 } },
+          { text: "낮에 쌓인 짜증과 스트레스가 안 풀릴 때.", score: { stress: 2 } }
+        ]
+      },
+      {
+        q: "배달 앱을 켰을 때 가장 먼저 눈이 가는 메뉴는?",
+        options: [
+          { text: "치킨·피자·족발에 시원한 맥주 한 캔.", score: { reward: 2 } },
+          { text: "엽떡·마라탕·불닭 같은 맵고 자극적인 음식.", score: { stress: 2 } },
+          { text: "디저트·아이스크림·빵·과자 같은 달달한 간식.", score: { bored: 2 } }
+        ]
+      },
+      {
+        q: "사실 지금 내 배 상태는?",
+        options: [
+          { text: "배는 안 고픈데 그냥 뭐라도 씹고 싶다.", score: { bored: 2 } },
+          { text: "저녁을 대충 먹었더니 진짜 꼬르륵거린다.", score: { night: 2 } },
+          { text: "배고픔보다 머리가 지끈거리고 당이 떨어진다.", score: { stress: 2 } }
+        ]
+      },
+      {
+        q: "야식을 먹기 직전, 내 머릿속 합리화 멘트는?",
+        options: [
+          { text: "\"오늘 진짜 힘들었잖아, 이 정도는 먹어도 돼.\"", score: { reward: 2 } },
+          { text: "\"딱 한 입만 먹고 내일부터 진짜 굶는다.\"", score: { stress: 2 } },
+          { text: "\"배고파서 잠 안 오는데 참는 게 더 안 좋아.\"", score: { night: 2 } }
+        ]
+      },
+      {
+        q: "평소 낮 시간대 식사 패턴은?",
+        options: [
+          { text: "바빠서 점심·저녁을 대충 때우거나 거른다.", score: { night: 2 } },
+          { text: "낮엔 잘 지키다가 밤에 혼자 있을 때 무너진다.", score: { reward: 2 } },
+          { text: "밥은 다 먹는데 틈틈이 간식·커피를 달고 산다.", score: { bored: 2 } }
+        ]
+      },
+      {
+        q: "야식을 다 먹고 난 직후 드는 감정은?",
+        options: [
+          { text: "\"아, 역시 먹길 잘했다\" 만족감 후 바로 취침.", score: { reward: 2 } },
+          { text: "속은 더부룩한데 왠지 모를 죄책감이 밀려온다.", score: { stress: 2 } },
+          { text: "먹어도 뭔가 아쉬워서 냉장고를 또 열어본다.", score: { bored: 2 } }
+        ]
+      },
+      {
+        q: "내가 가장 참기 힘든 유혹의 순간은?",
+        options: [
+          { text: "새벽까지 깨어 있는데 배에서 소리 날 때.", score: { night: 2 } },
+          { text: "금요일 밤이나 큰 일 끝낸 날 해방감 들 때.", score: { reward: 2 } },
+          { text: "기분 확 상하는 일이나 짜증 나는 톡 받았을 때.", score: { stress: 2 } }
+        ]
+      },
+      {
+        q: "야식 대신 이걸 먹는다면 가장 만족스러울 것 같은 건?",
+        options: [
+          { text: "속은 든든하고 부담 없는 단백질·계란류.", score: { night: 2 } },
+          { text: "오래 씹거나 가볍게 입 심심함을 달랠 간식.", score: { bored: 2 } },
+          { text: "한잔 분위기를 내거나 바삭하게 기분 풀리는 안주.", score: { reward: 2 } }
+        ]
+      }
+    ];
+
+    const RESULTS = {
+      reward: {
+        emoji: "🏆",
+        word: "보상형",
+        tagline: "오늘 하루 고생한 나에게 주는 '밤 10시 포상' 타입",
+        desc: "배고파서가 아니라 '수고한 나를 위로하는 의식'으로 야식을 찾는 유형이에요. 음식 자체를 꾹 참으면 반발 심리만 커지니, 바삭한 식감과 분위기만 그대로 살려주는 저당 대체 안주로 포상 루틴을 바꿔보세요.",
+        forbidden: "하루 종일 굶다가 밤에 '오늘만 치팅데이'로 보상 몰아주기",
+        giftTitle: "분위기·바삭함은 살리고 칼로리는 뺀 대체 안주",
+        giftDesc: "치맥 대신 꺼내 먹으면 죄책감 없이 '보상 완료' 스위치가 켜지는 조합이에요.",
+        gift1Label: "바삭한 닭가슴살 칩 보러가기",
+        gift1Url: COUPANG_LINKS.reward_1,
+        gift2Label: "논알콜 위스키향 시럽 보러가기",
+        gift2Url: COUPANG_LINKS.reward_2
+      },
+      bored: {
+        emoji: "🍿",
+        word: "입심심형",
+        tagline: "배는 안 고픈데 영상 켜면 손이 멈추지 않는 타입",
+        desc: "실제 공복감보다 '무언가 계속 씹는 감각'과 도파민이 필요한 상태예요. 과자 봉지를 통째로 뜯기 전에 포만감은 높고 칼로리는 낮은 젤리·크래커로 손과 입의 심심함을 먼저 채워주세요.",
+        forbidden: "유튜브·넷플릭스 보면서 대용량 과자 봉지 옆에 두고 먹기",
+        giftTitle: "오래 씹어도 부담 없는 가벼운 주전부리",
+        giftDesc: "밤에 영상 볼 때 손이 가도 칼로리 걱정이 뚝 떨어지는 대체템이에요.",
+        gift1Label: "곰곰 곤약젤리 최저가 확인하기",
+        gift1Url: COUPANG_LINKS.bored_1,
+        gift2Label: "담백한 오트밀 크래커 보러가기",
+        gift2Url: COUPANG_LINKS.bored_2
+      },
+      stress: {
+        emoji: "🔥",
+        word: "스트레스형",
+        tagline: "짜증과 피로를 매운맛·단맛으로 눌러 끄는 타입",
+        desc: "낮 동안 쌓인 긴장이 밤에 한꺼번에 풀리면서 자극적인 음식(매운맛/단맛)으로 뇌를 진정시키려는 패턴이에요. 의지로 억누르기보다 죄책감 적은 저당 디저트나 저칼로리 면 요리로 감정만 부드럽게 식혀주세요.",
+        forbidden: "화난 상태에서 매운 배달 음식 시켜 먹고 자책하며 눕기",
+        giftTitle: "당 폭발·매운맛 갈증 식히는 저칼로리 처방",
+        giftDesc: "기분은 확 풀어주면서 다음 날 붓기와 죄책감은 확 줄여줘요.",
+        gift1Label: "저당 아이스크림 모음 보러가기",
+        gift1Url: COUPANG_LINKS.stress_1,
+        gift2Label: "저칼로리 컵누들 보러가기",
+        gift2Url: COUPANG_LINKS.stress_2
+      },
+      night: {
+        emoji: "🌙",
+        word: "찐허기형",
+        tagline: "낮에 덜 먹어서 밤에 진짜 배가 고파지는 타입",
+        desc: "식욕 조절 실패가 아니라 단순히 낮 시간 열량·단백질이 부족해 뇌가 비상 신호를 보내는 거예요. 정제 탄수화물 대신 소화 부담이 적고 포만감이 오래가는 단백질 간식으로 가볍게 채우고 주무시는 게 훨씬 낫습니다.",
+        forbidden: "배에서 꼬르륵거리는데 물만 마시며 억지로 참다 새벽 폭식하기",
+        giftTitle: "속 편하고 든든하게 채우는 야간 단백질",
+        giftDesc: "잠들기 전 먹어도 속이 덜 부대끼고 아침까지 가벼운 조합이에요.",
+        gift1Label: "저당 단백질 쉐이크 보러가기",
+        gift1Url: COUPANG_LINKS.night_1,
+        gift2Label: "간편 구운 계란 보러가기",
+        gift2Url: COUPANG_LINKS.night_2
+      }
+    };
+
+    let currentIdx = 0;
+    let history = [];
+    let currentResultKey = "reward";
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function startQuiz() {
+      currentIdx = 0;
+      history = [];
+      showScreen("screen-quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIdx];
+      document.getElementById("q-number").textContent = `Q${currentIdx + 1}.`;
+      document.getElementById("q-text").textContent = q.q;
+      document.getElementById("progress-text").textContent = `${currentIdx + 1} / ${QUESTIONS.length}`;
+      document.getElementById("progress-fill").style.width = `${((currentIdx + 1) / QUESTIONS.length) * 100}%`;
+      document.getElementById("btn-back").style.visibility = currentIdx === 0 ? "hidden" : "visible";
+
+      const wrap = document.getElementById("options-wrap");
+      wrap.innerHTML = "";
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt.text;
+        btn.onclick = () => selectOption(opt.score);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function selectOption(scoreObj) {
+      history.push(scoreObj);
+      if (currentIdx < QUESTIONS.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function goBack() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        history.pop();
+        renderQuestion();
+      }
+    }
+
+    function showResult() {
+      const totals = { reward: 0, bored: 0, stress: 0, night: 0 };
+      history.forEach(s => {
+        Object.keys(s).forEach(k => {
+          totals[k] = (totals[k] || 0) + s[k];
+        });
+      });
+
+      const bestKey = Object.keys(totals).reduce((a, b) => (totals[a] >= totals[b] ? a : b));
+      currentResultKey = bestKey;
+      const r = RESULTS[bestKey];
+
+      document.getElementById("res-emoji").textContent = r.emoji;
+      document.getElementById("res-word").textContent = r.word;
+      document.getElementById("res-tagline").textContent = r.tagline;
+      document.getElementById("res-desc").textContent = r.desc;
+      document.getElementById("res-forbidden").textContent = r.forbidden;
+
+      document.getElementById("res-gift-title").textContent = r.giftTitle;
+      document.getElementById("res-gift-desc").textContent = r.giftDesc;
+      document.getElementById("res-gift-label-1").textContent = r.gift1Label;
+      document.getElementById("res-gift-link-1").href = r.gift1Url;
+      document.getElementById("res-gift-label-2").textContent = r.gift2Label;
+      document.getElementById("res-gift-link-2").href = r.gift2Url;
+
+      document.getElementById("cross-link").href = CROSS_LINK_URL;
+      showScreen("screen-result");
+    }
+
+    function copyResult() {
+      const r = RESULTS[currentResultKey];
+      const text = `내 야식·폭식 트리거는 [${r.word}] ${r.emoji}\n"${r.tagline}"\n너도 1분 만에 해독해봐 → ${window.location.href}`;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("결과와 링크가 복사되었습니다!");
+      }).catch(() => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("결과와 링크가 복사되었습니다!");
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function restartQuiz() {
+      startQuiz();
+    }
+  </script>
+</body>
+</html>
