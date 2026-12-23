@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>뽀모도로 집중력 타이머 & 데일리 투두리스트 | 업무·학습 루틴 플래너</title>
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --primary-hover: #fa5252;
+            --secondary: #4D96FF;
+            --bg-color: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text-main: #212529;
+            --text-sub: #868E96;
+            --border: #DEE2E6;
+            --success: #51CF66;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .nav-home {
+            display: inline-block;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--text-sub);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .nav-home:hover {
+            color: var(--primary);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        header p {
+            font-size: 15px;
+            color: var(--text-sub);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        /* Timer Section */
+        .timer-section {
+            text-align: center;
+        }
+
+        .timer-modes {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            background: #E9ECEF;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-sub);
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .timer-display {
+            font-size: 64px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            color: var(--text-main);
+            margin-bottom: 20px;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #E9ECEF;
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: #CED4DA;
+        }
+
+        /* Todo Section */
+        .todo-section h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .todo-input-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .todo-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .todo-input:focus {
+            border-color: var(--primary);
+        }
+
+        .todo-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+
+        .todo-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .todo-text {
+            font-size: 15px;
+            word-break: break-all;
+        }
+
+        .todo-text.completed {
+            text-decoration: line-through;
+            color: var(--text-sub);
+        }
+
+        .todo-del {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .todo-del:hover {
+            background: #FFE3E3;
+            color: #FA5252;
+        }
+
+        .empty-notice {
+            text-align: center;
+            color: var(--text-sub);
+            padding: 20px 0;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+<script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+    <div class="container">
+        <a href="../" class="nav-home">← 모두랩 홈</a>
+
+        <header>
+            <h1>뽀모도로 집중력 타이머 & 투두리스트</h1>
+            <p>25분 집중, 5분 휴식으로 오늘 하루 생산성을 극대화하세요.</p>
+        </header>
+
+        <!-- Timer Card -->
+        <div class="card timer-section">
+            <div class="timer-modes">
+                <button class="mode-btn active" onclick="switchMode('pomodoro', 25, this)">집중 (25분)</button>
+                <button class="mode-btn" onclick="switchMode('shortBreak', 5, this)">짧은 휴식 (5분)</button>
+                <button class="mode-btn" onclick="switchMode('longBreak', 15, this)">긴 휴식 (15분)</button>
+            </div>
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-controls">
+                <button class="btn btn-primary" id="startBtn" onclick="toggleTimer()">시작</button>
+                <button class="btn btn-secondary" onclick="resetTimer()">초기화</button>
+            </div>
+        </div>
+
+        <!-- Todo Card -->
+        <div class="card todo-section">
+            <h2>
+                <span>오늘의 할 일</span>
+                <span id="todoCount" style="font-size: 13px; color: var(--text-sub);">0개 완료</span>
+            </h2>
+            <div class="todo-input-box">
+                <input type="text" id="todoInput" class="todo-input" placeholder="할 일을 입력하고 엔터를 누르세요..." onkeypress="handleKeyPress(event)">
+                <button class="btn btn-primary" onclick="addTodo()">추가</button>
+            </div>
+            <ul class="todo-list" id="todoList">
+                <!-- 할 일 항목 동적 생성 -->
+            </ul>
+        </div>
+
+        <footer>
+            모두랩 · 플래너·루틴
+        </footer>
+    </div>
+
+    <script>
+        // 타이머 관련 변수
+        let timerMinutes = 25;
+        let timeLeft = timerMinutes * 60;
+        let timerId = null;
+        let isRunning = false;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const startBtn = document.getElementById('startBtn');
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function switchMode(mode, minutes, btnElement) {
+            pauseTimer();
+            timerMinutes = minutes;
+            timeLeft = minutes * 60;
+            updateTimerDisplay();
+
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            startBtn.textContent = '일시정지';
+            startBtn.classList.replace('btn-primary', 'btn-secondary');
+
+            timerId = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                } else {
+                    pauseTimer();
+                    alert('시간이 종료되었습니다! 휴식 또는 다음 작업을 진행하세요.');
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerId);
+            startBtn.textContent = '시작';
+            startBtn.classList.replace('btn-secondary', 'btn-primary');
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = timerMinutes * 60;
+            updateTimerDisplay();
+        }
+
+        // 투두리스트 관련 로직
+        let todos = JSON.parse(localStorage.getItem('supium_todos')) || [];
+
+        function saveTodos() {
+            localStorage.setItem('supium_todos', JSON.stringify(todos));
+            renderTodos();
+        }
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            todos.push({ id: Date.now(), text: text, completed: false });
+            input.value = '';
+            saveTodos();
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        }
+
+        function toggleTodo(id) {
+            todos = todos.map(todo => {
+                if (todo.id === id) {
+                    return { ...todo, completed: !todo.completed };
+                }
+                return todo;
+            });
+            saveTodos();
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            saveTodos();
+        }
+
+        function renderTodos() {
+            const listEl = document.getElementById('todoList');
+            const countEl = document.getElementById('todoCount');
+
+            if (todos.length === 0) {
+                listEl.innerHTML = `<li class="empty-notice">등록된 할 일이 없습니다. 오늘 목표를 추가해보세요!</li>`;
+                countEl.textContent = '0개 완료';
+                return;
+            }
+
+            let completedCount = todos.filter(t => t.completed).length;
+            countEl.textContent = `${completedCount}/${todos.length}개 완료`;
+
+            listEl.innerHTML = todos.map(todo => `
+                <li class="todo-item">
+                    <div class="todo-left">
+                        <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} onclick="toggleTodo(${todo.id})">
+                        <span class="todo-text ${todo.completed ? 'completed' : ''}">${escapeHtml(todo.text)}</span>
+                    </div>
+                    <button class="todo-del" onclick="deleteTodo(${todo.id})">삭제</button>
+                </li>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // 초기 렌더링
+        updateTimerDisplay();
+        renderTodos();
+    </script>
+
+<div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
+<div style="display:inline-block;max-width:100%;overflow-x:auto;"><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script></div>
+<p style="margin:8px 0 0;font-size:12px;color:#6b7280;line-height:1.4;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</div>
+</body>
+</html>

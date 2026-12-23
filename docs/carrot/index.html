@@ -1,755 +1,440 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2027 새해 습관 형성 66일 챌린지 | 갓생 데일리 루틴 트래커</title>
-  <style>
-    :root {
-      --primary: #4f46e5;
-      --primary-light: #eef2ff;
-      --primary-dark: #3730a3;
-      --accent: #10b981;
-      --accent-light: #ecfdf5;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #1e293b;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --streak: #f59e0b;
-      --radius: 14px;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>뽀모도로 집중력 타이머 & 데일리 투두리스트 | 업무·학습 루틴 플래너</title>
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --primary-hover: #fa5252;
+            --secondary: #4D96FF;
+            --bg-color: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text-main: #212529;
+            --text-sub: #868E96;
+            --border: #DEE2E6;
+            --success: #51CF66;
+        }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
 
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-    }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 20px;
+        }
 
-    .top-nav {
-      width: 100%;
-      max-width: 760px;
-      margin-bottom: 12px;
-    }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
 
-    .home-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
+        .nav-home {
+            display: inline-block;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--text-sub);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
 
-    .home-link:hover {
-      color: var(--primary);
-    }
+        .nav-home:hover {
+            color: var(--primary);
+        }
 
-    .container {
-      width: 100%;
-      max-width: 760px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
 
-    .header-card {
-      background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
-      color: white;
-      padding: 26px 22px;
-      border-radius: var(--radius);
-      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.25);
-      position: relative;
-      overflow: hidden;
-    }
+        header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
 
-    .header-card::after {
-      content: '66';
-      position: absolute;
-      right: -10px;
-      bottom: -20px;
-      font-size: 110px;
-      font-weight: 900;
-      color: rgba(255, 255, 255, 0.08);
-      pointer-events: none;
-      line-height: 1;
-    }
+        header p {
+            font-size: 15px;
+            color: var(--text-sub);
+        }
 
-    .badge {
-      display: inline-block;
-      background: rgba(255, 255, 255, 0.22);
-      backdrop-filter: blur(4px);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      letter-spacing: 0.5px;
-    }
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
 
-    .header-card h1 {
-      font-size: 1.55rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-      letter-spacing: -0.5px;
-    }
+        /* Timer Section */
+        .timer-section {
+            text-align: center;
+        }
 
-    .header-card p {
-      font-size: 0.9rem;
-      color: #e0e7ff;
-      max-width: 90%;
-    }
+        .timer-modes {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
 
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 18px;
-    }
+        .mode-btn {
+            background: #E9ECEF;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-sub);
+            transition: all 0.2s;
+        }
 
-    .stat-item {
-      background: rgba(255, 255, 255, 0.12);
-      padding: 10px;
-      border-radius: 10px;
-      text-align: center;
-    }
+        .mode-btn.active {
+            background: var(--primary);
+            color: white;
+        }
 
-    .stat-label {
-      font-size: 0.72rem;
-      color: #c7d2fe;
-    }
+        .timer-display {
+            font-size: 64px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            color: var(--text-main);
+            margin-bottom: 20px;
+        }
 
-    .stat-value {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin-top: 2px;
-    }
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
 
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-      border: 1px solid var(--border);
-    }
+        .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s;
+        }
 
-    .card-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
 
-    .habit-input-group {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
 
-    .habit-input {
-      flex: 1;
-      padding: 12px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
+        .btn-secondary {
+            background-color: #E9ECEF;
+            color: var(--text-main);
+        }
 
-    .habit-input:focus {
-      border-color: var(--primary);
-    }
+        .btn-secondary:hover {
+            background-color: #CED4DA;
+        }
 
-    .btn-add {
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 10px;
-      padding: 0 18px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: background 0.2s;
-      white-space: nowrap;
-    }
+        /* Todo Section */
+        .todo-section h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-    .btn-add:hover {
-      background: var(--primary-dark);
-    }
+        .todo-input-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
 
-    .presets-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
+        .todo-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
 
-    .preset-pill {
-      font-size: 0.78rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 5px 10px;
-      border-radius: 20px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
+        .todo-input:focus {
+            border-color: var(--primary);
+        }
 
-    .preset-pill:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: var(--primary-light);
-    }
+        .todo-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
 
-    .habit-item {
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      transition: all 0.2s;
-      background: white;
-    }
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            animation: fadeIn 0.3s ease;
+        }
 
-    .habit-item.active {
-      border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
-    }
+        .todo-item:last-child {
+            border-bottom: none;
+        }
 
-    .habit-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
+        .todo-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
 
-    .habit-name {
-      font-size: 1.05rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
 
-    .habit-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+        .todo-text {
+            font-size: 15px;
+            word-break: break-all;
+        }
 
-    .streak-badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #b45309;
-      background: #fef3c7;
-      padding: 3px 8px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      gap: 3px;
-    }
+        .todo-text.completed {
+            text-decoration: line-through;
+            color: var(--text-sub);
+        }
 
-    .btn-delete {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      cursor: pointer;
-      font-size: 0.9rem;
-      padding: 4px;
-    }
+        .todo-del {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s, color 0.2s;
+        }
 
-    .btn-delete:hover {
-      color: #ef4444;
-    }
+        .todo-del:hover {
+            background: #FFE3E3;
+            color: #FA5252;
+        }
 
-    .progress-container {
-      margin-bottom: 14px;
-    }
+        .empty-notice {
+            text-align: center;
+            color: var(--text-sub);
+            padding: 20px 0;
+            font-size: 14px;
+        }
 
-    .progress-info {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 13px;
+            color: var(--text-sub);
+        }
 
-    .progress-bar-bg {
-      height: 8px;
-      background: #f1f5f9;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
-      width: 0%;
-      border-radius: 10px;
-      transition: width 0.3s ease;
-    }
-
-    .grid-66 {
-      display: grid;
-      grid-template-columns: repeat(11, 1fr);
-      gap: 5px;
-      padding: 10px;
-      background: #f8fafc;
-      border-radius: 10px;
-      border: 1px solid #edf2f7;
-    }
-
-    @media (max-width: 480px) {
-      .grid-66 {
-        grid-template-columns: repeat(6, 1fr);
-        gap: 4px;
-      }
-    }
-
-    .day-box {
-      aspect-ratio: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border-radius: 6px;
-      background: white;
-      border: 1px solid #e2e8f0;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #94a3b8;
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.15s ease;
-      position: relative;
-    }
-
-    .day-box:hover {
-      border-color: #cbd5e1;
-      transform: translateY(-1px);
-    }
-
-    .day-box.completed {
-      background: var(--accent);
-      color: white;
-      border-color: var(--accent);
-      box-shadow: 0 2px 4px rgba(16, 185, 129, 0.25);
-    }
-
-    .day-box.completed::after {
-      content: '✓';
-      font-size: 0.65rem;
-      font-weight: 900;
-      line-height: 1;
-      margin-top: 1px;
-    }
-
-    .day-box.milestone {
-      border: 1.5px dashed #f59e0b;
-    }
-
-    .day-box.milestone.completed {
-      border-style: solid;
-      background: #f59e0b;
-      border-color: #d97706;
-      box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
-    }
-
-    .day-box.milestone::before {
-      content: '★';
-      position: absolute;
-      top: 1px;
-      right: 2px;
-      font-size: 0.55rem;
-      color: #f59e0b;
-    }
-
-    .day-box.milestone.completed::before {
-      color: white;
-    }
-
-    .guide-box {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 10px;
-      padding: 14px 16px;
-      font-size: 0.85rem;
-      color: #1e40af;
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-    }
-
-    .guide-box svg {
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--text-muted);
-    }
-
-    .empty-state-icon {
-      font-size: 2.2rem;
-      margin-bottom: 8px;
-    }
-
-    .action-row {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .btn-secondary {
-      background: white;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    footer {
-      margin-top: 30px;
-      text-align: center;
-      font-size: 0.78rem;
-      color: #94a3b8;
-    }
-  </style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+    <div class="container">
+        <a href="../" class="nav-home">← 모두랩 홈</a>
 
-  <div class="top-nav">
-    <a href="../" class="home-link">← 수피움 홈</a>
-  </div>
+        <header>
+            <h1>뽀모도로 집중력 타이머 & 투두리스트</h1>
+            <p>25분 집중, 5분 휴식으로 오늘 하루 생산성을 극대화하세요.</p>
+        </header>
 
-  <div class="container">
-    <!-- 헤더 -->
-    <div class="header-card">
-      <span class="badge">과학적 습관 형성 프로젝트</span>
-      <h1>2027 갓생 습관 66일 챌린지</h1>
-      <p>뇌 과학이 증명한 새로운 습관 형성 기간 66일. 매일 하루 한 번 체크하고 나만의 변화를 완성하세요.</p>
-
-      <div class="stats-bar">
-        <div class="stat-item">
-          <div class="stat-label">진행 중인 습관</div>
-          <div class="stat-value" id="totalHabitsCount">0개</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">전체 달성 도장</div>
-          <div class="stat-value" id="totalChecksCount">0회</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">전체 평균 진척도</div>
-          <div class="stat-value" id="totalAvgPercent">0%</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 과학적 원리 안내 팁 -->
-    <div class="guide-box">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="16" x2="12" y2="12"></line>
-        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-      </svg>
-      <div>
-        <strong>왜 66일일까요?</strong> 런던대학교 필리파 랠리 교수팀의 연구에 따르면, 의지력 소모 없이 행동이 저절로 체화되는 '자동성' 형성에는 평균 66일이 걸립니다. 21일, 40일, 66일 마일스톤(★)을 달성해보세요!
-      </div>
-    </div>
-
-    <!-- 습관 추가 섹션 -->
-    <div class="card">
-      <div class="card-title">
-        <span>+ 새로운 실천 습관 등록</span>
-      </div>
-      <div class="habit-input-group">
-        <input type="text" id="habitInput" class="habit-input" placeholder="매일 실천할 목표 (예: 아침 공복 미온수 1잔, 20분 독서)" maxlength="40">
-        <button class="btn-add" id="btnAddHabit">도전 시작</button>
-      </div>
-
-      <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px;">💡 자주 도전하는 추천 습관 클릭:</div>
-      <div class="presets-container">
-        <span class="preset-pill" onclick="quickAdd('기상 직후 물 한 잔 마시기')">💧 기상 직후 물 한 잔</span>
-        <span class="preset-pill" onclick="quickAdd('하루 20분 독서하기')">📖 하루 20분 독서</span>
-        <span class="preset-pill" onclick="quickAdd('스트레칭 및 맨몸운동 15분')">🧘 스트레칭 15분</span>
-        <span class="preset-pill" onclick="quickAdd('영양제 챙겨 먹기')">💊 영양제 챙겨먹기</span>
-        <span class="preset-pill" onclick="quickAdd('잠들기 전 휴대폰 멀리두기')">🌙 취침 전 폰 멀리두기</span>
-        <span class="preset-pill" onclick="quickAdd('하루 감사일기 3줄 쓰기')">✍️ 감사일기 3줄</span>
-      </div>
-    </div>
-
-    <!-- 습관 목록 & 66일 그리드 -->
-    <div id="habitListContainer">
-      <!-- 동적 생성 -->
-    </div>
-
-    <div class="action-row" id="clearAllRow" style="display: none;">
-      <button class="btn-secondary" onclick="resetAllData()">전체 데이터 초기화</button>
-    </div>
-  </div>
-
-  <footer>
-    수피움 · 플래너·루틴
-  </footer>
-
-  <script>
-    const STORAGE_KEY = 'supium_habit_66_tracker_v1';
-    let habits = [];
-
-    // 로드
-    function loadHabits() {
-      const data = localStorage.getItem(STORAGE_KEY);
-      if (data) {
-        try {
-          habits = JSON.parse(data);
-        } catch (e) {
-          habits = [];
-        }
-      } else {
-        // 기본 예시 2개 제공
-        habits = [
-          {
-            id: 'demo-1',
-            title: '기상 직후 물 500ml 마시기 💧',
-            createdAt: new Date().toISOString(),
-            completedDays: [1, 2, 3]
-          },
-          {
-            id: 'demo-2',
-            title: '하루 20분 독서 또는 공부 📖',
-            createdAt: new Date().toISOString(),
-            completedDays: [1, 2]
-          }
-        ];
-        saveHabits();
-      }
-      renderHabits();
-    }
-
-    function saveHabits() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
-      updateGlobalStats();
-    }
-
-    function addHabit(title) {
-      const trimmed = title.trim();
-      if (!trimmed) return;
-      if (habits.length >= 8) {
-        alert('습관은 한 번에 최대 8개까지 집중하는 것을 권장합니다.');
-        return;
-      }
-      const newHabit = {
-        id: 'habit_' + Date.now(),
-        title: trimmed,
-        createdAt: new Date().toISOString(),
-        completedDays: []
-      };
-      habits.unshift(newHabit);
-      saveHabits();
-      renderHabits();
-      document.getElementById('habitInput').value = '';
-    }
-
-    function quickAdd(title) {
-      addHabit(title);
-    }
-
-    function deleteHabit(id) {
-      if (confirm('이 습관과 실천 기록을 삭제하시겠습니까?')) {
-        habits = habits.filter(h => h.id !== id);
-        saveHabits();
-        renderHabits();
-      }
-    }
-
-    function toggleDay(habitId, dayNum) {
-      const habit = habits.find(h => h.id === habitId);
-      if (!habit) return;
-
-      const index = habit.completedDays.indexOf(dayNum);
-      if (index > -1) {
-        habit.completedDays.splice(index, 1);
-      } else {
-        habit.completedDays.push(dayNum);
-        habit.completedDays.sort((a, b) => a - b);
-      }
-      saveHabits();
-      renderHabits();
-    }
-
-    function calculateStreak(completedDays) {
-      if (!completedDays || completedDays.length === 0) return 0;
-      // 연속으로 이어진 가장 큰 값 카운트 (간이 스트릭)
-      let maxContig = 0;
-      let curContig = 0;
-      const sorted = [...new Set(completedDays)].sort((a, b) => a - b);
-      for (let i = 0; i < sorted.length; i++) {
-        if (i === 0 || sorted[i] === sorted[i - 1] + 1) {
-          curContig++;
-        } else {
-          curContig = 1;
-        }
-        if (curContig > maxContig) maxContig = curContig;
-      }
-      return sorted.length; // 총 완료 누적 수
-    }
-
-    function updateGlobalStats() {
-      const totalCount = habits.length;
-      let totalChecks = 0;
-      habits.forEach(h => {
-        totalChecks += (h.completedDays ? h.completedDays.length : 0);
-      });
-
-      const maxPossible = totalCount * 66;
-      const avgPercent = maxPossible > 0 ? Math.round((totalChecks / maxPossible) * 100) : 0;
-
-      document.getElementById('totalHabitsCount').textContent = `${totalCount}개`;
-      document.getElementById('totalChecksCount').textContent = `${totalChecks}회`;
-      document.getElementById('totalAvgPercent').textContent = `${avgPercent}%`;
-
-      const clearBtn = document.getElementById('clearAllRow');
-      if (clearBtn) {
-        clearBtn.style.display = totalCount > 0 ? 'flex' : 'none';
-      }
-    }
-
-    function resetAllData() {
-      if (confirm('모든 습관과 체크 기록을 완전히 초기화하시겠습니까?')) {
-        habits = [];
-        saveHabits();
-        renderHabits();
-      }
-    }
-
-    function renderHabits() {
-      const container = document.getElementById('habitListContainer');
-      container.innerHTML = '';
-
-      if (habits.length === 0) {
-        container.innerHTML = `
-          <div class="card empty-state">
-            <div class="empty-state-icon">🌱</div>
-            <h3 style="margin-bottom: 6px; font-size: 1.1rem;">아직 등록된 습관이 없습니다</h3>
-            <p style="font-size: 0.88rem;">위 입력창에 새해 매일 실천하고 싶은 작은 습관을 적어보세요.</p>
-          </div>
-        `;
-        updateGlobalStats();
-        return;
-      }
-
-      habits.forEach(habit => {
-        const checkedSet = new Set(habit.completedDays || []);
-        const count = checkedSet.size;
-        const percent = Math.min(100, Math.round((count / 66) * 100));
-
-        const itemEl = document.createElement('div');
-        itemEl.className = 'habit-item';
-
-        let gridHtml = '';
-        for (let i = 1; i <= 66; i++) {
-          const isDone = checkedSet.has(i);
-          const isMilestone = (i === 21 || i === 40 || i === 66);
-          const milestoneClass = isMilestone ? 'milestone' : '';
-          const completedClass = isDone ? 'completed' : '';
-
-          gridHtml += `
-            <div class="day-box ${milestoneClass} ${completedClass}" 
-                 onclick="toggleDay('${habit.id}', ${i})"
-                 title="${i}일차 ${isDone ? '완료 취소' : '체크 완료'}">
-              ${i}
+        <!-- Timer Card -->
+        <div class="card timer-section">
+            <div class="timer-modes">
+                <button class="mode-btn active" onclick="switchMode('pomodoro', 25, this)">집중 (25분)</button>
+                <button class="mode-btn" onclick="switchMode('shortBreak', 5, this)">짧은 휴식 (5분)</button>
+                <button class="mode-btn" onclick="switchMode('longBreak', 15, this)">긴 휴식 (15분)</button>
             </div>
-          `;
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-controls">
+                <button class="btn btn-primary" id="startBtn" onclick="toggleTimer()">시작</button>
+                <button class="btn btn-secondary" onclick="resetTimer()">초기화</button>
+            </div>
+        </div>
+
+        <!-- Todo Card -->
+        <div class="card todo-section">
+            <h2>
+                <span>오늘의 할 일</span>
+                <span id="todoCount" style="font-size: 13px; color: var(--text-sub);">0개 완료</span>
+            </h2>
+            <div class="todo-input-box">
+                <input type="text" id="todoInput" class="todo-input" placeholder="할 일을 입력하고 엔터를 누르세요..." onkeypress="handleKeyPress(event)">
+                <button class="btn btn-primary" onclick="addTodo()">추가</button>
+            </div>
+            <ul class="todo-list" id="todoList">
+                <!-- 할 일 항목 동적 생성 -->
+            </ul>
+        </div>
+
+        <footer>
+            모두랩 · 플래너·루틴
+        </footer>
+    </div>
+
+    <script>
+        // 타이머 관련 변수
+        let timerMinutes = 25;
+        let timeLeft = timerMinutes * 60;
+        let timerId = null;
+        let isRunning = false;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const startBtn = document.getElementById('startBtn');
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
         }
 
-        itemEl.innerHTML = `
-          <div class="habit-header">
-            <div class="habit-name">
-              <span>🎯 ${escapeHtml(habit.title)}</span>
-            </div>
-            <div class="habit-actions">
-              <span class="streak-badge">🔥 ${count}일 달성</span>
-              <button class="btn-delete" onclick="deleteHabit('${habit.id}')" title="삭제">✕</button>
-            </div>
-          </div>
+        function switchMode(mode, minutes, btnElement) {
+            pauseTimer();
+            timerMinutes = minutes;
+            timeLeft = minutes * 60;
+            updateTimerDisplay();
 
-          <div class="progress-container">
-            <div class="progress-info">
-              <span>진행률: ${percent}% (${count}/66일)</span>
-              <span>${percent >= 100 ? '🎉 66일 완주 성공!' : (66 - count) + '일 남음'}</span>
-            </div>
-            <div class="progress-bar-bg">
-              <div class="progress-bar-fill" style="width: ${percent}%;"></div>
-            </div>
-          </div>
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
 
-          <div class="grid-66">
-            ${gridHtml}
-          </div>
-        `;
+        function toggleTimer() {
+            if (isRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
 
-        container.appendChild(itemEl);
-      });
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            startBtn.textContent = '일시정지';
+            startBtn.classList.replace('btn-primary', 'btn-secondary');
 
-      updateGlobalStats();
-    }
+            timerId = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                } else {
+                    pauseTimer();
+                    alert('시간이 종료되었습니다! 휴식 또는 다음 작업을 진행하세요.');
+                }
+            }, 1000);
+        }
 
-    function escapeHtml(text) {
-      const map = {
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#039;'
-      };
-      return text.replace(/[&<>"']/g, function(m) { return map[m]; });
-    }
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerId);
+            startBtn.textContent = '시작';
+            startBtn.classList.replace('btn-secondary', 'btn-primary');
+        }
 
-    // 이벤트 리스너
-    document.getElementById('btnAddHabit').addEventListener('click', () => {
-      const input = document.getElementById('habitInput');
-      addHabit(input.value);
-    });
+        function resetTimer() {
+            pauseTimer();
+            timeLeft = timerMinutes * 60;
+            updateTimerDisplay();
+        }
 
-    document.getElementById('habitInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        addHabit(e.target.value);
-      }
-    });
+        // 투두리스트 관련 로직
+        let todos = JSON.parse(localStorage.getItem('supium_todos')) || [];
 
-    // 시작
-    window.addEventListener('DOMContentLoaded', loadHabits);
-  </script>
+        function saveTodos() {
+            localStorage.setItem('supium_todos', JSON.stringify(todos));
+            renderTodos();
+        }
+
+        function addTodo() {
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            todos.push({ id: Date.now(), text: text, completed: false });
+            input.value = '';
+            saveTodos();
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                addTodo();
+            }
+        }
+
+        function toggleTodo(id) {
+            todos = todos.map(todo => {
+                if (todo.id === id) {
+                    return { ...todo, completed: !todo.completed };
+                }
+                return todo;
+            });
+            saveTodos();
+        }
+
+        function deleteTodo(id) {
+            todos = todos.filter(todo => todo.id !== id);
+            saveTodos();
+        }
+
+        function renderTodos() {
+            const listEl = document.getElementById('todoList');
+            const countEl = document.getElementById('todoCount');
+
+            if (todos.length === 0) {
+                listEl.innerHTML = `<li class="empty-notice">등록된 할 일이 없습니다. 오늘 목표를 추가해보세요!</li>`;
+                countEl.textContent = '0개 완료';
+                return;
+            }
+
+            let completedCount = todos.filter(t => t.completed).length;
+            countEl.textContent = `${completedCount}/${todos.length}개 완료`;
+
+            listEl.innerHTML = todos.map(todo => `
+                <li class="todo-item">
+                    <div class="todo-left">
+                        <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} onclick="toggleTodo(${todo.id})">
+                        <span class="todo-text ${todo.completed ? 'completed' : ''}">${escapeHtml(todo.text)}</span>
+                    </div>
+                    <button class="todo-del" onclick="deleteTodo(${todo.id})">삭제</button>
+                </li>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+
+        // 초기 렌더링
+        updateTimerDisplay();
+        renderTodos();
+    </script>
 
 <div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
 <div style="display:inline-block;max-width:100%;overflow-x:auto;"><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script></div>
@@ -757,4 +442,3 @@
 </div>
 </body>
 </html>
-```

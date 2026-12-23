@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>외식비 절약 시뮬레이터</title>
+    <style>
+        body { font-family: sans-serif; line-height: 1.6; padding: 20px; background-color: #f4f7f6; color: #333; }
+        .container { max-width: 500px; margin: auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { color: #2c3e50; text-align: center; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #27ae60; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        #result { margin-top: 20px; padding: 15px; background: #e8f6ef; border-radius: 6px; text-align: center; font-weight: bold; }
+        .footer { text-align: center; font-size: 12px; color: #888; margin-top: 20px; }
+        a { color: #27ae60; text-decoration: none; font-size: 14px; }
+    </style>
+<script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+    <div class="container">
+        <a href="../">← 모두랩 홈</a>
+        <h2>외식비 vs 집밥 비교</h2>
+        <div class="input-group">
+            <label>1회 평균 외식 비용 (원)</label>
+            <input type="number" id="eatOut" placeholder="예: 15000">
+        </div>
+        <div class="input-group">
+            <label>1회 평균 집밥 비용 (원)</label>
+            <input type="number" id="homeCook" placeholder="예: 5000">
+        </div>
+        <div class="input-group">
+            <label>한 달 외식 횟수</label>
+            <input type="number" id="count" placeholder="예: 10">
+        </div>
+        <button onclick="calculate()">절약 금액 계산하기</button>
+        <div id="result">여기에 결과가 표시됩니다.</div>
+    </div>
+    <div class="footer">모두랩 · 절약·계산기</div>
+
+    <script>
+        function calculate() {
+            const eatOut = parseFloat(document.getElementById('eatOut').value) || 0;
+            const homeCook = parseFloat(document.getElementById('homeCook').value) || 0;
+            const count = parseFloat(document.getElementById('count').value) || 0;
+            const saved = (eatOut - homeCook) * count;
+            const resultDiv = document.getElementById('result');
+            if(saved > 0) {
+                resultDiv.innerHTML = `한 달에 ${saved.toLocaleString()}원을 아낄 수 있어요!<br>1년이면 ${(saved * 12).toLocaleString()}원 절약 가능합니다.`;
+            } else {
+                resultDiv.innerHTML = "올바른 금액과 횟수를 입력해주세요.";
+            }
+        }
+    </script>
+
+<div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
+<div style="max-width:680px;margin:0 auto 10px;"><iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>
+<div style="display:inline-block;max-width:100%;overflow-x:auto;"><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script></div>
+<p style="margin:8px 0 0;font-size:12px;color:#6b7280;line-height:1.4;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</div>
+</body>
+</html>
