@@ -1,213 +1,681 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>스마트 연말정산 환급금 계산기 | 예상 세액 시뮬레이터</title>
-    <style>
-        :root {
-            --primary-color: #2b6cb0;
-            --primary-hover: #2c5282;
-            --accent-color: #319795;
-            --bg-color: #f7fafc;
-            --card-bg: #ffffff;
-            --text-color: #2d3748;
-            --text-light: #718096;
-            --border-color: #e2e8f0;
-            --radius: 12px;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; padding: 20px; }
-        .container { max-width: 680px; margin: 0 auto; background: var(--card-bg); padding: 30px; border-radius: var(--radius); box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
-        .nav-back { display: inline-block; margin-bottom: 20px; color: var(--primary-color); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
-        .nav-back:hover { text-decoration: underline; }
-        h1 { font-size: 1.7rem; font-weight: 700; margin-bottom: 8px; color: var(--text-color); }
-        .subtitle { color: var(--text-light); font-size: 0.95rem; margin-bottom: 30px; }
-        
-        .section-title { font-size: 1.1rem; font-weight: 600; margin: 25px 0 15px; color: var(--primary-color); border-bottom: 2px solid var(--border-color); padding-bottom: 5px; }
-        .form-group { margin-bottom: 16px; }
-        label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; }
-        .input-hint { font-size: 0.8rem; color: var(--text-light); margin-top: 4px; }
-        input[type="number"], select { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; background: #fff; transition: border 0.2s; }
-        input[type="number"]:focus, select:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(43,108,176,0.1); }
-        
-        .calc-btn { width: 100%; background: var(--primary-color); color: #fff; border: none; padding: 15px; font-size: 1.05rem; font-weight: 600; border-radius: 8px; cursor: pointer; margin-top: 25px; transition: background 0.2s; }
-        .calc-btn:hover { background: var(--primary-hover); }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 목돈 만들기 & 예적금 이자 계산기 | 세후 실수령액 시뮬레이터</title>
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #ecfdf5;
+      --accent: #d97706;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
 
-        .result-box { margin-top: 30px; background: #ebf8ff; border: 1px solid #bee3f8; border-radius: var(--radius); padding: 25px; text-align: center; display: none; }
-        .result-box.active { display: block; animation: fadeIn 0.4s ease-out; }
-        .result-title { font-size: 1rem; color: var(--text-light); margin-bottom: 5px; }
-        .result-amount { font-size: 2rem; font-weight: 700; color: var(--primary-color); margin: 10px 0; }
-        .result-desc { font-size: 0.9rem; color: var(--text-color); margin-top: 10px; }
-        
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        @media(max-width: 500px) { .grid-2 { grid-template-columns: 1fr; } }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
 
-        .footer { text-align: center; margin-top: 40px; font-size: 0.8rem; color: var(--text-light); border-top: 1px solid var(--border-color); padding-top: 20px; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
 
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+    .container {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    .top-nav {
+      margin-bottom: 16px;
+    }
+
+    .top-nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.2s;
+    }
+
+    .top-nav a:hover {
+      color: var(--primary);
+    }
+
+    header {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: white;
+      padding: 24px 20px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);
+      text-align: center;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.25);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.95;
+    }
+
+    /* 탭 메뉴 */
+    .tab-group {
+      display: flex;
+      background: #e2e8f0;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 22px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper input, .input-wrapper select {
+      width: 100%;
+      padding: 12px 14px;
+      padding-right: 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-wrapper input:focus, .input-wrapper select:focus {
+      border-color: var(--primary);
+    }
+
+    .input-wrapper .unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: #475569;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .chip-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .radio-pill-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .radio-pill {
+      position: relative;
+    }
+
+    .radio-pill input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .radio-pill label {
+      display: block;
+      padding: 10px 4px;
+      text-align: center;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .radio-pill input:checked + label {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* 결과 요약 카드 */
+    .result-box {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 1.5px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .result-header {
+      font-size: 0.88rem;
+      color: #166534;
+      font-weight: 600;
+      margin-bottom: 4px;
+      text-align: center;
+    }
+
+    .result-total {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #15803d;
+      text-align: center;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .result-details {
+      background: white;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .result-row .label {
+      color: var(--text-muted);
+    }
+
+    .result-row .val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .result-row.highlight .val {
+      color: var(--accent);
+    }
+
+    /* 목표 역산 뷰 */
+    .target-card {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .target-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #1e40af;
+      margin-bottom: 6px;
+    }
+
+    .target-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #2563eb;
+      margin-bottom: 6px;
+    }
+
+    .target-desc {
+      font-size: 0.82rem;
+      color: #3b82f6;
+    }
+
+    /* 팁 박스 */
+    .tip-box {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 14px;
+      border-radius: 8px;
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: #92400e;
+    }
+
+    .tip-box strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.88rem;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 30px;
+      padding-bottom: 16px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 12px;
+      }
+      header {
+        padding: 20px 16px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .result-total {
+        font-size: 1.7rem;
+      }
+      .radio-pill-group {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-    <div class="container">
-        <a href='../' class='nav-back'>← 수피움 홈</a>
-        <h1>스마트 연말정산 환급금 계산기</h1>
-        <p class="subtitle">총급여와 주요 공제 항목을 입력하여 올해 예상 세액을 빠르게 시뮬레이션 해보세요.</p>
 
-        <form id="taxForm">
-            <div class="section-title">1. 소득 정보 입력</div>
-            <div class="form-group">
-                <label for="totalSalary">연간 총급여액 (원)</label>
-                <input type="number" id="totalSalary" placeholder="예: 45000000" step="100000" required>
-                <div class="input-hint">비과세 소득을 제외한 연간 총 세전 급여를 입력하세요.</div>
-            </div>
-
-            <div class="section-title">2. 지출 및 공제 항목 입력</div>
-            <div class="grid-2">
-                <div class="form-group">
-                    <label for="cardUsage">신용카드 등 사용액 (원)</label>
-                    <input type="number" id="cardUsage" placeholder="예: 15000000" value="0">
-                </div>
-                <div class="form-group">
-                    <label for="cashReceipt">현금영수증·체크카드 (원)</label>
-                    <input type="number" id="cashReceipt" placeholder="예: 5000000" value="0">
-                </div>
-            </div>
-
-            <div class="grid-2">
-                <div class="form-group">
-                    <label for="pensave">연금계좌 납입액 (원)</label>
-                    <input type="number" id="pensave" placeholder="예: 4000000" value="0">
-                    <div class="input-hint">연금저축 및 IRP 합산 (최대 900만 원)</div>
-                </div>
-                <div class="form-group">
-                    <label for="medsave">의료비 지출액 (원)</label>
-                    <input type="number" id="medsave" placeholder="예: 1000000" value="0">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="paltax">이미 납부한 기납부세액 (소득세 기준, 원)</label>
-                <input type="number" id="paltax" placeholder="예: 2000000" required>
-                <div class="input-hint">매월 급여에서 공제된 근로소득 원천징수세액 합계 (급여 명세서 확인)</div>
-            </div>
-
-            <button type="button" class="calc-btn" onclick="calculateTax()">예상 환급금 계산하기</button>
-        </form>
-
-        <div id="resultBox" class="result-box">
-            <div class="result-title" id="resultLabel">예상 환급액</div>
-            <div class="result-amount" id="resultAmount">0원</div>
-            <div class="result-desc" id="resultDesc">안내: 본 계산 결과는 간이 시뮬레이션용이며, 실제 국세청 정산 결과와 차이가 있을 수 있습니다.</div>
-        </div>
-
-        <div class="footer">
-            수피움 · 절약·계산기
-        </div>
+  <div class="container">
+    <div class="top-nav">
+      <a href="../">← 수피움 홈</a>
     </div>
 
-    <script>
-        function calculateTax() {
-            const totalSalary = parseFloat(document.getElementById('totalSalary').value) || 0;
-            const cardUsage = parseFloat(document.getElementById('cardUsage').value) || 0;
-            const cashReceipt = parseFloat(document.getElementById('cashReceipt').value) || 0;
-            const pensave = parseFloat(document.getElementById('pensave').value) || 0;
-            const medsave = parseFloat(document.getElementById('medsave').value) || 0;
-            const paltax = parseFloat(document.getElementById('paltax').value) || 0;
+    <header>
+      <span class="badge">2027 새해 재테크 필수도구</span>
+      <h1>새해 목돈 만들기 계산기</h1>
+      <p>세후 실수령액 비교 & 1억 모으기 역산 시뮬레이터</p>
+    </header>
 
-            if (totalSalary <= 0) {
-                alert('연간 총급여액을 올바르게 입력해주세요.');
-                return;
-            }
+    <!-- 모드 선택 탭 -->
+    <div class="tab-group">
+      <button class="tab-btn active" onclick="switchMode('savings')">정기적금 (매월 저축)</button>
+      <button class="tab-btn" onclick="switchMode('deposit')">정기예금 (목돈 굴리기)</button>
+      <button class="tab-btn" onclick="switchMode('goal')">목표 금액 역산</button>
+    </div>
 
-            // 1. 근로소득공제 계산 (간이 공식)
-            let earnedIncomeDeduction = 0;
-            if (totalSalary <= 5000000) {
-                earnedIncomeDeduction = totalSalary * 0.7;
-            } else if (totalSalary <= 15000000) {
-                earnedIncomeDeduction = 3500000 + (totalSalary - 5000000) * 0.4;
-            } else if (totalSalary <= 45000000) {
-                earnedIncomeDeduction = 7500000 + (totalSalary - 15000000) * 0.15;
-            } else if (totalSalary <= 100000000) {
-                earnedIncomeDeduction = 12000000 + (totalSalary - 45000000) * 0.05;
-            } else {
-                earnedIncomeDeduction = 14750000 + (totalSalary - 100000000) * 0.02;
-            }
+    <main>
+      <!-- 계산기 입력 폼 -->
+      <section class="card" id="calcFormCard">
+        <h2 class="card-title" id="formTitle">💰 적금 조건 입력</h2>
 
-            const earnedIncomeAmount = totalSalary - earnedIncomeDeduction;
+        <!-- 금액 입력 필드 -->
+        <div class="input-group" id="amountGroup">
+          <label id="amountLabel">매월 납입 금액</label>
+          <div class="input-wrapper">
+            <input type="number" id="inputAmount" value="500000" step="10000" min="10000">
+            <span class="unit">원</span>
+          </div>
+          <div class="preset-chips" id="amountChips">
+            <button type="button" class="chip-btn" onclick="setAmount(300000)">30만</button>
+            <button type="button" class="chip-btn" onclick="setAmount(500000)">50만</button>
+            <button type="button" class="chip-btn" onclick="setAmount(1000000)">100만</button>
+            <button type="button" class="chip-btn" onclick="setAmount(2000000)">200만</button>
+          </div>
+        </div>
 
-            // 2. 신용카드 등 소득공제 (총급여 25% 초과분에 대해 적용)
-            const minCardSpend = totalSalary * 0.25;
-            const totalCardAndCash = cardUsage + cashReceipt;
-            let cardDeduction = 0;
-            if (totalCardAndCash > minCardSpend) {
-                const excess = totalCardAndCash - minCardSpend;
-                // 카드(15%), 현금·체크(30%) 복합 가중치 평균 대략 22% 적용
-                cardDeduction = Math.min(excess * 0.22, 3000000);
-            }
+        <!-- 기간 입력 필드 -->
+        <div class="input-group">
+          <label>저축 기간</label>
+          <div class="input-wrapper">
+            <input type="number" id="inputPeriod" value="12" step="1" min="1" max="120">
+            <span class="unit">개월</span>
+          </div>
+          <div class="preset-chips">
+            <button type="button" class="chip-btn" onclick="setPeriod(6)">6개월</button>
+            <button type="button" class="chip-btn" onclick="setPeriod(12)">12개월(1년)</button>
+            <button type="button" class="chip-btn" onclick="setPeriod(24)">24개월(2년)</button>
+            <button type="button" class="chip-btn" onclick="setPeriod(36)">36개월(3년)</button>
+          </div>
+        </div>
 
-            // 3. 연금계좌 세액공제 (납입액의 15%)
-            const pensionTaxCredit = Math.min(pensave, 9000000) * 0.15;
+        <!-- 금리 입력 필드 -->
+        <div class="input-group">
+          <label>연 이자율 (세전)</label>
+          <div class="input-wrapper">
+            <input type="number" id="inputRate" value="4.0" step="0.1" min="0.1" max="30">
+            <span class="unit">%</span>
+          </div>
+          <div class="preset-chips">
+            <button type="button" class="chip-btn" onclick="setRate(3.5)">3.5%</button>
+            <button type="button" class="chip-btn" onclick="setRate(4.0)">4.0%</button>
+            <button type="button" class="chip-btn" onclick="setRate(4.5)">4.5%</button>
+            <button type="button" class="chip-btn" onclick="setRate(5.0)">5.0%</button>
+          </div>
+        </div>
 
-            // 4. 의료비 세액공제 (총급여 3% 초과분의 15%)
-            const minMedSpend = totalSalary * 0.03;
-            let medTaxCredit = 0;
-            if (medsave > minMedSpend) {
-                medTaxCredit = Math.min((medsave - minMedSpend) * 0.15, 700000);
-            }
+        <!-- 과세 방식 선택 -->
+        <div class="input-group">
+          <label>이자 과세 구분</label>
+          <div class="radio-pill-group">
+            <div class="radio-pill">
+              <input type="radio" name="taxType" id="tax_normal" value="0.154" checked onchange="calculate()">
+              <label for="tax_normal">일반과세 (15.4%)</label>
+            </div>
+            <div class="radio-pill">
+              <input type="radio" name="taxType" id="tax_break" value="0.014" onchange="calculate()">
+              <label for="tax_break">세금우대 (1.4%)</label>
+            </div>
+            <div class="radio-pill">
+              <input type="radio" name="taxType" id="tax_free" value="0" onchange="calculate()">
+              <label for="tax_free">비과세 (0%)</label>
+            </div>
+          </div>
+        </div>
 
-            // 5. 과세표준 및 산출세액 (누진세율 구조 간이 적용)
-            const taxableIncome = Math.max(0, earnedIncomeAmount - 1500000 - cardDeduction); // 기본공제 150만 원 가정
-            
-            let calculatedTax = 0;
-            if (taxableIncome <= 14000000) {
-                calculatedTax = taxableIncome * 0.06;
-            } else if (taxableIncome <= 50000000) {
-                calculatedTax = 840000 + (taxableIncome - 14000000) * 0.15;
-            } else if (taxableIncome <= 88000000) {
-                calculatedTax = 6240000 + (taxableIncome - 50000000) * 0.24;
-            } else {
-                calculatedTax = 15360000 + (taxableIncome - 88000000) * 0.35;
-            }
+        <!-- 계산 결과 표시 영역 (적금/예금) -->
+        <div id="standardResultArea">
+          <div class="result-box">
+            <div class="result-header">만기 시 실제로 받는 총 금액</div>
+            <div class="result-total" id="resTotal">0원</div>
+            <div class="result-details">
+              <div class="result-row">
+                <span class="label">내가 넣은 원금 총액</span>
+                <span class="val" id="resPrincipal">0원</span>
+              </div>
+              <div class="result-row">
+                <span class="label">세전 발생 이자</span>
+                <span class="val" id="resGrossInterest">0원</span>
+              </div>
+              <div class="result-row">
+                <span class="label">이자 소득세 차감</span>
+                <span class="val" id="resTax">-0원</span>
+              </div>
+              <div class="result-row highlight">
+                <span class="label">실제 챙기는 순수 이자</span>
+                <span class="val" id="resNetInterest">+0원</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
-            // 6. 결정세액 (산출세액 - 근로소득세액공제 - 연금/의료비 세액공제)
-            const workTaxCredit = Math.min(calculatedTax * 0.5, 740000);
-            let finalTax = calculatedTax - workTaxCredit - pensionTaxCredit - medTaxCredit;
-            finalTax = Math.max(0, finalTax);
+        <!-- 목표 역산 결과 영역 -->
+        <div id="goalResultArea" style="display: none;">
+          <div class="target-card">
+            <div class="target-title">🎯 목표 달성을 위한 월 필수 저축액</div>
+            <div class="target-val" id="goalMonthly">0원</div>
+            <div class="target-desc" id="goalSummaryText">12개월 동안 매달 저축해야 합니다.</div>
+          </div>
+          <div class="result-details" style="margin-top: 14px;">
+            <div class="result-row">
+              <span class="label">모으려는 목표 목돈</span>
+              <span class="val" id="goalTargetVal">0원</span>
+            </div>
+            <div class="result-row">
+              <span class="label">순수 저축 원금</span>
+              <span class="val" id="goalPrincipalVal">0원</span>
+            </div>
+            <div class="result-row highlight">
+              <span class="label">이자로 채워지는 금액</span>
+              <span class="val" id="goalInterestVal">0원</span>
+            </div>
+          </div>
+        </div>
 
-            // 7. 환급(추징) 세액 = 기납부세액 - 결정세액 (+ 지방소득세 10% 감안하여 대략 보정)
-            const totalPaidTaxWithLocal = paltax * 1.1;
-            const finalTaxWithLocal = finalTax * 1.1;
-            const diff = totalPaidTaxWithLocal - finalTaxWithLocal;
+        <!-- 유용한 팁 카드 -->
+        <div class="tip-box" id="tipBox">
+          <strong>💡 멜론의 절약 꿀팁</strong>
+          <span id="tipText">적금 만기 이자는 첫 달 납입금에 12개월치, 마지막 달 납입금엔 1개월치 이자만 붙으므로 체감 금리는 예금보다 낮습니다. 목돈이 모이면 바로 정기예금으로 넘겨 굴리는 것이 유리합니다.</span>
+        </div>
+      </section>
+    </main>
 
-            const resultBox = document.getElementById('resultBox');
-            const resultLabel = document.getElementById('resultLabel');
-            const resultAmount = document.getElementById('resultAmount');
-            const resultDesc = document.getElementById('resultDesc');
+    <footer>
+      수피움 · 절약·계산기
+    </footer>
+  </div>
 
-            resultBox.classList.add('active');
+  <script>
+    let currentMode = 'savings'; // 'savings' | 'deposit' | 'goal'
 
-            const formattedDiff = Math.abs(Math.round(diff)).toLocaleString() + '원';
+    // 초기 이벤트 리스너 연결
+    ['inputAmount', 'inputPeriod', 'inputRate'].forEach(id => {
+      document.getElementById(id).addEventListener('input', calculate);
+    });
 
-            if (diff > 0) {
-                resultLabel.textContent = '예상 환급액 (돌려받는 금액)';
-                resultAmount.textContent = '+' + formattedDiff;
-                resultAmount.style.color = 'var(--primary-color)';
-                resultDesc.textContent = '축하합니다! 납부한 세금 중 일부를 돌려받을 것으로 예상됩니다.';
-            } else if (diff < 0) {
-                resultLabel.textContent = '예상 납부액 (추징되는 금액)';
-                resultAmount.textContent = '-' + formattedDiff;
-                resultAmount.style.color = '#e53e3e';
-                resultDesc.textContent = '주의: 기납부 세액이 부족하여 추가로 세금을 납부해야 할 수 있습니다.';
-            } else {
-                resultLabel.textContent = '예상 정산 결과';
-                resultAmount.textContent = '0원';
-                resultAmount.style.color = 'var(--text-color)';
-                resultDesc.textContent = '납부한 세금과 결정세액이 정확히 일치합니다.';
-            }
+    function setAmount(val) {
+      document.getElementById('inputAmount').value = val;
+      calculate();
+    }
+
+    function setPeriod(val) {
+      document.getElementById('inputPeriod').value = val;
+      calculate();
+    }
+
+    function setRate(val) {
+      document.getElementById('inputRate').value = val;
+      calculate();
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      tabBtns[0].classList.toggle('active', mode === 'savings');
+      tabBtns[1].classList.toggle('active', mode === 'deposit');
+      tabBtns[2].classList.toggle('active', mode === 'goal');
+
+      const titleEl = document.getElementById('formTitle');
+      const amountLabel = document.getElementById('amountLabel');
+      const amountInput = document.getElementById('inputAmount');
+      const chipsEl = document.getElementById('amountChips');
+      const stdResult = document.getElementById('standardResultArea');
+      const goalResult = document.getElementById('goalResultArea');
+      const tipText = document.getElementById('tipText');
+
+      if (mode === 'savings') {
+        titleEl.textContent = '💰 정기적금 이자 계산';
+        amountLabel.textContent = '매월 납입 금액';
+        if (amountInput.value > 10000000) amountInput.value = 500000;
+        chipsEl.innerHTML = `
+          <button type="button" class="chip-btn" onclick="setAmount(300000)">30만</button>
+          <button type="button" class="chip-btn" onclick="setAmount(500000)">50만</button>
+          <button type="button" class="chip-btn" onclick="setAmount(1000000)">100만</button>
+          <button type="button" class="chip-btn" onclick="setAmount(2000000)">200만</button>
+        `;
+        stdResult.style.display = 'block';
+        goalResult.style.display = 'none';
+        tipText.innerHTML = '적금 만기 이자는 매월 분할 납입되므로 실효 수익률은 표기 금리의 약 절반 수준입니다. 새해 적금 풍차돌리기를 계획한다면 1년 만기 단위를 추천합니다.';
+      } else if (mode === 'deposit') {
+        titleEl.textContent = '🏦 정기예금 이자 계산';
+        amountLabel.textContent = '한 번에 예치할 목돈 금액';
+        amountInput.value = 10000000;
+        chipsEl.innerHTML = `
+          <button type="button" class="chip-btn" onclick="setAmount(5000000)">500만</button>
+          <button type="button" class="chip-btn" onclick="setAmount(10000000)">1,000만</button>
+          <button type="button" class="chip-btn" onclick="setAmount(30000000)">3,000만</button>
+          <button type="button" class="chip-btn" onclick="setAmount(50000000)">5,000만</button>
+        `;
+        stdResult.style.display = 'block';
+        goalResult.style.display = 'none';
+        tipText.innerHTML = '목돈을 한 번에 넣어두는 예금은 전체 금액에 약정 금리가 온전히 적용됩니다. 새해 목돈이 생기면 수시입출금 통장에 방치하지 말고 예금으로 묶어두세요.';
+      } else if (mode === 'goal') {
+        titleEl.textContent = '🎯 목표 목돈 모으기 역산';
+        amountLabel.textContent = '만들고 싶은 목표 목돈 금액';
+        amountInput.value = 10000000;
+        chipsEl.innerHTML = `
+          <button type="button" class="chip-btn" onclick="setAmount(10000000)">1,000만원</button>
+          <button type="button" class="chip-btn" onclick="setAmount(30000000)">3,000만원</button>
+          <button type="button" class="chip-btn" onclick="setAmount(50000000)">5,000만원</button>
+          <button type="button" class="chip-btn" onclick="setAmount(100000000)">1억원</button>
+        `;
+        stdResult.style.display = 'none';
+        goalResult.style.display = 'block';
+        tipText.innerHTML = '새해 1천만 원, 1억 모으기 등 뚜렷한 목표가 있다면 기간과 금리를 고려해 월 필요 저축액을 자동 계산해 드립니다. 작은 금액부터 꾸준히 유지하는 것이 핵심입니다.';
+      }
+
+      calculate();
+    }
+
+    function formatWon(num) {
+      return Math.round(num).toLocaleString('ko-KR') + '원';
+    }
+
+    function calculate() {
+      const amount = parseFloat(document.getElementById('inputAmount').value) || 0;
+      const period = parseInt(document.getElementById('inputPeriod').value, 10) || 0;
+      const rate = (parseFloat(document.getElementById('inputRate').value) || 0) / 100;
+      
+      const taxRadios = document.getElementsByName('taxType');
+      let taxRate = 0.154;
+      for (const r of taxRadios) {
+        if (r.checked) {
+          taxRate = parseFloat(r.value);
+          break;
         }
-    </script>
+      }
+
+      if (period <= 0 || amount <= 0) return;
+
+      if (currentMode === 'savings') {
+        // 정기적금 계산 (월복리 아닌 정기적금 단리 공식: 원금 * n(n+1)/2 * r/12)
+        const principal = amount * period;
+        const grossInterest = amount * (period * (period + 1) / 2) * (rate / 12);
+        const tax = grossInterest * taxRate;
+        const netInterest = grossInterest - tax;
+        const total = principal + netInterest;
+
+        document.getElementById('resTotal').textContent = formatWon(total);
+        document.getElementById('resPrincipal').textContent = formatWon(principal);
+        document.getElementById('resGrossInterest').textContent = formatWon(grossInterest);
+        document.getElementById('resTax').textContent = '-' + formatWon(tax);
+        document.getElementById('resNetInterest').textContent = '+' + formatWon(netInterest);
+
+      } else if (currentMode === 'deposit') {
+        // 정기예금 단리 계산: 원금 * (rate * period / 12)
+        const principal = amount;
+        const grossInterest = principal * rate * (period / 12);
+        const tax = grossInterest * taxRate;
+        const netInterest = grossInterest - tax;
+        const total = principal + netInterest;
+
+        document.getElementById('resTotal').textContent = formatWon(total);
+        document.getElementById('resPrincipal').textContent = formatWon(principal);
+        document.getElementById('resGrossInterest').textContent = formatWon(grossInterest);
+        document.getElementById('resTax').textContent = '-' + formatWon(tax);
+        document.getElementById('resNetInterest').textContent = '+' + formatWon(netInterest);
+
+      } else if (currentMode === 'goal') {
+        // 목표 금액 역산: 만기 세후 총액 = Target
+        // Target = M * n + M * (n(n+1)/2) * (r/12) * (1 - taxRate)
+        // M = Target / [ n + (n(n+1)/2) * (r/12) * (1 - taxRate) ]
+        const target = amount;
+        const factor = period + (period * (period + 1) / 2) * (rate / 12) * (1 - taxRate);
+        const monthly = target / factor;
+        const totalPrincipal = monthly * period;
+        const totalInterest = target - totalPrincipal;
+
+        document.getElementById('goalMonthly').textContent = '월 ' + formatWon(monthly);
+        document.getElementById('goalSummaryText').textContent = `${period}개월 동안 연 ${document.getElementById('inputRate').value}% 적금 납입 기준`;
+        document.getElementById('goalTargetVal').textContent = formatWon(target);
+        document.getElementById('goalPrincipalVal').textContent = formatWon(totalPrincipal);
+        document.getElementById('goalInterestVal').textContent = '+' + formatWon(totalInterest);
+      }
+    }
+
+    // 초기 계산 실행
+    calculate();
+  </script>
 
 <div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
 <div style="max-width:680px;margin:0 auto 10px;"><iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>
@@ -215,3 +683,4 @@
 </div>
 </body>
 </html>
+```

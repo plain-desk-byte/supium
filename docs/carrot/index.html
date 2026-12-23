@@ -1,472 +1,755 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2027 나만의 100권 독서 챌린지 플래너 | 완독 기록 & 장르 트래커</title>
-    <style>
-        :root {
-            --primary-color: #2b6cb0;
-            --secondary-color: #3182ce;
-            --bg-color: #f7fafc;
-            --card-bg: #ffffff;
-            --text-color: #2d3748;
-            --border-color: #e2e8f0;
-            --accent-color: #38a169;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 새해 습관 형성 66일 챌린지 | 갓생 데일리 루틴 트래커</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --primary-dark: #3730a3;
+      --accent: #10b981;
+      --accent-light: #ecfdf5;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --streak: #f59e0b;
+      --radius: 14px;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            padding: 20px;
-        }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
 
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
+    .top-nav {
+      width: 100%;
+      max-width: 760px;
+      margin-bottom: 12px;
+    }
 
-        .nav-back {
-            display: inline-block;
-            margin-bottom: 15px;
-            color: #4a5568;
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
 
-        .nav-back:hover {
-            color: var(--primary-color);
-            text-decoration: underline;
-        }
+    .home-link:hover {
+      color: var(--primary);
+    }
 
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-            background: linear-gradient(135deg, #2b6cb0 0%, #2c5282 100%);
-            color: white;
-            padding: 35px 20px;
-            border-radius: 16px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-        }
+    .container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
 
-        header h1 {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-            font-weight: 700;
-        }
+    .header-card {
+      background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+      color: white;
+      padding: 26px 22px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
 
-        header p {
-            font-size: 1rem;
-            opacity: 0.9;
-        }
+    .header-card::after {
+      content: '66';
+      position: absolute;
+      right: -10px;
+      bottom: -20px;
+      font-size: 110px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      line-height: 1;
+    }
 
-        .dashboard {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 30px;
-        }
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(4px);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
 
-        .stat-card {
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 12px;
-            text-align: center;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-        }
+    .header-card h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
 
-        .stat-card h3 {
-            font-size: 0.9rem;
-            color: #718096;
-            margin-bottom: 8px;
-        }
+    .header-card p {
+      font-size: 0.9rem;
+      color: #e0e7ff;
+      max-width: 90%;
+    }
 
-        .stat-card .number {
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
 
-        .progress-bar-container {
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            border: 1px solid var(--border-color);
-        }
+    .stat-item {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
 
-        .progress-label {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            font-weight: 600;
-            font-size: 0.95rem;
-        }
+    .stat-label {
+      font-size: 0.72rem;
+      color: #c7d2fe;
+    }
 
-        .progress-bar {
-            width: 100%;
-            height: 14px;
-            background-color: var(--border-color);
-            border-radius: 7px;
-            overflow: hidden;
-        }
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
 
-        .progress-fill {
-            height: 100%;
-            background-color: var(--accent-color);
-            width: 0%;
-            transition: width 0.4s ease;
-        }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border);
+    }
 
-        .section-title {
-            font-size: 1.3rem;
-            margin-bottom: 15px;
-            font-weight: 700;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-        .book-form {
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 30px;
-            border: 1px solid var(--border-color);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-        }
+    .habit-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
 
-        .form-grid {
-            display: grid;
-            grid-template-columns: 2fr 1.2fr 1fr auto;
-            gap: 10px;
-        }
+    .habit-input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
 
-        @media(max-width: 768px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-        }
+    .habit-input:focus {
+      border-color: var(--primary);
+    }
 
-        input, select {
-            padding: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            width: 100%;
-            outline: none;
-        }
+    .btn-add {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 0 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
 
-        input:focus, select:focus {
-            border-color: var(--primary-color);
-        }
+    .btn-add:hover {
+      background: var(--primary-dark);
+    }
 
-        button {
-            padding: 12px 24px;
-            background-color: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
+    .presets-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
 
-        button:hover {
-            background-color: var(--secondary-color);
-        }
+    .preset-pill {
+      font-size: 0.78rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
 
-        .book-list-container {
-            background: var(--card-bg);
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-            margin-bottom: 30px;
-        }
+    .preset-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
 
-        .book-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
+    .habit-item {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      transition: all 0.2s;
+      background: white;
+    }
 
-        .book-table th, .book-table td {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border-color);
-            font-size: 0.95rem;
-        }
+    .habit-item.active {
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+    }
 
-        .book-table th {
-            background-color: #edf2f7;
-            font-weight: 600;
-            color: #4a5568;
-        }
+    .habit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
 
-        .book-table tr:last-child td {
-            border-bottom: none;
-        }
+    .habit-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-        .badge {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            background-color: #ebf8ff;
-            color: #2b6cb0;
-        }
+    .habit-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-        .btn-delete {
-            background-color: #e53e3e;
-            padding: 6px 12px;
-            font-size: 0.8rem;
-        }
+    .streak-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 3px 8px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
 
-        .btn-delete:hover {
-            background-color: #c53030;
-        }
+    .btn-delete {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 4px;
+    }
 
-        .empty-state {
-            text-align: center;
-            padding: 40px;
-            color: #a0aec0;
-            font-size: 0.95rem;
-        }
+    .btn-delete:hover {
+      color: #ef4444;
+    }
 
-        .action-buttons {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-            margin-bottom: 20px;
-        }
+    .progress-container {
+      margin-bottom: 14px;
+    }
 
-        .btn-secondary {
-            background-color: #718096;
-        }
-        .btn-secondary:hover {
-            background-color: #4a5568;
-        }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
 
-        footer {
-            text-align: center;
-            font-size: 0.8rem;
-            color: #a0aec0;
-            margin-top: 40px;
-            padding-bottom: 20px;
-        }
-    </style>
+    .progress-bar-bg {
+      height: 8px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+      width: 0%;
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+
+    .grid-66 {
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 5px;
+      padding: 10px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #edf2f7;
+    }
+
+    @media (max-width: 480px) {
+      .grid-66 {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+      }
+    }
+
+    .day-box {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: white;
+      border: 1px solid #e2e8f0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #94a3b8;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .day-box:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    .day-box.completed {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+      box-shadow: 0 2px 4px rgba(16, 185, 129, 0.25);
+    }
+
+    .day-box.completed::after {
+      content: '✓';
+      font-size: 0.65rem;
+      font-weight: 900;
+      line-height: 1;
+      margin-top: 1px;
+    }
+
+    .day-box.milestone {
+      border: 1.5px dashed #f59e0b;
+    }
+
+    .day-box.milestone.completed {
+      border-style: solid;
+      background: #f59e0b;
+      border-color: #d97706;
+      box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+    }
+
+    .day-box.milestone::before {
+      content: '★';
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      font-size: 0.55rem;
+      color: #f59e0b;
+    }
+
+    .day-box.milestone.completed::before {
+      color: white;
+    }
+
+    .guide-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.85rem;
+      color: #1e40af;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .guide-box svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-secondary {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+  </style>
 <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-    <div class="container">
-        <a href="../" class="nav-back">← 수피움 홈</a>
 
-        <header>
-            <h1>2027 나만의 100권 독서 챌린지</h1>
-            <p>올해 읽은 책들을 기록하고 완독의 성취감을 채워보세요.</p>
-        </header>
+  <div class="top-nav">
+    <a href="../" class="home-link">← 수피움 홈</a>
+  </div>
 
-        <div class="dashboard">
-            <div class="stat-card">
-                <h3>총 완독 도서</h3>
-                <div class="number" id="totalCount">0권</div>
-            </div>
-            <div class="stat-card">
-                <h3>목표 달성률</h3>
-                <div class="number" id="percentRate">0%</div>
-            </div>
-            <div class="stat-card">
-                <h3>남은 도서</h3>
-                <div class="number" id="remainCount">100권</div>
-            </div>
+  <div class="container">
+    <!-- 헤더 -->
+    <div class="header-card">
+      <span class="badge">과학적 습관 형성 프로젝트</span>
+      <h1>2027 갓생 습관 66일 챌린지</h1>
+      <p>뇌 과학이 증명한 새로운 습관 형성 기간 66일. 매일 하루 한 번 체크하고 나만의 변화를 완성하세요.</p>
+
+      <div class="stats-bar">
+        <div class="stat-item">
+          <div class="stat-label">진행 중인 습관</div>
+          <div class="stat-value" id="totalHabitsCount">0개</div>
         </div>
-
-        <div class="progress-bar-container">
-            <div class="progress-label">
-                <span>100권 완독 챌린지 현황</span>
-                <span id="progressText">0 / 100권 (0%)</span>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
+        <div class="stat-item">
+          <div class="stat-label">전체 달성 도장</div>
+          <div class="stat-value" id="totalChecksCount">0회</div>
         </div>
-
-        <div class="book-form">
-            <h2 class="section-title" style="margin-bottom: 15px; font-size: 1.1rem;">새로운 완독 도서 추가</h2>
-            <div class="form-grid">
-                <input type="text" id="bookTitle" placeholder="책 제목을 입력하세요" />
-                <input type="text" id="bookAuthor" placeholder="저자" />
-                <select id="bookGenre">
-                    <option value="소설/문학">소설/문학</option>
-                    <option value="자기계발">자기계발</option>
-                    <option value="경제/경영">경제/경영</option>
-                    <option value="인문/역사">인문/역사</option>
-                    <option value="과학/기술">과학/기술</option>
-                    <option value="에세이/기타">에세이/기타</option>
-                </select>
-                <button onclick="addBook()">기록하기</button>
-            </div>
+        <div class="stat-item">
+          <div class="stat-label">전체 평균 진척도</div>
+          <div class="stat-value" id="totalAvgPercent">0%</div>
         </div>
-
-        <div class="section-title">
-            <span>완독 기록장</span>
-            <div class="action-buttons" style="margin-bottom: 0;">
-                <button class="btn-secondary" onclick="resetData()" style="padding: 8px 14px; font-size: 0.85rem;">전체 초기화</button>
-            </div>
-        </div>
-
-        <div class="book-list-container">
-            <table class="book-table">
-                <thead>
-                    <tr>
-                        <th style="width: 8%;">번호</th>
-                        <th style="width: 42%;">책 제목</th>
-                        <th style="width: 20%;">저자</th>
-                        <th style="width: 18%;">장르</th>
-                        <th style="width: 12%;">관리</th>
-                    </tr>
-                </thead>
-                <tbody id="bookTableBody">
-                    <tr>
-                        <td colspan="5" class="empty-state">아직 기록된 도서가 없습니다. 올해 첫 책을 기록해 보세요!</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-
-        <footer>
-            수피움 · 플래너·루틴
-        </footer>
+      </div>
     </div>
 
-    <script>
-        const STORAGE_KEY = 'supium_reading_challenge_2027';
-        let books = [];
+    <!-- 과학적 원리 안내 팁 -->
+    <div class="guide-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <div>
+        <strong>왜 66일일까요?</strong> 런던대학교 필리파 랠리 교수팀의 연구에 따르면, 의지력 소모 없이 행동이 저절로 체화되는 '자동성' 형성에는 평균 66일이 걸립니다. 21일, 40일, 66일 마일스톤(★)을 달성해보세요!
+      </div>
+    </div>
 
-        function loadBooks() {
-            const data = localStorage.getItem(STORAGE_KEY);
-            if (data) {
-                try {
-                    books = JSON.parse(data);
-                } catch(e) {
-                    books = [];
-                }
-            }
-            render();
+    <!-- 습관 추가 섹션 -->
+    <div class="card">
+      <div class="card-title">
+        <span>+ 새로운 실천 습관 등록</span>
+      </div>
+      <div class="habit-input-group">
+        <input type="text" id="habitInput" class="habit-input" placeholder="매일 실천할 목표 (예: 아침 공복 미온수 1잔, 20분 독서)" maxlength="40">
+        <button class="btn-add" id="btnAddHabit">도전 시작</button>
+      </div>
+
+      <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px;">💡 자주 도전하는 추천 습관 클릭:</div>
+      <div class="presets-container">
+        <span class="preset-pill" onclick="quickAdd('기상 직후 물 한 잔 마시기')">💧 기상 직후 물 한 잔</span>
+        <span class="preset-pill" onclick="quickAdd('하루 20분 독서하기')">📖 하루 20분 독서</span>
+        <span class="preset-pill" onclick="quickAdd('스트레칭 및 맨몸운동 15분')">🧘 스트레칭 15분</span>
+        <span class="preset-pill" onclick="quickAdd('영양제 챙겨 먹기')">💊 영양제 챙겨먹기</span>
+        <span class="preset-pill" onclick="quickAdd('잠들기 전 휴대폰 멀리두기')">🌙 취침 전 폰 멀리두기</span>
+        <span class="preset-pill" onclick="quickAdd('하루 감사일기 3줄 쓰기')">✍️ 감사일기 3줄</span>
+      </div>
+    </div>
+
+    <!-- 습관 목록 & 66일 그리드 -->
+    <div id="habitListContainer">
+      <!-- 동적 생성 -->
+    </div>
+
+    <div class="action-row" id="clearAllRow" style="display: none;">
+      <button class="btn-secondary" onclick="resetAllData()">전체 데이터 초기화</button>
+    </div>
+  </div>
+
+  <footer>
+    수피움 · 플래너·루틴
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'supium_habit_66_tracker_v1';
+    let habits = [];
+
+    // 로드
+    function loadHabits() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (data) {
+        try {
+          habits = JSON.parse(data);
+        } catch (e) {
+          habits = [];
+        }
+      } else {
+        // 기본 예시 2개 제공
+        habits = [
+          {
+            id: 'demo-1',
+            title: '기상 직후 물 500ml 마시기 💧',
+            createdAt: new Date().toISOString(),
+            completedDays: [1, 2, 3]
+          },
+          {
+            id: 'demo-2',
+            title: '하루 20분 독서 또는 공부 📖',
+            createdAt: new Date().toISOString(),
+            completedDays: [1, 2]
+          }
+        ];
+        saveHabits();
+      }
+      renderHabits();
+    }
+
+    function saveHabits() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
+      updateGlobalStats();
+    }
+
+    function addHabit(title) {
+      const trimmed = title.trim();
+      if (!trimmed) return;
+      if (habits.length >= 8) {
+        alert('습관은 한 번에 최대 8개까지 집중하는 것을 권장합니다.');
+        return;
+      }
+      const newHabit = {
+        id: 'habit_' + Date.now(),
+        title: trimmed,
+        createdAt: new Date().toISOString(),
+        completedDays: []
+      };
+      habits.unshift(newHabit);
+      saveHabits();
+      renderHabits();
+      document.getElementById('habitInput').value = '';
+    }
+
+    function quickAdd(title) {
+      addHabit(title);
+    }
+
+    function deleteHabit(id) {
+      if (confirm('이 습관과 실천 기록을 삭제하시겠습니까?')) {
+        habits = habits.filter(h => h.id !== id);
+        saveHabits();
+        renderHabits();
+      }
+    }
+
+    function toggleDay(habitId, dayNum) {
+      const habit = habits.find(h => h.id === habitId);
+      if (!habit) return;
+
+      const index = habit.completedDays.indexOf(dayNum);
+      if (index > -1) {
+        habit.completedDays.splice(index, 1);
+      } else {
+        habit.completedDays.push(dayNum);
+        habit.completedDays.sort((a, b) => a - b);
+      }
+      saveHabits();
+      renderHabits();
+    }
+
+    function calculateStreak(completedDays) {
+      if (!completedDays || completedDays.length === 0) return 0;
+      // 연속으로 이어진 가장 큰 값 카운트 (간이 스트릭)
+      let maxContig = 0;
+      let curContig = 0;
+      const sorted = [...new Set(completedDays)].sort((a, b) => a - b);
+      for (let i = 0; i < sorted.length; i++) {
+        if (i === 0 || sorted[i] === sorted[i - 1] + 1) {
+          curContig++;
+        } else {
+          curContig = 1;
+        }
+        if (curContig > maxContig) maxContig = curContig;
+      }
+      return sorted.length; // 총 완료 누적 수
+    }
+
+    function updateGlobalStats() {
+      const totalCount = habits.length;
+      let totalChecks = 0;
+      habits.forEach(h => {
+        totalChecks += (h.completedDays ? h.completedDays.length : 0);
+      });
+
+      const maxPossible = totalCount * 66;
+      const avgPercent = maxPossible > 0 ? Math.round((totalChecks / maxPossible) * 100) : 0;
+
+      document.getElementById('totalHabitsCount').textContent = `${totalCount}개`;
+      document.getElementById('totalChecksCount').textContent = `${totalChecks}회`;
+      document.getElementById('totalAvgPercent').textContent = `${avgPercent}%`;
+
+      const clearBtn = document.getElementById('clearAllRow');
+      if (clearBtn) {
+        clearBtn.style.display = totalCount > 0 ? 'flex' : 'none';
+      }
+    }
+
+    function resetAllData() {
+      if (confirm('모든 습관과 체크 기록을 완전히 초기화하시겠습니까?')) {
+        habits = [];
+        saveHabits();
+        renderHabits();
+      }
+    }
+
+    function renderHabits() {
+      const container = document.getElementById('habitListContainer');
+      container.innerHTML = '';
+
+      if (habits.length === 0) {
+        container.innerHTML = `
+          <div class="card empty-state">
+            <div class="empty-state-icon">🌱</div>
+            <h3 style="margin-bottom: 6px; font-size: 1.1rem;">아직 등록된 습관이 없습니다</h3>
+            <p style="font-size: 0.88rem;">위 입력창에 새해 매일 실천하고 싶은 작은 습관을 적어보세요.</p>
+          </div>
+        `;
+        updateGlobalStats();
+        return;
+      }
+
+      habits.forEach(habit => {
+        const checkedSet = new Set(habit.completedDays || []);
+        const count = checkedSet.size;
+        const percent = Math.min(100, Math.round((count / 66) * 100));
+
+        const itemEl = document.createElement('div');
+        itemEl.className = 'habit-item';
+
+        let gridHtml = '';
+        for (let i = 1; i <= 66; i++) {
+          const isDone = checkedSet.has(i);
+          const isMilestone = (i === 21 || i === 40 || i === 66);
+          const milestoneClass = isMilestone ? 'milestone' : '';
+          const completedClass = isDone ? 'completed' : '';
+
+          gridHtml += `
+            <div class="day-box ${milestoneClass} ${completedClass}" 
+                 onclick="toggleDay('${habit.id}', ${i})"
+                 title="${i}일차 ${isDone ? '완료 취소' : '체크 완료'}">
+              ${i}
+            </div>
+          `;
         }
 
-        function saveBooks() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
-        }
+        itemEl.innerHTML = `
+          <div class="habit-header">
+            <div class="habit-name">
+              <span>🎯 ${escapeHtml(habit.title)}</span>
+            </div>
+            <div class="habit-actions">
+              <span class="streak-badge">🔥 ${count}일 달성</span>
+              <button class="btn-delete" onclick="deleteHabit('${habit.id}')" title="삭제">✕</button>
+            </div>
+          </div>
 
-        function addBook() {
-            const titleInput = document.getElementById('bookTitle');
-            const authorInput = document.getElementById('bookAuthor');
-            const genreSelect = document.getElementById('bookGenre');
+          <div class="progress-container">
+            <div class="progress-info">
+              <span>진행률: ${percent}% (${count}/66일)</span>
+              <span>${percent >= 100 ? '🎉 66일 완주 성공!' : (66 - count) + '일 남음'}</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" style="width: ${percent}%;"></div>
+            </div>
+          </div>
 
-            const title = titleInput.value.trim();
-            const author = authorInput.value.trim() || '미상';
-            const genre = genreSelect.value;
+          <div class="grid-66">
+            ${gridHtml}
+          </div>
+        `;
 
-            if (!title) {
-                alert('책 제목을 입력해주세요.');
-                titleInput.focus();
-                return;
-            }
+        container.appendChild(itemEl);
+      });
 
-            if (books.length >= 100) {
-                alert('축하합니다! 100권 챌린지를 이미 달성하셨습니다.');
-                return;
-            }
+      updateGlobalStats();
+    }
 
-            books.push({
-                id: Date.now(),
-                title: title,
-                author: author,
-                genre: genre
-            });
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
 
-            saveBooks();
-            render();
+    // 이벤트 리스너
+    document.getElementById('btnAddHabit').addEventListener('click', () => {
+      const input = document.getElementById('habitInput');
+      addHabit(input.value);
+    });
 
-            titleInput.value = '';
-            authorInput.value = '';
-            titleInput.focus();
-        }
+    document.getElementById('habitInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        addHabit(e.target.value);
+      }
+    });
 
-        function deleteBook(id) {
-            if (confirm('이 기록을 삭제하시겠습니까?')) {
-                books = books.filter(b => b.id !== id);
-                saveBooks();
-                render();
-            }
-        }
-
-        function resetData() {
-            if (confirm('모든 독서 기록이 초기화됩니다. 정말 초기화하시겠습니까?')) {
-                books = [];
-                saveBooks();
-                render();
-            }
-        }
-
-        function render() {
-            const tbody = document.getElementById('bookTableBody');
-            const totalCountEl = document.getElementById('totalCount');
-            const percentRateEl = document.getElementById('percentRate');
-            const remainCountEl = document.getElementById('remainCount');
-            const progressTextEl = document.getElementById('progressText');
-            const progressFillEl = document.getElementById('progressFill');
-
-            const count = books.length;
-            const percent = Math.min(Math.round((count / 100) * 100), 100);
-            const remain = Math.max(100 - count, 0);
-
-            totalCountEl.textContent = count + '권';
-            percentRateEl.textContent = percent + '%';
-            remainCountEl.textContent = remain + '권';
-            progressTextEl.textContent = `${count} / 100권 (${percent}%)`;
-            progressFillEl.style.width = percent + '%';
-
-            if (count === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="empty-state">아직 기록된 도서가 없습니다. 올해 첫 책을 기록해 보세요!</td></tr>`;
-                return;
-            }
-
-            let html = '';
-            books.forEach((book, index) => {
-                html += `
-                    <tr>
-                        <td>${index + 1}</td>
-                        <td style="font-weight: 600;">${escapeHtml(book.title)}</td>
-                        <td>${escapeHtml(book.author)}</td>
-                        <td><span class="badge">${escapeHtml(book.genre)}</span></td>
-                        <td><button class="btn-delete" onclick="deleteBook(${book.id})">삭제</button></td>
-                    </tr>
-                `;
-            });
-            tbody.innerHTML = html;
-        }
-
-        function escapeHtml(str) {
-            return str.replace(/[&<>'"]/g, 
-                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
-            );
-        }
-
-        window.onload = loadBooks;
-    </script>
+    // 시작
+    window.addEventListener('DOMContentLoaded', loadHabits);
+  </script>
 
 <div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
 <div style="display:inline-block;max-width:100%;overflow-x:auto;"><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script></div>
@@ -474,3 +757,4 @@
 </div>
 </body>
 </html>
+```
