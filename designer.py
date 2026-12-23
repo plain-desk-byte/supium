@@ -39,6 +39,13 @@ FORBIDDEN_PUBLIC_TERMS = [
 
 MANUAL_TESTS = [
     {
+        "title": "내 '야식·폭식' 트리거 긴급 해독기",
+        "desc": "밤 10시마다 무너지는 진짜 이유와 죄책감 0% 대체템",
+        "url": "test/late-night-snack.html",
+        "category": "test",
+        "icon": "🌙"
+    },
+    {
         "title": "내 배우자/연인 '화 풀리는 버튼' 긴급 해독기",
         "desc": "성향별 사과 타이밍과 화해 팁 바로 확인",
         "url": "test/partner-anger.html",
@@ -76,7 +83,6 @@ def extract_html(text: str) -> str:
 
 
 def ensure_tracking_scripts(html: str) -> str:
-    # 기존 Clarity / GoatCounter 스크립트 중복 제거 후 최신 버전 강제 삽입
     html = re.sub(
         r"<!--\s*Microsoft Clarity\s*-->\s*<script[^>]*>.*?</script>",
         "",
@@ -122,8 +128,9 @@ def validate_html(html: str) -> tuple[bool, str]:
         return False, "Missing brand name 모두랩"
     if "menu.json" not in html:
         return False, "Missing menu.json fetch"
-    if "test/partner-anger.html" not in html:
-        return False, "Missing manual test link"
+    for item in MANUAL_TESTS:
+        if item["url"] not in html:
+            return False, f"Missing manual test link: {item['url']}"
     if CLARITY_ID not in html:
         return False, "Missing Clarity ID"
     if f"{GOATCOUNTER_SITE}.goatcounter.com" not in html:
