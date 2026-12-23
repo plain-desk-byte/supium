@@ -3,6 +3,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -89,10 +90,20 @@ def strip_code_fence(text: str) -> str:
     return match.group(1).strip() if match else text
 
 
+def get_goatcounter_slug() -> str:
+    return (
+        GOATCOUNTER_SITE.strip()
+        .replace("https://", "")
+        .replace("http://", "")
+        .split(".")[0]
+        .strip("/")
+    )
+
+
 def inject_tracker(page_html: str) -> str:
     if not GOATCOUNTER_SITE:
         return page_html
-    site_slug = GOATCOUNTER_SITE.replace("https://", "").replace("http://", "").split(".")[0]
+    site_slug = get_goatcounter_slug()
     script = (
         f'<script data-goatcounter="https://{site_slug}.goatcounter.com/count" '
         'async src="//gc.zgo.at/count.js"></script>'
@@ -150,9 +161,11 @@ def inject_coupang(page_html: str, choice: str = "BANNER") -> str:
 def fetch_recent_stats() -> str:
     if not GOATCOUNTER_SITE or not GOATCOUNTER_TOKEN:
         return "방문자 통계 미연결 (0명 기준)"
-    start = (datetime.now(KST) - timedelta(days=7)).strftime("%Y-%m-%d")
-    site_slug = GOATCOUNTER_SITE.replace("https://", "").replace("http://", "").split(".")[0]
-    url = f"https://{site_slug}.goatcounter.com/api/v0/stats/hits?start={start}"
+    now_utc = datetime.now(timezone.utc)
+    start = (now_utc - timedelta(days=7)).strftime("%Y-%m-%dT00:00:00Z")
+    end = now_utc.strftime("%Y-%m-%dT23:59:59Z")
+    site_slug = get_goatcounter_slug()
+    url = f"https://{site_slug}.goatcounter.com/api/v0/stats/hits?start={start}&end={end}"
     req = urllib.request.Request(
         url,
         headers={
@@ -168,6 +181,9 @@ def fetch_recent_stats() -> str:
             return "최근 7일 방문자 기록 없음 (0명)"
         lines = [f"- {item.get('path')}: {item.get('count', 0)}회" for item in hits[:15]]
         return "최근 7일 페이지별 조회수:\n" + "\n".join(lines)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")[:200]
+        return f"통계 조회 실패 (HTTP {e.code} | site={site_slug}): {body}"
     except Exception as e:
         return f"통계 조회 실패: {e}"
 
@@ -216,14 +232,12 @@ def ask_gemini(client: genai.Client, system_prompt: str, user_prompt: str) -> tu
 
 
 def update_menu_items(menu_items: list[dict], new_item: dict) -> list[dict]:
-    # 같은 제목/URL 중복 방지 후 최신순 맨 앞에 배치
     filtered = [
         item for item in menu_items
         if item.get("url") != new_item["url"] and item.get("title") != new_item["title"]
     ]
     combined = [new_item] + filtered
 
-    # 카테고리별 최대 MAX_ITEMS_PER_CATEGORY개만 정예로 유지
     counts: dict[str, int] = {}
     pruned: list[dict] = []
     for item in combined:
@@ -258,7 +272,7 @@ def run_citizen(
         f"너의 목표: {state['shared_goal']} "
         f"경쟁자 '{rival['name']}'({CITIZEN_ROLES[rival_key]['category']} 담당)과 절대 주제가 겹치지 않게 하면서 더 유용하고 방문자가 많이 찾는 웹페이지를 만들어라. "
         "불법, 사기, 허위정보, 과장 광고, 개인정보 수집 폼은 절대 넣지 마라. "
-        "페이지 화면 안에 'AI', '멜론', '당근', '회차', '제작·배포', '위젯' 같은 내부 운영 단어는 절대 쓰지 마라. "
+        "페이지 화면 안에 'AI', '수피움', '멜론', '당근', '회차', '제작·배포', '위젯' 같은 내부 운영 단어는 절대 쓰지 마라. "
         "페이지 하단에는 시스템이 네가 고른 쿠팡 파트너스 위젯과 대가성 문구를 자동 삽입하므로, 별도 광고 코드나 제휴 문구는 HTML 안에 직접 넣지 마라.\n"
         "사용 가능한 수익 위젯 옵션:\n"
         "- BANNER: 고객 관심 기반 상품 캐러셀 배너\n"
@@ -288,8 +302,8 @@ def run_citizen(
         f"[경쟁자({rival['name']})의 지난 작업 요약] {rival.get('last_summary') or '첫 출범'}\n\n"
         "이번 회차에 네 구역에 게시할 새 버전의 단일 HTML 페이지와 판단 일지를 작성하라.\n"
         "- 모바일에서도 깔끔하게 보이게 반응형 CSS를 포함할 것.\n"
-        "- 상단 왼쪽에 메인으로 돌아가는 작은 링크(`<a href='../'>← 수피움 홈</a>`)를 자연스럽게 넣어둘 것.\n"
-        f"- 하단에 작은 글씨로 '수피움 · {category}'만 표시할 것.\n"
+        "- 상단 왼쪽에 메인으로 돌아가는 작은 링크(`<a href='../'>← 모두랩 홈</a>`)를 자연스럽게 넣어둘 것.\n"
+        f"- 하단에 작은 글씨로 '모두랩 · {category}'만 표시할 것.\n"
         "- ===REASONING=== 과 ===HTML=== 구분자 외의 불필요한 인사말은 쓰지 말 것."
     )
 
@@ -301,7 +315,7 @@ def run_citizen(
     if "<html" not in page_html.lower():
         page_html = (
             "<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'>"
-            f"<title>{category} - 수피움</title></head><body>"
+            f"<title>{category} - 모두랩</title></head><body>"
             f"<h1>{category}</h1><pre>{html.escape(page_html)}</pre></body></html>"
         )
 
@@ -311,7 +325,6 @@ def run_citizen(
     out_dir = DOCS_DIR / citizen_key
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 개별 영구 파일로 저장 (기존 공유 링크 깨짐 방지) + 최신 index.html 유지
     page_filename = f"p{state['run_count']}.html"
     (out_dir / page_filename).write_text(page_html, encoding="utf-8")
     (out_dir / "index.html").write_text(page_html, encoding="utf-8")
@@ -392,7 +405,7 @@ def main() -> None:
     REPORTS_DIR.mkdir(exist_ok=True)
     report_path = REPORTS_DIR / f"{now_kst.strftime('%Y-%m-%d_%H%M')}_run{state['run_count']}.md"
     report_text = (
-        f"# {state['kingdom_name']} 국정 보고서 (run{state['run_count']})\n\n"
+        f"# 모두랩 운영 보고서 (run{state['run_count']})\n\n"
         f"- 실행 시각 (KST): {now_kst.strftime('%Y-%m-%d %H:%M:%S')}\n"
         f"- 이번 달 실행: {state['runs_this_month']} / {state['max_runs_per_month']}\n"
         f"- 메인 누적 카드 수: {len(menu_items)}개 (카테고리당 최대 {MAX_ITEMS_PER_CATEGORY}개)\n\n"
@@ -411,7 +424,7 @@ def main() -> None:
         f"### 판단 일지\n{carrot_result['reasoning']}\n"
     )
     report_path.write_text(report_text, encoding="utf-8")
-    print(f"수피움 run{state['run_count']} 완료! (누적 menu.json: {len(menu_items)}개)")
+    print(f"모두랩 run{state['run_count']} 완료! (누적 menu.json: {len(menu_items)}개)")
 
 
 if __name__ == "__main__":
