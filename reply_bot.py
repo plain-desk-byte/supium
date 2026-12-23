@@ -91,9 +91,9 @@ def save_replied(replied: set[str]):
     REPLIED_PATH.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def reply_to_comment(comment_id: str, text: str) -> str:
+def reply_to_comment(user_id: str, comment_id: str, text: str) -> str:
     created = api_post(
-        f"{THREADS_USER_ID}/threads",
+        f"{user_id}/threads",
         {
             "media_type": "TEXT",
             "text": text,
@@ -105,24 +105,27 @@ def reply_to_comment(comment_id: str, text: str) -> str:
         raise RuntimeError(f"No creation id for reply: {created}")
     time.sleep(2)
     published = api_post(
-        f"{THREADS_USER_ID}/threads_publish",
+        f"{user_id}/threads_publish",
         {"creation_id": creation_id},
     )
     return published.get("id", "")
 
 
 def main():
-    if not GEMINI_API_KEY or not THREADS_USER_ID or not THREADS_ACCESS_TOKEN:
-        raise RuntimeError("Required secrets are missing")
+    if not GEMINI_API_KEY or not THREADS_ACCESS_TOKEN:
+        raise RuntimeError("Required secrets (GEMINI_API_KEY, THREADS_ACCESS_TOKEN) are missing")
 
     client = genai.Client(api_key=GEMINI_API_KEY)
     replied = load_replied()
 
     profile = api_get("me", {"fields": "id,username"})
+    user_id = str(profile.get("id") or THREADS_USER_ID).strip()
     my_username = str(profile.get("username", "")).lower()
+    if not user_id:
+        raise RuntimeError("Could not resolve Threads user ID")
 
     threads_data = api_get(
-        f"{THREADS_USER_ID}/threads",
+        "me/threads",
         {"fields": "id,text,timestamp", "limit": 10},
     )
     posts = threads_data.get("data", [])
@@ -184,7 +187,7 @@ def main():
                 continue
 
             try:
-                rid = reply_to_comment(cid, reply_text)
+                rid = reply_to_comment(user_id, cid, reply_text)
                 print(f"[ok] Replied to {cid} -> {rid}: {reply_text}")
                 replied.add(cid)
                 sent_count += 1
