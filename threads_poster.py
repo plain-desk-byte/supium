@@ -2,393 +2,348 @@ import os
 import re
 import json
 import time
+import random
 import urllib.request
 import urllib.parse
 import urllib.error
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-
 from google import genai
 
-SITE_BASE_URL = "https://plain-desk-byte.github.io/supium"
-IMAGE_BASE_URL = f"{SITE_BASE_URL}/images"
-THREADS_API_BASE = "https://graph.threads.net/v1.0"
-DOCS_DIR = Path("docs")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+THREADS_USER_ID = os.environ.get("THREADS_USER_ID", "").strip()
+THREADS_ACCESS_TOKEN = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
 
-DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-FALLBACK_MODELS = list(dict.fromkeys([DEFAULT_MODEL, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]))
+MODEL_NAME = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+FALLBACK_MODELS = [MODEL_NAME, "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
-WEEKDAY_KO = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
+HOME_URL = "https://plain-desk-byte.github.io/supium/"
+IMAGES_BASE_URL = "https://plain-desk-byte.github.io/supium/images"
+TEST_DIR = Path("docs/test")
+STATE_PATH = Path("threads_state.json")
+
+KST = timezone(timedelta(hours=9))
+WEEKDAYS_KO = ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"]
 
 PERSONA_RULE = """
-[계정 주인 고정 설정 — 절대 위반 금지]
-- 너는 현재 혼자 지내는 **미혼·솔로 30대 초반 한국 여성**이야.
-- **절대 금지 설정/단어**: 남편, 신랑, 와이프, 배우자, 결혼, 신혼, 시댁, 육아, 아이/애기, 남자친구, 남친, 애인, 연인(본인 연인인 것처럼 말하기 금지).
-- 연애/커플/부부 관련 테스트나 주제를 소개할 때도 반드시 **'주변 친구들 얘기 듣다가', '친구 커플한테 보내줬더니', '나중에 써먹으려고'** 같은 제3자/솔로 시점으로만 말해!
-""".strip()
+[작성자 페르소나 - 절대 준수]
+- 30대 초반 미혼·솔로 한국 여성.
+- 말투: 친근하고 솔직한 반말/해요체 혼용 스레드 감성 (1~4줄로 짧고 읽기 좋게).
+- 절대 본인 얘기로 쓰면 안 되는 단어: 남편, 신랑, 와이프, 배우자, 결혼, 신혼, 시댁, 육아, 아이, 애기, 남자친구, 남친, 애인, 연인.
+- 연인/배우자 관련 테스트를 소개할 때는 반드시 '친구 커플한테 보내줬더니', '직장동료가 해보더니', '아는 언니 얘기 듣다가'처럼 타인·제3자 시점으로만 쓸 것.
+- 절대 노출 금지 내부 단어: 수피움, AI, 에이전트, 멜론, 당근, 국민 1, 국민 2.
+"""
 
-IMAGE_CATALOG = {
-    "morning": [
-        ("morning_1.png", "아침 외출 전 엘리베이터 거울 앞에서 핸드폰으로 얼굴 살짝 가리고 찍은 거울샷"),
-        ("morning_2.png", "아침 햇살 들어오는 카페 전신 거울 앞에서 찍은 오프숄더 니트 거울샷"),
-        ("morning_3.png", "아침 카페에 앉아 아우터 어깨에 걸치고 찍은 셀카"),
+FALLBACK_TESTS = [
+    {
+        "file": "late-night-snack.html",
+        "title": "내 '야식·폭식' 트리거 긴급 해독기",
+        "desc": "밤 10시마다 무너지는 진짜 이유와 죄책감 0% 대체 간식 찾기",
+    },
+    {
+        "file": "partner-anger.html",
+        "title": "내 배우자/연인 '화 풀리는 버튼' 긴급 해독기",
+        "desc": "성향별 사과 타이밍과 화해 팁 확인하기",
+    },
+]
+
+IMAGE_POOLS = {
+    8: [
+        ("morning_1.png", "외출 전 거울 셀카, 단정한 겨울 스커트 코디"),
+        ("morning_2.png", "따뜻한 아침 햇살 속 데일리 겨울룩 셀카"),
+        ("morning_3.png", "깔끔한 메이크업과 겨울 스커트 코디"),
     ],
-    "afternoon": [
-        ("afternoon_1.png", "오후에 옷 구경하러 들른 밝은 편집샵 전신 거울샷"),
-        ("afternoon_2.png", "오후 백화점 라운지 거울 앞에서 핸드폰으로 얼굴 가리고 찍은 거울샷"),
-        ("afternoon_3.png", "오후 베이커리 야외 테라스에서 아이스 아메리카노 들고 찍은 셀카"),
+    14: [
+        ("afternoon_1.png", "오후 카페 자연광 아래 겨울 데일리룩"),
+        ("afternoon_2.png", "거울 셀카로 찍은 세련된 겨울 스커트 코디"),
+        ("afternoon_3.png", "산뜻한 오후 분위기의 힙한 겨울룩"),
     ],
-    "evening": [
-        ("evening_1.png", "저녁 와인바 앤티크 거울 앞에서 핸드폰으로 얼굴 가리고 찍은 거울샷"),
-        ("evening_2.png", "저녁 크리스마스 트리 보이는 로비 거울 앞에서 찍은 전신 거울샷"),
-        ("evening_3.png", "저녁 조명 은은한 비스트로 테이블에 앉아 와인 한잔 곁들여 찍은 셀카"),
+    20: [
+        ("evening_1.png", "저녁 조명 아래 거울 셀카 겨울 스커트 코디"),
+        ("evening_2.png", "퇴근/약속 후 감성적인 저녁 데일리룩"),
+        ("evening_3.png", "아늑한 저녁 무드의 여성스러운 겨울 코디"),
     ],
-    "night": [
-        ("night_1.png", "새벽에 씻고 이불 코끝까지 덮고 눈만 내민 침대 셀카"),
-        ("night_2.png", "새벽 방 불 꺼두고 잠옷 차림으로 찍은 침실 거울샷"),
-        ("night_3.png", "새벽에 편한 맨투맨 입고 소파에 기대 찍은 노메이크업 셀카"),
-        ("night_4.png", "새벽에 세수하고 집게핀으로 머리 올린 뒤 찍은 욕실 거울샷"),
-        ("night_5.png", "새벽 네이비 잠옷 차림으로 침대 베개에 턱 괴고 엎드린 셀카"),
-        ("night_6.png", "새벽에 후드집업 입고 따뜻한 차 머그잔 들고 찍은 테이블 셀카"),
-        ("night_7.png", "새벽에 차콜 후드 홈웨어 입고 방 거울 앞에서 핸드폰으로 얼굴 가린 셀카"),
-        ("night_8.png", "새벽에 안경 쓰고 이불 덮은 채 침대에 기대 찍은 노메이크업 셀카"),
-        ("night_9.png", "새벽에 포근한 니트 담요 어깨에 두르고 침대 옆 바닥에 앉아 찍은 셀카"),
+    2: [
+        (f"night_{i}.png", "새벽 편한 홈웨어/민낯 느낌의 아늑한 침실 셀카")
+        for i in range(1, 10)
     ],
 }
 
 
-def get_kst_slot_info():
-    now_kst = datetime.now(timezone(timedelta(hours=9)))
+def generate_with_fallback(client, prompt: str) -> str:
+    last_err = None
+    seen = set()
+    for model in FALLBACK_MODELS:
+        if not model or model in seen:
+            continue
+        seen.add(model)
+        try:
+            resp = client.models.generate_content(model=model, contents=prompt)
+            if resp and resp.text:
+                return resp.text.strip()
+        except Exception as e:
+            last_err = e
+            print(f"[warn] model={model} failed: {e}")
+    raise RuntimeError(f"All models failed: {last_err}")
+
+
+def extract_json(text: str) -> dict:
+    m = re.search(r"```json\s*(.*?)\s*```", text, re.DOTALL | re.IGNORECASE)
+    raw = m.group(1).strip() if m else text.strip()
+    try:
+        return json.loads(raw)
+    except Exception:
+        m2 = re.search(r"\{.*\}", raw, re.DOTALL)
+        if m2:
+            return json.loads(m2.group(0))
+        raise
+
+
+def get_slot(now_kst: datetime) -> int:
     h = now_kst.hour
     if 5 <= h <= 10:
-        slot_hour, slot_key, slot_label = 8, "morning", "아침"
-    elif 11 <= h <= 16:
-        slot_hour, slot_key, slot_label = 14, "afternoon", "오후"
-    elif 17 <= h <= 22:
-        slot_hour, slot_key, slot_label = 20, "evening", "저녁"
-    else:
-        slot_hour, slot_key, slot_label = 2, "night", "새벽"
-    return now_kst, slot_hour, slot_key, slot_label
+        return 8
+    if 11 <= h <= 16:
+        return 14
+    if 17 <= h <= 22:
+        return 20
+    return 2
 
 
-def pick_image_for_slot(now_kst, slot_hour, slot_key):
-    day_seed = now_kst.date().toordinal()
-    outfit_slot_today = [8, 14, 20][day_seed % 3]
+def pick_image(slot: int, day_seed: int) -> tuple[str | None, str]:
+    outfit_slot = [8, 14, 20][day_seed % 3]
+    use_night = (day_seed % 2 == 0)
 
-    use_photo = False
-    if slot_hour == outfit_slot_today:
-        use_photo = True
-    elif slot_hour == 2 and (day_seed % 2 == 0):
-        use_photo = True
-
-    if not use_photo:
-        return None, None
-
-    candidates = IMAGE_CATALOG[slot_key]
-    filename, scene_desc = candidates[(day_seed // 3) % len(candidates)]
-    return f"{IMAGE_BASE_URL}/{filename}", scene_desc
+    if slot == outfit_slot:
+        pool = IMAGE_POOLS[slot]
+        fname, desc = pool[day_seed % len(pool)]
+        return f"{IMAGES_BASE_URL}/{fname}", desc
+    if slot == 2 and use_night:
+        pool = IMAGE_POOLS[2]
+        fname, desc = pool[(day_seed // 2) % len(pool)]
+        return f"{IMAGES_BASE_URL}/{fname}", desc
+    return None, ""
 
 
-def pick_target_page(zone):
-    zone_dir = DOCS_DIR / zone
-    if not zone_dir.exists():
-        return f"{SITE_BASE_URL}/", "생활에 은근 도움되는 정리 페이지"
-
-    html_files = [
-        p for p in zone_dir.glob("*.html")
-        if p.name.lower() != "index.html"
-    ]
-    if not html_files:
-        return f"{SITE_BASE_URL}/", "생활에 은근 도움되는 정리 페이지"
-
-    html_files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
-    latest = html_files[0]
-    url = f"{SITE_BASE_URL}/{zone}/{urllib.parse.quote(latest.name)}"
-
-    try:
-        raw = latest.read_text(encoding="utf-8", errors="ignore")
-        title_match = re.search(r"<title>(.*?)</title>", raw, re.IGNORECASE | re.DOTALL)
-        title = re.sub(r"\s+", " ", title_match.group(1)).strip() if title_match else latest.stem
-        body_text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw, flags=re.IGNORECASE | re.DOTALL)
-        body_text = re.sub(r"<[^>]+>", " ", body_text)
-        body_text = re.sub(r"\s+", " ", body_text).strip()[:300]
-        return url, f"제목: {title}\n요약: {body_text}"
-    except Exception:
-        return url, latest.stem
-
-
-def get_day_rule(now_kst, slot_label):
-    weekday_idx = now_kst.weekday()
-    weekday_name = WEEKDAY_KO[weekday_idx]
-    if weekday_idx >= 5:
-        return weekday_name, (
-            f"\n- 오늘은 **주말({weekday_name})**이야!\n"
-            f"- **절대 금지**: 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장/평일 표현.\n"
-            f"- 주말 분위기(늦잠, 주말 외출, 브런치, 카페, 약속, 집에서 딩굴딩굴)로 자연스럽게 써줘."
-        )
-    return weekday_name, (
-        f"\n- 오늘은 **평일({weekday_name})**이야.\n"
-        f"- {weekday_name} {slot_label}에 어울리는 자연스러운 일상(출근/점심/퇴근/휴식 등)으로 써줘."
-    )
-
-
-def call_gemini(prompt):
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise RuntimeError("GEMINI_API_KEY 환경변수가 없습니다.")
-
-    client = genai.Client(api_key=api_key)
-    last_err = None
-
-    for model_name in FALLBACK_MODELS:
-        for attempt in range(3):
+def discover_tests() -> list[dict]:
+    tests = []
+    if TEST_DIR.exists():
+        for f in sorted(TEST_DIR.glob("*.html")):
             try:
-                resp = client.models.generate_content(model=model_name, contents=prompt)
-                text = (resp.text or "").strip()
-                if text:
-                    return text
-            except Exception as e:
-                last_err = e
-                print(f"[WARN] {model_name} attempt {attempt + 1} failed: {e}")
-                time.sleep(2 ** attempt)
+                content = f.read_text(encoding="utf-8", errors="ignore")
+            except Exception:
+                continue
+            tm = re.search(r"<title[^>]*>(.*?)</title>", content, re.DOTALL | re.IGNORECASE)
+            title = re.sub(r"\s+", " ", tm.group(1)).strip() if tm else f.stem
+            title = re.sub(r"\s*[|\-–—]\s*(모두랩|수피움).*$", "", title).strip()
 
-    raise RuntimeError(f"Gemini 텍스트 생성 실패: {last_err}")
+            dm = re.search(
+                r'<meta[^>]*name=["\']description["\'][^>]*content=["\'](.*?)["\']',
+                content,
+                re.DOTALL | re.IGNORECASE,
+            )
+            desc = re.sub(r"\s+", " ", dm.group(1)).strip() if dm else ""
+            tests.append({"file": f.name, "title": title, "desc": desc})
 
-
-def generate_promo_post(now_kst, slot_label, target_url, page_info, scene_desc=None):
-    weekday_name, day_rule = get_day_rule(now_kst, slot_label)
-    photo_rule = (
-        f"\n- 본글에 같이 올라갈 사진 상황: {scene_desc}\n"
-        f"- 사진 속 분위기에 자연스럽게 맞는 가벼운 한마디로 시작해."
-        if scene_desc else
-        "\n- 이번 본글은 사진 없이 텍스트만 올라가는 일상 글이야."
-    )
-
-    prompt = f"""
-{PERSONA_RULE}
-
-지금은 **{weekday_name} {slot_label}** ({now_kst.strftime('%H:%M')})이고, 하루에 딱 한 번만 내 페이지를 슬쩍 소개하는 시간대야.
-조회수를 살리기 위해 **본글(1/2)에는 링크를 절대 넣지 않고**, **셀프 답글(2/2)에만 링크를 다는 구조**로 쓸 거야.
-
-오늘 참고할 페이지 정보:
-{page_info}
-메인 홈페이지 링크: {target_url}
-
-공통 말투 규칙:
-- 짧고 가볍고 사람다운 말투로 써줘 (예: ~잖아, ~거든, ~인 거 있지, ㅠㅠ, ㅋㅋ 자연스럽게 섞기).
-- 딱딱한 설명문/에세이/광고 문구 느낌 금지, ~임/~함/~셈/현타 같은 거친 어미 금지.
-- 절대 쓰면 안 되는 단어: AI, 에이전트, 멜론, 당근, 수피움, 모두랩, 실험, 프로젝트.
-- 해시태그 금지. 이모지는 각 파트당 0~1개만.{day_rule}{photo_rule}
-
-반드시 아래 구분자 형식으로만 출력해:
-===MAIN===
-(1/2 본글: 공백 포함 140자 내외. 절대 URL/링크 포함 금지! 솔로 여성 시점으로 궁금하게 만들거나 공감되는 이야기로 쓰고 맨 끝에 자연스럽게 '아래 댓글에 정리해뒀어' 느낌 한 줄)
-===REPLY===
-(2/2 셀프 답글: 공백 포함 60자 내외의 가벼운 한마디 + 마지막 줄에 아래 링크 1개만 그대로 붙이기)
-{target_url}
-""".strip()
-
-    raw = call_gemini(prompt)
-    if "===MAIN===" in raw and "===REPLY===" in raw:
-        main_part = raw.split("===MAIN===", 1)[1].split("===REPLY===", 1)[0].strip()
-        reply_part = raw.split("===REPLY===", 1)[1].strip()
-    else:
-        main_part = raw
-        reply_part = f"혹시 궁금하면 여기 모아뒀어!\n{target_url}"
-
-    main_part = re.sub(r"https?://\S+", "", main_part).strip()
-    if target_url not in reply_part:
-        reply_part = f"{reply_part}\n{target_url}"
-    return trim_text(main_part, 460), trim_for_threads(reply_part, target_url, 460)
+    return tests if tests else FALLBACK_TESTS
 
 
-def generate_casual_post(now_kst, slot_label, scene_desc=None):
-    weekday_name, day_rule = get_day_rule(now_kst, slot_label)
-    photo_rule = (
-        f"\n- 같이 올라갈 사진 상황: {scene_desc}\n"
-        f"- 사진 속 분위기에 자연스럽게 어울리는 한마디로 써줘."
-        if scene_desc else
-        "\n- 이번 글은 사진 없이 텍스트만 올라가는 순수 일상 글이야."
-    )
-
-    slot_topics = {
-        "오후": "점심 메뉴, 오후 카페인 수혈, 나른한 시간대, 날씨, 사소한 쇼핑 고민, 기분 전환 등",
-        "저녁": "저녁 메뉴, 혼자 여유롭게 하루 마무리, 요즘 푹 빠진 것, 퇴근/친구 약속/집콕 소소한 기분 등",
-        "새벽": "잠 안 오는 새벽 감성, 이불 속 딩굴딩굴, 야식 참는 중, 쓸데없는 생각, 오늘 하루 돌아보기 등",
-    }
-    topic_hint = slot_topics.get(slot_label, "소소한 일상")
-
-    prompt = f"""
-{PERSONA_RULE}
-
-지금은 **{weekday_name} {slot_label}** ({now_kst.strftime('%H:%M')})이야.
-이번 글은 **홍보·링크가 전혀 없는 100% 순수 일상글**이야. 목표는 사람들이 공감하고 댓글 달고 싶게 만드는 거야!
-
-소재 힌트: {topic_hint}
-
-작성 규칙:
-- 짧고 자연스럽게 2~4줄 (공백 포함 60~140자 내외).
-- 말투: ~잖아, ~거든, ~인 거 있지, ㅠㅠ, ㅋㅋ 자연스럽게 섞기 (거친 ~임/~함/~셈/현타 금지).
-- 마지막은 가볍게 공감 유도나 짧은 질문으로 끝내기 (예: 다들 오늘 뭐 먹어?, 나만 그래? ㅋㅋ).
-- 절대 포함 금지: 링크(URL), 홈페이지/사이트 언급, 홍보, 해시태그, AI/에이전트/멜론/당근/수피움/모두랩/실험/프로젝트.
-- 이모지 0~1개만.{day_rule}{photo_rule}
-
-본문 텍스트만 출력해.
-""".strip()
-
-    text = call_gemini(prompt)
-    text = re.sub(r"https?://\S+", "", text).strip()
-    return trim_text(text, 460)
+def load_state() -> dict:
+    if STATE_PATH.exists():
+        try:
+            return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"last_test": "", "recent_tests": []}
 
 
-def trim_text(text, limit=460):
-    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+def save_state(state: dict):
+    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def trim_for_threads(text, target_url, limit=460):
-    if len(text) <= limit:
-        return text
-    suffix = f"\n{target_url}"
-    body_limit = max(30, limit - len(suffix))
-    body = text.replace(target_url, "").strip()[:body_limit].rstrip()
-    return f"{body}{suffix}"
+def choose_test_without_consecutive_repeat(tests: list[dict], state: dict) -> dict:
+    last_file = state.get("last_test", "")
+    if len(tests) >= 2:
+        candidates = [t for t in tests if t["file"] != last_file]
+        if candidates:
+            # 최근 덜 나온 테스트 우선 + 랜덤성
+            recent = state.get("recent_tests", [])
+            least_used = sorted(
+                candidates,
+                key=lambda t: (recent[-10:].count(t["file"]), random.random()),
+            )
+            return least_used[0]
+    return random.choice(tests)
 
 
-def http_json(url, method="GET", params=None, data=None):
-    if params:
-        sep = "&" if "?" in url else "?"
-        url = f"{url}{sep}{urllib.parse.urlencode(params)}"
-    encoded_data = urllib.parse.urlencode(data).encode("utf-8") if data is not None else None
-    req = urllib.request.Request(url, data=encoded_data, method=method)
+def threads_api_post(path: str, data: dict) -> dict:
+    url = f"https://graph.threads.net/v1.0/{path.lstrip('/')}"
+    encoded = urllib.parse.urlencode(data).encode("utf-8")
+    req = urllib.request.Request(url, data=encoded, method="POST")
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {e.code} {e.reason} | {err_body}") from e
+        body = e.read().decode("utf-8", errors="ignore")
+        raise RuntimeError(f"Threads API HTTP {e.code}: {body}")
 
 
-def get_threads_user_id(access_token):
-    me = http_json(
-        f"{THREADS_API_BASE}/me",
-        method="GET",
-        params={"fields": "id,username", "access_token": access_token},
-    )
-    user_id = str(me.get("id", "")).strip()
-    if not user_id:
-        raise RuntimeError(f"Threads user_id 조회 실패: {me}")
-    print(f"[INFO] Authenticated Threads profile: {me.get('username')} (id={user_id})")
-    return user_id
-
-
-def publish_main_post(user_id, access_token, text, image_url=None):
+def publish_threads_post(text: str, image_url: str | None = None, reply_to_id: str | None = None) -> str:
+    payload = {
+        "access_token": THREADS_ACCESS_TOKEN,
+        "text": text,
+    }
+    if reply_to_id:
+        payload["reply_to_id"] = reply_to_id
     if image_url:
-        try:
-            print(f"[INFO] Creating MAIN IMAGE container: {image_url}")
-            container = http_json(
-                f"{THREADS_API_BASE}/{user_id}/threads",
-                method="POST",
-                data={
-                    "media_type": "IMAGE",
-                    "image_url": image_url,
-                    "text": text,
-                    "is_made_with_ai": "true",
-                    "access_token": access_token,
-                },
-            )
-            creation_id = container["id"]
-            time.sleep(15)
-            result = http_json(
-                f"{THREADS_API_BASE}/{user_id}/threads_publish",
-                method="POST",
-                data={"creation_id": creation_id, "access_token": access_token},
-            )
-            print(f"[SUCCESS] Published MAIN IMAGE post: {result}")
-            return str(result["id"])
-        except Exception as e:
-            print(f"[WARN] IMAGE post failed, falling back to TEXT main post: {e}")
+        payload["media_type"] = "IMAGE"
+        payload["image_url"] = image_url
+    else:
+        payload["media_type"] = "TEXT"
 
-    container = http_json(
-        f"{THREADS_API_BASE}/{user_id}/threads",
-        method="POST",
-        data={
-            "media_type": "TEXT",
-            "text": text,
-            "access_token": access_token,
+    created = threads_api_post(f"{THREADS_USER_ID}/threads", payload)
+    creation_id = created.get("id")
+    if not creation_id:
+        raise RuntimeError(f"Failed to create Threads container: {created}")
+
+    time.sleep(4 if image_url else 2)
+
+    published = threads_api_post(
+        f"{THREADS_USER_ID}/threads_publish",
+        {
+            "access_token": THREADS_ACCESS_TOKEN,
+            "creation_id": creation_id,
         },
     )
-    creation_id = container["id"]
-    time.sleep(5)
-    result = http_json(
-        f"{THREADS_API_BASE}/{user_id}/threads_publish",
-        method="POST",
-        data={"creation_id": creation_id, "access_token": access_token},
-    )
-    print(f"[SUCCESS] Published MAIN TEXT post: {result}")
-    return str(result["id"])
+    post_id = published.get("id")
+    if not post_id:
+        raise RuntimeError(f"Failed to publish Threads post: {published}")
+    return post_id
 
 
-def publish_reply_post(user_id, access_token, parent_post_id, reply_text):
-    print(f"[INFO] Creating REPLY container for parent={parent_post_id}")
-    container = http_json(
-        f"{THREADS_API_BASE}/{user_id}/threads",
-        method="POST",
-        data={
-            "media_type": "TEXT",
-            "text": reply_text,
-            "reply_to_id": parent_post_id,
-            "access_token": access_token,
-        },
+def sanitize_post(text: str) -> str:
+    text = text.strip().strip('"').strip("'")
+    for bad in ["수피움", "에이전트", "멜론", "당근"]:
+        text = text.replace(bad, "")
+    return text.strip()
+
+
+def build_promo_copy(client, test_item: dict, weekday_ko: str, is_weekend: bool, img_desc: str) -> tuple[str, str]:
+    weekend_rule = (
+        "오늘은 주말입니다. 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장 단어를 절대 쓰지 마세요."
+        if is_weekend
+        else "오늘은 평일입니다. 자연스러운 평일 저녁 감성으로 쓰세요."
     )
-    creation_id = container["id"]
-    time.sleep(5)
-    result = http_json(
-        f"{THREADS_API_BASE}/{user_id}/threads_publish",
-        method="POST",
-        data={"creation_id": creation_id, "access_token": access_token},
+    photo_note = f"함께 올리는 사진 분위기: {img_desc}" if img_desc else "사진 없이 텍스트만 올리는 글입니다."
+
+    prompt = f"""당신은 스레드(Threads) 계정 운영자입니다.
+오늘 요일: {weekday_ko} 오후 8시
+{weekend_rule}
+{photo_note}
+{PERSONA_RULE}
+
+[오늘 소개할 심리·테스트]
+- 제목: {test_item['title']}
+- 설명: {test_item['desc']}
+
+[작성 규칙]
+- 본글(main_post)에는 절대 URL이나 링크를 넣지 마세요.
+- 본글은 진짜 내가 직접 해봤더니 소름 돋게 맞거나 도움됐다는 느낌, OR 친구·지인·직장동료가 해봤는데 잘 맞는다더라는 자연스러운 에피소드로 시작하세요.
+- 광고 티 절대 내지 말고, 친구한테 수다 떨듯 3~5줄로 가볍게 작성하세요.
+- 연인/배우자 테스트라면 무조건 친구 커플/지인/동료 얘기로 푸세요 (본인은 솔로!).
+- 해시태그 0~2개 이내(또는 생략).
+- 답글(reply_text)은 본글에 바로 달 셀프 답글로, "여기서 바로 해볼 수 있어요!" 느낌으로 짧게 쓰고 마지막 줄에 정확히 아래 주소 1개만 붙이세요:
+{HOME_URL}
+
+반드시 아래 JSON 형식으로만 답하세요:
+{{
+  "main_post": "본글 내용",
+  "reply_text": "셀프 답글 내용 (마지막에 {HOME_URL} 포함)"
+}}
+"""
+    raw = generate_with_fallback(client, prompt)
+    data = extract_json(raw)
+    main_post = sanitize_post(data.get("main_post", ""))
+    main_post = re.sub(r"https?://\S+", "", main_post).strip()
+
+    reply_text = sanitize_post(data.get("reply_text", ""))
+    if HOME_URL not in reply_text:
+        reply_text = f"{reply_text}\n{HOME_URL}".strip()
+    return main_post, reply_text
+
+
+def build_casual_copy(client, slot: int, weekday_ko: str, is_weekend: bool, img_desc: str) -> str:
+    slot_mood = {
+        8: "아침 8시 상쾌한 인사·기상·하루 시작 일상",
+        14: "오후 2시 나른한 오후·커피·간식·일상 수다",
+        2: "새벽 2시 감성·잠 안 오는 밤·소소한 생각",
+    }[slot]
+    weekend_rule = (
+        "오늘은 주말입니다. 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장 단어를 절대 쓰지 마세요."
+        if is_weekend
+        else "오늘은 평일입니다. 자연스러운 평일 감성으로 쓰세요."
     )
-    print(f"[SUCCESS] Published REPLY post: {result}")
-    return str(result["id"])
+    photo_note = f"함께 올리는 사진 분위기: {img_desc}" if img_desc else "사진 없이 텍스트만 올리는 글입니다."
+
+    prompt = f"""당신은 스레드(Threads) 계정 운영자입니다.
+시간대: {weekday_ko} {slot_mood}
+{weekend_rule}
+{photo_note}
+{PERSONA_RULE}
+
+[작성 규칙]
+- 100% 순수 일상 글만 작성하세요.
+- URL, 링크, 모두랩, 테스트 홍보, 광고성 문구 절대 금지.
+- 댓글을 자연스럽게 달고 싶어지는 가벼운 공감 질문으로 마무리하세요.
+- 2~4줄로 짧고 자연스럽게 작성하세요.
+- 해시태그 없이 본문만 출력하세요.
+"""
+    text = generate_with_fallback(client, prompt)
+    text = sanitize_post(text)
+    text = re.sub(r"https?://\S+", "", text).strip()
+    return text
 
 
 def main():
-    access_token = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
-    if not access_token:
-        raise RuntimeError("THREADS_ACCESS_TOKEN 환경변수가 없습니다.")
+    if not GEMINI_API_KEY or not THREADS_USER_ID or not THREADS_ACCESS_TOKEN:
+        raise RuntimeError("Required secrets (GEMINI_API_KEY, THREADS_USER_ID, THREADS_ACCESS_TOKEN) are missing")
 
-    now_kst, slot_hour, slot_key, slot_label = get_kst_slot_info()
-    weekday_name = WEEKDAY_KO[now_kst.weekday()]
-    day_type = "주말" if now_kst.weekday() >= 5 else "평일"
-    is_promo_slot = (slot_hour == 8)
+    now_kst = datetime.now(KST)
+    slot = get_slot(now_kst)
+    weekday_idx = now_kst.weekday()
+    weekday_ko = WEEKDAYS_KO[weekday_idx]
+    is_weekend = weekday_idx >= 5
+    day_seed = now_kst.toordinal()
 
-    image_url, scene_desc = pick_image_for_slot(now_kst, slot_hour, slot_key)
-    mode_label = "PROMO (08시)" if is_promo_slot else f"CASUAL ({slot_label})"
+    image_url, img_desc = pick_image(slot, day_seed)
+    client = genai.Client(api_key=GEMINI_API_KEY)
 
-    print(f"[INFO] KST={now_kst.strftime('%Y-%m-%d %H:%M')} ({weekday_name}/{day_type}) | mode={mode_label}")
-    print(f"[INFO] image_url={image_url or 'NONE (text-only)'}")
+    print(f"[info] KST={now_kst.strftime('%Y-%m-%d %H:%M')} ({weekday_ko}), slot={slot}, image={'YES' if image_url else 'NO'}")
 
-    user_id = get_threads_user_id(access_token)
+    if slot == 20:
+        state = load_state()
+        tests = discover_tests()
+        chosen = choose_test_without_consecutive_repeat(tests, state)
+        print(f"[info] Promo test chosen: {chosen['file']} (prev={state.get('last_test')}, total_tests={len(tests)})")
 
-    if is_promo_slot:
-        zone = ["melon", "carrot", "test"][now_kst.date().toordinal() % 3]
-        _, page_info = pick_target_page(zone)
-        target_url = f"{SITE_BASE_URL}/"
-        print(f"[INFO] promo zone={zone} | target_url={target_url}")
+        main_post, reply_text = build_promo_copy(client, chosen, weekday_ko, is_weekend, img_desc)
+        main_id = publish_threads_post(main_post, image_url=image_url)
+        print(f"[ok] Published 1/2 promo post: {main_id}")
 
-        main_text, reply_text = generate_promo_post(now_kst, slot_label, target_url, page_info, scene_desc=scene_desc)
-        print(f"[INFO] MAIN (1/2):\n{main_text}\n")
-        print(f"[INFO] REPLY (2/2):\n{reply_text}\n")
+        time.sleep(3)
+        reply_id = publish_threads_post(reply_text, image_url=None, reply_to_id=main_id)
+        print(f"[ok] Published 2/2 reply post: {reply_id}")
 
-        root_post_id = publish_main_post(user_id, access_token, main_text, image_url=image_url)
-        time.sleep(10)
-        try:
-            publish_reply_post(user_id, access_token, root_post_id, reply_text)
-        except Exception as e:
-            print(f"[ERROR] 셀프 답글(2/2) 게시 실패! Meta 앱 threads_manage_replies 권한을 확인하세요: {e}")
+        state["last_test"] = chosen["file"]
+        recent = list(state.get("recent_tests", []))
+        recent.append(chosen["file"])
+        state["recent_tests"] = recent[-20:]
+        state["last_promo_date"] = now_kst.strftime("%Y-%m-%d")
+        save_state(state)
     else:
-        casual_text = generate_casual_post(now_kst, slot_label, scene_desc=scene_desc)
-        print(f"[INFO] CASUAL POST:\n{casual_text}\n")
-        publish_main_post(user_id, access_token, casual_text, image_url=image_url)
+        casual_text = build_casual_copy(client, slot, weekday_ko, is_weekend, img_desc)
+        post_id = publish_threads_post(casual_text, image_url=image_url)
+        print(f"[ok] Published casual post (slot={slot}): {post_id}")
 
 
 if __name__ == "__main__":
