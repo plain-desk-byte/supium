@@ -3,347 +3,328 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>모두랩 — 일상 도구 & 심리 리서치</title>
-  <meta name="description" content="1분 심리 테스트부터 절약 계산기, 생활 플래너까지. 모두랩에서 가볍게 써보는 일상 도구 아카이브." />
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <title>모두랩 | 일상 도구 & 리서치</title>
+  <meta name="description" content="일상에 바로 쓰는 심리 테스트, 절약 계산기, 플래너·루틴 모음" />
+
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zxjblsenjb");
+  </script>
+  <!-- GoatCounter -->
+  <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
   <style>
     :root {
-      --bg: #F6F7F9;
-      --surface: #FFFFFF;
-      --ink: #191F28;
-      --sub: #4E5968;
-      --muted: #8B95A1;
-      --line: #E5E8EB;
-      --accent: #3182F6;
-      --accent-soft: #EBF3FE;
-      --coral: #FF5A5F;
-      --coral-soft: #FFF0F0;
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --text: #191f28;
+      --sub: #6b7684;
+      --line: #eef0f3;
+      --accent: #3182f6;
+      --accent-soft: #e8f3ff;
+      --radius: 20px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
-      color: var(--ink);
+      color: var(--text);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* 상단 고정 헤더 */
-    .header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .header-inner {
+    .wrap {
       max-width: 720px;
       margin: 0 auto;
-      padding: 14px 18px 10px;
+      padding: 20px 16px 64px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 26px 22px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
     }
 
     .brand-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 8px;
     }
 
-    .brand {
-      text-decoration: none;
-      color: var(--ink);
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      display: flex;
+    .brand-badge {
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
     }
 
-    .brand-mark {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      background: var(--accent);
-      display: inline-block;
+    .brand-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
     .brand-tag {
-      font-size: 0.78rem;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
     }
 
-    .tab-bar {
+    .hero p {
+      font-size: 14px;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+
+    .tabs-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: 10px 0 12px;
+    }
+
+    .tabs {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
     }
-    .tab-bar::-webkit-scrollbar { display: none; }
+
+    .tabs::-webkit-scrollbar { display: none; }
 
     .tab-btn {
       flex: 0 0 auto;
       border: none;
-      background: #F2F4F6;
+      background: var(--surface);
       color: var(--sub);
-      font-size: 0.86rem;
+      font-family: inherit;
+      font-size: 14px;
       font-weight: 600;
-      padding: 8px 14px;
+      padding: 10px 16px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      transition: background 0.15s, color 0.15s;
     }
+
     .tab-btn.active {
-      background: var(--ink);
-      color: #FFFFFF;
+      background: var(--text);
+      color: #fff;
     }
 
-    /* 본문 */
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 20px 18px 60px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    /* 상단 대표 배너 카드 */
-    .featured {
-      display: block;
-      text-decoration: none;
-      color: inherit;
-      background: linear-gradient(135deg, #1E242D 0%, #2C3440 100%);
-      color: #FFFFFF;
-      border-radius: 22px;
-      padding: 24px 22px;
-      box-shadow: 0 8px 24px rgba(25, 31, 40, 0.12);
-      transition: transform 0.15s ease;
-    }
-    .featured:hover { transform: translateY(-2px); }
-
-    .featured-badge {
-      display: inline-block;
-      background: rgba(255, 90, 95, 0.22);
-      color: #FF8E91;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
-    .featured h1 {
-      font-size: 1.38rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.32;
-      margin-bottom: 6px;
-    }
-
-    .featured p {
-      font-size: 0.9rem;
-      color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 16px;
-    }
-
-    .featured-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #FFFFFF;
-      color: var(--ink);
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 9px 16px;
-      border-radius: 10px;
-    }
-
-    /* 깔끔한 리스트형 아카이브 박스 */
-    .panel {
+    .section-card {
       background: var(--surface);
-      border-radius: 22px;
-      padding: 20px 18px 8px;
+      border-radius: var(--radius);
+      overflow: hidden;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      margin-bottom: 14px;
     }
 
-    .panel-head {
+    .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-      padding: 0 2px;
+      padding: 18px 20px 8px;
     }
 
-    .panel-head h2 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+    .section-head h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
     }
 
-    .panel-count {
-      font-size: 0.8rem;
+    .section-count {
+      font-size: 12px;
       font-weight: 600;
-      color: var(--muted);
+      color: var(--sub);
     }
 
-    .list-item {
+    .tool-list {
+      list-style: none;
+    }
+
+    .tool-item + .tool-item {
+      border-top: 1px solid var(--line);
+    }
+
+    .tool-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 20px;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.12s;
+    }
+
+    .tool-link:hover {
+      background: #f9fafb;
+    }
+
+    .tool-left {
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 15px 4px;
-      text-decoration: none;
-      color: inherit;
-      border-top: 1px solid #F2F4F6;
-      transition: background 0.12s ease;
-    }
-    .list-item:first-child { border-top: none; }
-    .list-item:hover { opacity: 0.82; }
-
-    .item-icon {
-      flex: 0 0 44px;
-      height: 44px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      background: #F2F4F6;
-    }
-    .item-icon.test { background: var(--coral-soft); }
-    .item-icon.calc { background: var(--accent-soft); }
-    .item-icon.plan { background: #ECFDF5; }
-
-    .item-body {
-      flex: 1;
       min-width: 0;
     }
 
-    .item-meta {
+    .tool-icon {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--bg);
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 2px;
+      justify-content: center;
+      font-size: 20px;
     }
 
-    .item-title {
-      font-size: 0.96rem;
+    .tool-meta {
+      min-width: 0;
+    }
+
+    .tool-title {
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-bottom: 2px;
     }
 
-    .item-desc {
-      font-size: 0.82rem;
+    .tool-desc {
+      font-size: 13px;
       color: var(--sub);
+      margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .item-arrow {
+    .tool-right {
       flex: 0 0 auto;
-      font-size: 1.2rem;
-      color: #B0B8C1;
-      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .empty-state {
-      padding: 28px 8px 32px;
+    .cat-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .cat-pill.test { background: #fff0f6; color: #e64980; }
+    .cat-pill.calc { background: #e8f3ff; color: #3182f6; }
+    .cat-pill.plan { background: #ebfbee; color: #2b8a3e; }
+
+    .arrow {
+      color: #b0b8c1;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .empty {
+      padding: 28px 20px;
       text-align: center;
-      font-size: 0.88rem;
-      color: var(--muted);
+      color: var(--sub);
+      font-size: 14px;
     }
 
-    /* 쿠팡 위젯 영역 */
-    .partner-box {
+    .ad-box {
       background: var(--surface);
-      border-radius: 22px;
-      padding: 18px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      border-radius: var(--radius);
+      padding: 16px;
       text-align: center;
-    }
-
-    .search-wrap {
-      margin-bottom: 14px;
-      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
       overflow: hidden;
-      border: 1px solid var(--line);
     }
 
-    .banner-wrap {
+    .ad-inner {
       display: flex;
       justify-content: center;
       overflow-x: auto;
-      min-height: 140px;
     }
 
-    .disclosure {
+    .ad-note {
       margin-top: 8px;
-      font-size: 0.72rem;
-      color: var(--muted);
+      font-size: 11px;
+      color: #8b95a1;
     }
 
-    .footer {
+    footer {
       text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
-      padding: 6px 0 10px;
+      font-size: 12px;
+      color: #8b95a1;
+      margin-top: 22px;
+    }
+
+    @media (max-width: 480px) {
+      .hero { padding: 22px 18px; }
+      .tool-link { padding: 14px 16px; }
+      .tool-title { font-size: 14px; }
+      .cat-pill { display: none; }
     }
   </style>
 </head>
 <body>
-  <header class="header">
-    <div class="header-inner">
+  <div class="wrap">
+    <header class="hero">
       <div class="brand-row">
-        <a href="./" class="brand">
-          <span class="brand-mark"></span>
-          모두랩
-        </a>
+        <span class="brand-badge">모</span>
+        <h1 class="brand-name">모두랩</h1>
         <span class="brand-tag">일상 도구 &amp; 리서치</span>
       </div>
-      <nav class="tab-bar" id="topTabs" aria-label="카테고리 메뉴">
-        <button class="tab-btn active" data-filter="ALL">전체</button>
-        <button class="tab-btn" data-filter="심리·테스트">심리·테스트</button>
-        <button class="tab-btn" data-filter="절약·계산기">절약·계산기</button>
-        <button class="tab-btn" data-filter="플래너·루틴">플래너·루틴</button>
+      <p>필요할 때 꺼내 쓰는 심리 테스트, 절약 계산기, 플래너·루틴 모음</p>
+    </header>
+
+    <div class="tabs-sticky">
+      <nav class="tabs" aria-label="카테고리">
+        <button class="tab-btn active" data-tab="all">전체</button>
+        <button class="tab-btn" data-tab="test">심리·테스트</button>
+        <button class="tab-btn" data-tab="calc">절약·계산기</button>
+        <button class="tab-btn" data-tab="plan">플래너·루틴</button>
       </nav>
     </div>
-  </header>
 
-  <main class="container">
-    <a class="featured" href="./test/partner-anger.html">
-      <span class="featured-badge">NEW · 1분 심리 테스트</span>
-      <h1>내 배우자·연인<br />'화 풀리는 버튼' 긴급 해독기</h1>
-      <p>괜히 말 꺼냈다가 본전도 못 찾기 전에, 8문항으로 상대 성향과 절대 금지어 확인해 보세요.</p>
-      <span class="featured-cta">지금 해독하러 가기 →</span>
-    </a>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h2>전체 목록</h2>
-        <span class="panel-count" id="itemCount">불러오는 중…</span>
+    <main class="section-card">
+      <div class="section-head">
+        <h2 id="listTitle">전체 도구</h2>
+        <span class="section-count" id="listCount">0개</span>
       </div>
-      <div id="cardGrid" aria-live="polite"></div>
-    </section>
+      <ul class="tool-list" id="toolList">
+        <li class="empty">목록을 불러오는 중이에요...</li>
+      </ul>
+    </main>
 
-    <section class="partner-box">
-      <div class="search-wrap">
-        <iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe>
-      </div>
-      <div class="banner-wrap">
+    <section class="ad-box" aria-label="추천 상품">
+      <div class="ad-inner">
         <script src="https://ads-partners.coupang.com/g.js"></script>
         <script>
           new PartnersCoupang.G({
@@ -356,107 +337,168 @@
           });
         </script>
       </div>
-      <p class="disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      <p class="ad-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </section>
 
-    <footer class="footer">© 모두랩 (modulab) · 쓸만한 도구만 골라 담습니다.</footer>
-  </main>
+    <footer>© 모두랩</footer>
+  </div>
 
   <script>
     const MANUAL_TESTS = [
       {
-        title: "내 배우자·연인 '화 풀리는 버튼' 긴급 해독기",
-        summary: "8문항으로 상대방 성향 한 단어 정의 + 절대 금지어 확인",
-        url: "./test/partner-anger.html",
-        category: "심리·테스트",
-        date: "추천"
+        title: "내 배우자/연인 '화 풀리는 버튼' 긴급 해독기",
+        desc: "성향별 사과 타이밍과 화해 팁 바로 확인",
+        url: "test/partner-anger.html",
+        category: "test",
+        icon: "💌"
       }
     ];
 
-    const FALLBACK_AUTO = [
+    const FALLBACK_TOOLS = [
       {
-        title: "절약·계산기 모음",
-        summary: "연말정산, 생활비 절약 등 바로 써먹는 계산 도구",
-        url: "./melon/",
-        category: "절약·계산기",
-        date: "최신"
+        title: "최신 절약·계산기 바로가기",
+        desc: "난방비·구독료·연말정산 등 생활 계산기",
+        url: "melon/",
+        category: "calc",
+        icon: "🧮"
       },
       {
-        title: "플래너·루틴 모음",
-        summary: "새해 목표, 체크리스트처럼 매일 쓰기 좋은 정리 도구",
-        url: "./carrot/",
-        category: "플래너·루틴",
-        date: "최신"
+        title: "최신 플래너·루틴 바로가기",
+        desc: "만다라트·독서·정리 체크리스트 플래너",
+        url: "carrot/",
+        category: "plan",
+        icon: "📋"
       }
     ];
 
-    let allItems = [...MANUAL_TESTS, ...FALLBACK_AUTO];
+    const CATEGORY_META = {
+      test: { label: "심리·테스트", tabTitle: "심리·테스트", icon: "💌", cls: "test" },
+      calc: { label: "절약·계산기", tabTitle: "절약·계산기", icon: "🧮", cls: "calc" },
+      plan: { label: "플래너·루틴", tabTitle: "플래너·루틴", icon: "📋", cls: "plan" }
+    };
 
-    function getIcon(category) {
-      if (category === "심리·테스트") return { cls: "test", emoji: "🧪" };
-      if (category === "절약·계산기") return { cls: "calc", emoji: "🧮" };
-      if (category === "플래너·루틴") return { cls: "plan", emoji: "📝" };
-      return { cls: "", emoji: "✨" };
+    function normalizeCategory(raw, url) {
+      const s = String(raw || "").toLowerCase();
+      const u = String(url || "").toLowerCase();
+      if (s.includes("심리") || s.includes("테스트") || s === "test" || u.includes("test/")) return "test";
+      if (s.includes("절약") || s.includes("계산") || s === "melon" || s === "calc" || u.includes("melon/")) return "calc";
+      if (s.includes("플래너") || s.includes("루틴") || s === "carrot" || s === "plan" || u.includes("carrot/")) return "plan";
+      return "calc";
     }
 
-    function renderList(filter) {
-      const grid = document.getElementById("cardGrid");
-      const countEl = document.getElementById("itemCount");
-      const filtered = filter === "ALL"
-        ? allItems
-        : allItems.filter(item => item.category === filter);
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-      countEl.textContent = `${filtered.length}개`;
+    function parseMenuJson(data) {
+      const list = [];
+      const pushItem = (it, defaultCat) => {
+        if (!it || !it.url || !it.title) return;
+        const cat = normalizeCategory(it.category || defaultCat, it.url);
+        const cleanUrl = String(it.url).replace(/^\/+/, "");
+        list.push({
+          title: it.title,
+          desc: it.desc || it.description || it.summary || "",
+          url: cleanUrl,
+          category: cat,
+          icon: it.icon || CATEGORY_META[cat].icon
+        });
+      };
 
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">아직 이 카테고리에 등록된 도구가 없어요.</div>`;
-        return;
+      if (Array.isArray(data)) {
+        data.forEach(it => pushItem(it));
+      } else if (data && typeof data === "object") {
+        if (Array.isArray(data.items)) data.items.forEach(it => pushItem(it));
+        if (Array.isArray(data.tests)) data.tests.forEach(it => pushItem(it, "test"));
+        if (Array.isArray(data.melon)) data.melon.forEach(it => pushItem(it, "calc"));
+        if (Array.isArray(data.carrot)) data.carrot.forEach(it => pushItem(it, "plan"));
+        Object.keys(data).forEach(k => {
+          if (["items", "tests", "melon", "carrot"].includes(k)) return;
+          if (Array.isArray(data[k])) data[k].forEach(it => pushItem(it, k));
+        });
       }
-
-      grid.innerHTML = filtered.map(item => {
-        const icon = getIcon(item.category);
-        return `
-          <a class="list-item" href="${item.url}">
-            <div class="item-icon ${icon.cls}">${icon.emoji}</div>
-            <div class="item-body">
-              <div class="item-meta">
-                <span>${item.category || "추천"}</span>
-                ${item.date ? `<span>· ${item.date}</span>` : ""}
-              </div>
-              <div class="item-title">${item.title}</div>
-              <div class="item-desc">${item.summary || ""}</div>
-            </div>
-            <span class="item-arrow">›</span>
-          </a>
-        `;
-      }).join("");
+      return list;
     }
 
-    function setupTabs() {
-      document.getElementById("topTabs").addEventListener("click", (e) => {
-        const btn = e.target.closest(".tab-btn");
-        if (!btn) return;
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderList(btn.dataset.filter);
+    function dedupe(items) {
+      const seen = new Set();
+      return items.filter(it => {
+        const key = `${it.url}|${it.title}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
       });
     }
 
-    async function init() {
-      setupTabs();
-      try {
-        const res = await fetch("./menu.json", { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            allItems = [...MANUAL_TESTS, ...data];
-          }
-        }
-      } catch (_) {}
-      renderList("ALL");
+    let allItems = [...MANUAL_TESTS];
+    let currentTab = "all";
+
+    function render() {
+      const listEl = document.getElementById("toolList");
+      const titleEl = document.getElementById("listTitle");
+      const countEl = document.getElementById("listCount");
+
+      const filtered = currentTab === "all"
+        ? allItems
+        : allItems.filter(it => it.category === currentTab);
+
+      titleEl.textContent = currentTab === "all"
+        ? "전체 도구"
+        : CATEGORY_META[currentTab].tabTitle;
+      countEl.textContent = `${filtered.length}개`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<li class="empty">아직 등록된 도구가 없어요.</li>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(it => {
+        const meta = CATEGORY_META[it.category] || CATEGORY_META.calc;
+        return `
+          <li class="tool-item">
+            <a class="tool-link" href="${escapeHtml(it.url)}">
+              <div class="tool-left">
+                <div class="tool-icon">${escapeHtml(it.icon || meta.icon)}</div>
+                <div class="tool-meta">
+                  <div class="tool-title">${escapeHtml(it.title)}</div>
+                  ${it.desc ? `<div class="tool-desc">${escapeHtml(it.desc)}</div>` : ""}
+                </div>
+              </div>
+              <div class="tool-right">
+                <span class="cat-pill ${meta.cls}">${meta.label}</span>
+                <span class="arrow">›</span>
+              </div>
+            </a>
+          </li>`;
+      }).join("");
     }
 
-    init();
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    fetch("menu.json?v=" + Date.now())
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        const loaded = parseMenuJson(data);
+        allItems = dedupe([...MANUAL_TESTS, ...(loaded.length ? loaded : FALLBACK_TOOLS)]);
+        render();
+      })
+      .catch(() => {
+        allItems = dedupe([...MANUAL_TESTS, ...FALLBACK_TOOLS]);
+        render();
+      });
+
+    render();
   </script>
 </body>
 </html>
