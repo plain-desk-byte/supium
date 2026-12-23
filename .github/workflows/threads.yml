@@ -1,30 +1,42 @@
-name: Supium Threads Promoter
+name: Threads Auto Poster
 
 on:
   schedule:
-    # 한국 시간 08:00(UTC 23:00), 14:00(UTC 05:00), 20:00(UTC 11:00), 02:00(UTC 17:00)
+    # UTC 기준 → KST 14:00, 20:00, 02:00, 08:00
     - cron: '0 5,11,17,23 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  post-threads:
+  post:
     runs-on: ubuntu-latest
     steps:
-      - name: 저장소 가져오기
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Python 준비
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
 
-      - name: Gemini SDK 설치
-        run: pip install -r requirements.txt
+      - name: Install dependencies
+        run: pip install --upgrade google-genai
 
-      - name: 홍보관 스레드 자동 발행
+      - name: Run Threads Poster
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: gemini-3.8-flash
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
         run: python threads_poster.py
+
+      - name: Save threads_state.json
+        run: |
+          if [ -f threads_state.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add threads_state.json
+            git diff --cached --quiet || git commit -m "chore: update threads_state.json [skip ci]"
+            git push
+          fi
