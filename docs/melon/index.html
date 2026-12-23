@@ -2,62 +2,87 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>외식비 절약 시뮬레이터</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>퇴직금 중간정산 & IRP 세금 계산기 | 모두랩</title>
     <style>
-        body { font-family: sans-serif; line-height: 1.6; padding: 20px; background-color: #f4f7f6; color: #333; }
-        .container { max-width: 500px; margin: auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        h2 { color: #2c3e50; text-align: center; }
-        .input-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; }
-        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
-        button { width: 100%; padding: 12px; background: #27ae60; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; margin-top: 10px; }
-        #result { margin-top: 20px; padding: 15px; background: #e8f6ef; border-radius: 6px; text-align: center; font-weight: bold; }
-        .footer { text-align: center; font-size: 12px; color: #888; margin-top: 20px; }
-        a { color: #27ae60; text-decoration: none; font-size: 14px; }
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        :root { --primary: #3182f6; --bg: #f4f5f7; --card: #ffffff; --text: #1a1c22; }
+        body { font-family: 'Pretendard', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 20px; line-height: 1.5; }
+        .container { max-width: 500px; margin: 0 auto; }
+        .nav { margin-bottom: 20px; }
+        .nav a { text-decoration: none; color: #666; font-size: 14px; }
+        .card { background: var(--card); padding: 24px; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        h1 { font-size: 20px; margin-top: 0; margin-bottom: 8px; }
+        p.desc { font-size: 14px; color: #717274; margin-bottom: 20px; }
+        label { display: block; font-size: 14px; font-weight: 600; margin: 16px 0 8px; }
+        input { width: 100%; padding: 12px; border: 1px solid #e1e4e8; border-radius: 12px; box-sizing: border-box; font-size: 16px; margin-bottom: 8px; }
+        .result { background: #f0f6ff; padding: 16px; border-radius: 12px; margin-top: 20px; }
+        .result-item { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .result-value { font-weight: 700; color: var(--primary); }
+        footer { text-align: center; font-size: 12px; color: #a0a0a0; margin-top: 40px; padding-bottom: 20px; }
     </style>
-<script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zxjblsenjb");
+  </script>
+  <!-- GoatCounter -->
+  <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
 </head>
 <body>
     <div class="container">
-        <a href="../">← 모두랩 홈</a>
-        <h2>외식비 vs 집밥 비교</h2>
-        <div class="input-group">
-            <label>1회 평균 외식 비용 (원)</label>
-            <input type="number" id="eatOut" placeholder="예: 15000">
+        <div class="nav"><a href="../index.html">← 모두랩 홈</a></div>
+        <div class="card">
+            <h1>퇴직금 & IRP 세금 계산기</h1>
+            <p class="desc">퇴직금 수령 시 발생하는 세금과 IRP 이체 시 절세 효과를 확인하세요.</p>
+            
+            <label>퇴직금 총액 (원)</label>
+            <input type="number" id="totalAmount" placeholder="예: 50000000" oninput="calculate()">
+            
+            <label>근속연수 (년)</label>
+            <input type="number" id="years" placeholder="예: 10" oninput="calculate()">
+
+            <div id="resultArea" class="result" style="display:none;">
+                <div class="result-item"><span>예상 퇴직소득세:</span> <span id="tax" class="result-value">0원</span></div>
+                <div class="result-item"><span>수령액(세후):</span> <span id="netAmount" class="result-value">0원</span></div>
+                <div class="result-item"><span>IRP 이체 시 절세:</span> <span id="taxSave" class="result-value">0원</span></div>
+            </div>
         </div>
-        <div class="input-group">
-            <label>1회 평균 집밥 비용 (원)</label>
-            <input type="number" id="homeCook" placeholder="예: 5000">
-        </div>
-        <div class="input-group">
-            <label>한 달 외식 횟수</label>
-            <input type="number" id="count" placeholder="예: 10">
-        </div>
-        <button onclick="calculate()">절약 금액 계산하기</button>
-        <div id="result">여기에 결과가 표시됩니다.</div>
+        <footer>© 모두랩</footer>
     </div>
-    <div class="footer">모두랩 · 절약·계산기</div>
 
     <script>
         function calculate() {
-            const eatOut = parseFloat(document.getElementById('eatOut').value) || 0;
-            const homeCook = parseFloat(document.getElementById('homeCook').value) || 0;
-            const count = parseFloat(document.getElementById('count').value) || 0;
-            const saved = (eatOut - homeCook) * count;
-            const resultDiv = document.getElementById('result');
-            if(saved > 0) {
-                resultDiv.innerHTML = `한 달에 ${saved.toLocaleString()}원을 아낄 수 있어요!<br>1년이면 ${(saved * 12).toLocaleString()}원 절약 가능합니다.`;
+            const amount = parseFloat(document.getElementById('totalAmount').value);
+            const years = parseFloat(document.getElementById('years').value);
+            
+            if (amount && years) {
+                // 간이 계산 로직: 퇴직소득세율 약 5% 가정 (상세 구간별 세율은 생략하고 평균 실효세율 5% 적용)
+                const estimatedTax = Math.floor(amount * 0.05);
+                const netAmount = amount - estimatedTax;
+                
+                document.getElementById('resultArea').style.display = 'block';
+                document.getElementById('tax').innerText = estimatedTax.toLocaleString() + '원';
+                document.getElementById('netAmount').innerText = netAmount.toLocaleString() + '원';
+                document.getElementById('taxSave').innerText = estimatedTax.toLocaleString() + '원';
             } else {
-                resultDiv.innerHTML = "올바른 금액과 횟수를 입력해주세요.";
+                document.getElementById('resultArea').style.display = 'none';
             }
         }
     </script>
 
-<div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
-<div style="max-width:680px;margin:0 auto 10px;"><iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>
-<div style="display:inline-block;max-width:100%;overflow-x:auto;"><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script></div>
-<p style="margin:8px 0 0;font-size:12px;color:#6b7280;line-height:1.4;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+<div style="margin:28px auto 8px;text-align:center;overflow-x:auto;">
+  <script src="https://ads-partners.coupang.com/g.js"></script>
+  <script>
+    new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});
+  </script>
+  <p style="margin-top:6px;font-size:11px;color:#8b95a1;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
 </div>
+
 </body>
 </html>
