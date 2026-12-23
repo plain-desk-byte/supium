@@ -166,7 +166,6 @@ def choose_test_without_consecutive_repeat(tests: list[dict], state: dict) -> di
     if len(tests) >= 2:
         candidates = [t for t in tests if t["file"] != last_file]
         if candidates:
-            # 최근 덜 나온 테스트 우선 + 랜덤성
             recent = state.get("recent_tests", [])
             least_used = sorted(
                 candidates,
@@ -174,6 +173,20 @@ def choose_test_without_consecutive_repeat(tests: list[dict], state: dict) -> di
             )
             return least_used[0]
     return random.choice(tests)
+
+
+def resolve_user_id() -> str:
+    qs = urllib.parse.urlencode({"fields": "id,username", "access_token": THREADS_ACCESS_TOKEN})
+    url = f"https://graph.threads.net/v1.0/me?{qs}"
+    try:
+        with urllib.request.urlopen(url, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            uid = str(data.get("id") or "").strip()
+            if uid:
+                return uid
+    except Exception as e:
+        print(f"[warn] /me lookup failed, falling back to THREADS_USER_ID: {e}")
+    return THREADS_USER_ID
 
 
 def threads_api_post(path: str, data: dict) -> dict:
@@ -188,7 +201,7 @@ def threads_api_post(path: str, data: dict) -> dict:
         raise RuntimeError(f"Threads API HTTP {e.code}: {body}")
 
 
-def publish_threads_post(text: str, image_url: str | None = None, reply_to_id: str | None = None) -> str:
+def publish_threads_post(user_id: str, text: str, image_url: str | None = None, reply_to_id: str | None = None) -> str:
     payload = {
         "access_token": THREADS_ACCESS_TOKEN,
         "text": text,
@@ -201,7 +214,7 @@ def publish_threads_post(text: str, image_url: str | None = None, reply_to_id: s
     else:
         payload["media_type"] = "TEXT"
 
-    created = threads_api_post(f"{THREADS_USER_ID}/threads", payload)
+    created = threads_api_post(f"{user_id}/threads", payload)
     creation_id = created.get("id")
     if not creation_id:
         raise RuntimeError(f"Failed to create Threads container: {created}")
@@ -209,7 +222,7 @@ def publish_threads_post(text: str, image_url: str | None = None, reply_to_id: s
     time.sleep(4 if image_url else 2)
 
     published = threads_api_post(
-        f"{THREADS_USER_ID}/threads_publish",
+        f"{user_id}/threads_publish",
         {
             "access_token": THREADS_ACCESS_TOKEN,
             "creation_id": creation_id,
@@ -305,8 +318,12 @@ def build_casual_copy(client, slot: int, weekday_ko: str, is_weekend: bool, img_
 
 
 def main():
-    if not GEMINI_API_KEY or not THREADS_USER_ID or not THREADS_ACCESS_TOKEN:
-        raise RuntimeError("Required secrets (GEMINI_API_KEY, THREADS_USER_ID, THREADS_ACCESS_TOKEN) are missing")
+    if not GEMINI_API_KEY or not THREADS_ACCESS_TOKEN:
+        raise RuntimeError("Required secrets (GEMINI_API_KEY, THREADS_ACCESS_TOKEN) are missing")
+
+    user_id = resolve_user_id()
+    if not user_id:
+        raise RuntimeError("Could not resolve Threads user ID")
 
     now_kst = datetime.now(KST)
     slot = get_slot(now_kst)
@@ -327,11 +344,11 @@ def main():
         print(f"[info] Promo test chosen: {chosen['file']} (prev={state.get('last_test')}, total_tests={len(tests)})")
 
         main_post, reply_text = build_promo_copy(client, chosen, weekday_ko, is_weekend, img_desc)
-        main_id = publish_threads_post(main_post, image_url=image_url)
+        main_id = publish_threads_post(user_id, main_post, image_url=image_url)
         print(f"[ok] Published 1/2 promo post: {main_id}")
 
         time.sleep(3)
-        reply_id = publish_threads_post(reply_text, image_url=None, reply_to_id=main_id)
+        reply_id = publish_threads_post(user_id, reply_text, image_url=None, reply_to_id=main_id)
         print(f"[ok] Published 2/2 reply post: {reply_id}")
 
         state["last_test"] = chosen["file"]
@@ -342,7 +359,7 @@ def main():
         save_state(state)
     else:
         casual_text = build_casual_copy(client, slot, weekday_ko, is_weekend, img_desc)
-        post_id = publish_threads_post(casual_text, image_url=image_url)
+        post_id = publish_threads_post(user_id, casual_text, image_url=image_url)
         print(f"[ok] Published casual post (slot={slot}): {post_id}")
 
 
