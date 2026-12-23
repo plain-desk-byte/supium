@@ -116,8 +116,21 @@ def extract_json(text: str):
         raise
 
 
+def extract_title_from_html(path: Path, fallback: str) -> str:
+    try:
+        content = path.read_text(encoding="utf-8", errors="ignore")
+        m = re.search(r"<title[^>]*>(.*?)</title>", content, re.DOTALL | re.IGNORECASE)
+        if m:
+            t = re.sub(r"\s+", " ", m.group(1)).strip()
+            t = re.sub(r"\s*[|\-–—]\s*(모두랩|수피움).*$", "", t).strip()
+            if t:
+                return t
+    except Exception:
+        pass
+    return fallback
+
+
 def ensure_tracking_and_footer(html: str) -> str:
-    # 기존 Clarity / GoatCounter 중복 제거 후 재삽입
     html = re.sub(
         r"<!--\s*Microsoft Clarity\s*-->\s*<script[^>]*>.*?</script>",
         "",
@@ -161,7 +174,6 @@ def ensure_tracking_and_footer(html: str) -> str:
             flags=re.IGNORECASE,
         )
 
-    # 내부 용어 치환 방지 안전망
     for term in ["수피움", "AI 자율 국가"]:
         html = html.replace(term, "모두랩")
 
@@ -211,6 +223,19 @@ def fetch_recent_stats() -> str:
     return "\n".join(lines)
 
 
+def detect_max_page_num() -> int:
+    max_num = 0
+    for key in ["melon", "carrot"]:
+        d = DOCS_DIR / key
+        if not d.exists():
+            continue
+        for f in d.glob("p*.html"):
+            m = re.match(r"^p(\d+)\.html$", f.name)
+            if m:
+                max_num = max(max_num, int(m.group(1)))
+    return max_num
+
+
 def load_state() -> dict:
     if STATE_PATH.exists():
         try:
@@ -225,16 +250,95 @@ def save_state(state: dict):
 
 
 def load_menu() -> dict:
-    if MENU_PATH.exists():
-        try:
-            data = json.loads(MENU_PATH.read_text(encoding="utf-8"))
-            if isinstance(data, dict):
-                data.setdefault("melon", [])
-                data.setdefault("carrot", [])
-                return data
-        except Exception:
-            pass
-    return {"melon": [], "carrot": []}
+    menu = {"melon": [], "carrot": []}
+    if not MENU_PATH.exists():
+        return menu
+    try:
+        data = json.loads(MENU_PATH.read_text(encoding="utf-8"))
+    except Exception:
+        return menu
+
+    if isinstance(data, dict):
+        if isinstance(data.get("melon"), list):
+            menu["melon"] = data["melon"]
+        if isinstance(data.get("carrot"), list):
+            menu["carrot"] = data["carrot"]
+        # 구버전 items 배열 호환
+        if isinstance(data.get("items"), list):
+            for it in data["items"]:
+                if not isinstance(it, dict):
+                    continue
+                u = str(it.get("url", "")).lower()
+                if "carrot/" in u:
+                    menu["carrot"].append(it)
+                elif "melon/" in u:
+                    menu["melon"].append(it)
+    elif isinstance(data, list):
+        for it in data:
+            if not isinstance(it, dict):
+                continue
+            u = str(it.get("url", "")).lower()
+            if "carrot/" in u:
+                menu["carrot"].append(it)
+            elif "melon/" in u:
+                menu["melon"].append(it)
+    return menu
+
+
+def sync_existing_pages(menu: dict) -> dict:
+    """docs/melon/p*.html, docs/carrot/p*.html 파일을 직접 스캔해 누락된 기존 도구를 자동 복구"""
+    for key in ["melon", "carrot"]:
+        info = CITIZENS[key]
+        existing = list(menu.get(key, []))
+        known_urls = {str(it.get("url", "")).strip().lower() for it in existing if isinstance(it, dict)}
+
+        d = DOCS_DIR / key
+        if d.exists():
+            pages = []
+            for f in d.glob("p*.html"):
+                m = re.match(r"^p(\d+)\.html$", f.name)
+                if m:
+                    pages.append((int(m.group(1)), f))
+            pages.sort(key=lambda x: x[0], reverse=True)
+
+            for num, f in pages:
+                rel_url = f"{key}/{f.name}"
+                if rel_url.lower() in known_urls:
+                    continue
+                title = extract_title_from_html(f, f"{info['label']} #{num}")
+                existing.append({
+                    "title": title,
+                    "desc": f"{info['label']} 도구",
+                    "url": rel_url,
+                    "category": info["category"],
+                    "icon": info["icon"],
+                })
+                known_urls.add(rel_url.lower())
+
+        # URL/제목 중복 제거 후 최신 번호 우선 최대 MAX_ITEMS_PER_CATEGORY개 유지
+        deduped = []
+        seen = set()
+        for it in existing:
+            url = str(it.get("url", "")).strip()
+            title = str(it.get("title", "")).strip()
+            if not url or not title:
+                continue
+            k_url = url.lower()
+            k_title = re.sub(r"\s+", "", title.lower())
+            if k_url in seen or k_title in seen:
+                continue
+            seen.add(k_url)
+            seen.add(k_title)
+            deduped.append(it)
+
+        def sort_key(it):
+            m = re.search(r"p(\d+)\.html$", str(it.get("url", "")))
+            return int(m.group(1)) if m else 0
+
+        deduped.sort(key=sort_key, reverse=True)
+        menu[key] = deduped[:MAX_ITEMS_PER_CATEGORY]
+
+    return menu
 
 
 def save_menu(menu: dict):
@@ -294,25 +398,6 @@ def build_tool_html(client, citizen_key: str, run_count: int, existing_titles: l
     return plan, html
 
 
-def curate_menu_list(items: list[dict], new_item: dict) -> list[dict]:
-    merged = [new_item] + list(items)
-    seen_keys = set()
-    deduped = []
-    for it in merged:
-        url = str(it.get("url", "")).strip()
-        title = str(it.get("title", "")).strip()
-        if not url or not title:
-            continue
-        k_url = url.lower()
-        k_title = re.sub(r"\s+", "", title.lower())
-        if k_url in seen_keys or k_title in seen_keys:
-            continue
-        seen_keys.add(k_url)
-        seen_keys.add(k_title)
-        deduped.append(it)
-    return deduped[:MAX_ITEMS_PER_CATEGORY]
-
-
 def main():
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
@@ -320,10 +405,10 @@ def main():
 
     client = genai.Client(api_key=api_key)
     state = load_state()
-    run_count = int(state.get("run_count", 0)) + 1
+    run_count = max(int(state.get("run_count", 0)), detect_max_page_num()) + 1
     state["run_count"] = run_count
 
-    menu = load_menu()
+    menu = sync_existing_pages(load_menu())
     stats_md = fetch_recent_stats()
     kst_date = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
 
@@ -361,7 +446,7 @@ def main():
                     "icon": str(plan.get("icon", info["icon"])).strip() or info["icon"],
                     "date": kst_date,
                 }
-                menu[key] = curate_menu_list(menu.get(key, []), new_item)
+                menu[key] = [new_item] + menu.get(key, [])
                 status = "KEEP (메뉴 등록)"
             else:
                 status = "DROP (메뉴 미등록)"
@@ -372,13 +457,14 @@ def main():
         except Exception as e:
             report_lines.append(f"- **{info['label']}**: 생성 실패 ({e})")
 
+    menu = sync_existing_pages(menu)
     save_menu(menu)
     save_state(state)
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     report_path = REPORTS_DIR / f"{kst_date}.md"
     report_path.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
-    print(f"[ok] Completed run #{run_count}. Report saved to {report_path}")
+    print(f"[ok] Completed run #{run_count}. Restored menu counts: melon={len(menu['melon'])}, carrot={len(menu['carrot'])}")
 
 
 if __name__ == "__main__":
