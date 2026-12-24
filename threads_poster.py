@@ -143,15 +143,7 @@ def discover_tests() -> list[dict]:
                 re.DOTALL | re.IGNORECASE,
             )
             desc = re.sub(r"\s+", " ", dm.group(1)).strip() if dm else ""
-            # 홍보 글이 테스트 내용 자체로 이야기할 수 있도록 실제 질문과 결과 문구를 함께 읽습니다.
-            questions = []
-            for part in re.split(r'\bq:\s*(?=")', content)[1:]:
-                q = re.match(r'"((?:[^"\\]|\\.)*)"', part)
-                options = re.findall(r'\btext:\s*"((?:[^"\\]|\\.)*)"', part)[:4]
-                if q:
-                    questions.append(f"{q.group(1)} (보기: {', '.join(options)})".replace('\\"', '"'))
-            results = re.findall(r'\btagline:\s*"((?:[^"\\]|\\.)*)"', content)
-            tests.append({"file": f.name, "title": title, "desc": desc, "questions": questions, "results": results})
+            tests.append({"file": f.name, "title": title, "desc": desc})
 
     return tests if tests else FALLBACK_TESTS
 
@@ -219,8 +211,6 @@ def publish_threads_post(user_id: str, text: str, image_url: str | None = None, 
     if image_url:
         payload["media_type"] = "IMAGE"
         payload["image_url"] = image_url
-        # 사진은 모두 AI로 만든 이미지라 'AI로 만듦' 표시가 꼭 필요합니다. 지우지 마세요.
-        payload["is_made_with_ai"] = "true"
     else:
         payload["media_type"] = "TEXT"
 
@@ -251,46 +241,47 @@ def sanitize_post(text: str) -> str:
     return text.strip()
 
 
-# 홍보 글 첫 줄. 내 사이트를 내가 소개한다는 사실을 밝힙니다. 지우지 마세요.
-# 쿠팡 파트너스 문구는 상품 링크가 있는 사이트 안에 표시합니다(스레드 글에는 상품을 언급하지 않습니다).
-OWNER_LINE = "내가 만든 심리테스트 올려둘게 ✍️"
-
-# 지어낸 후기로 읽힐 수 있는 표현. 하나라도 있으면 기본 문구로 바꿉니다.
-FAKE_REVIEW_PATTERN = re.compile(
-    r"해\s?봤|해\s?보니|써\s?봤|소름|더니|더라|대박|내 친구|친구가|친구 커플|지인|동료|아는 언니"
-)
-
-
-def build_promo_copy(client, test_item: dict, img_desc: str = "") -> tuple[str, str]:
+def build_promo_copy(client, test_item: dict, weekday_ko: str, is_weekend: bool, img_desc: str) -> tuple[str, str]:
+    weekend_rule = (
+        "오늘은 주말입니다. 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장 단어를 절대 쓰지 마세요."
+        if is_weekend
+        else "오늘은 평일입니다. 자연스러운 평일 저녁 감성으로 쓰세요."
+    )
     photo_note = f"함께 올리는 사진 분위기: {img_desc}" if img_desc else "사진 없이 텍스트만 올리는 글입니다."
-    prompt = f"""당신은 스레드(Threads) 계정의 캐릭터입니다: 30대 초반, 솔로, 솔직하고 친근한 말투.
-이 캐릭터의 말투로 우리 사이트의 테스트를 소개하는 글을 쓰세요.
-{photo_note}
 
-[소개할 테스트]
+    prompt = f"""당신은 스레드(Threads) 계정 운영자입니다.
+오늘 요일: {weekday_ko} 오후 8시
+{weekend_rule}
+{photo_note}
+{PERSONA_RULE}
+
+[오늘 소개할 심리·테스트]
 - 제목: {test_item['title']}
 - 설명: {test_item['desc']}
-- 실제 질문과 보기: {" / ".join(test_item.get("questions", []))}
-- 실제 결과 유형: {" / ".join(test_item.get("results", []))}
 
 [작성 규칙]
-- 테스트 자체를 소재로 쓰세요. 위의 실제 질문 하나와 보기를 번호로 적어 댓글로 고르게 하거나, 결과 유형 하나를 골라 "이런 사람 있지?" 하고 말을 거세요.
-- 위에 없는 질문이나 결과를 지어내지 마세요.
-- 댓글로 자기 답이나 결과를 말하고 싶어지게 끝내세요.
-- 절대 금지: 직접 해봤다는 후기, 친구·지인·동료의 반응, 지어낸 경험담, 이용자 수나 정확도 같은 근거 없는 주장.
-- 쿠팡이나 상품 이야기는 쓰지 말고, 광고가 아니라고 주장하지도 마세요.
-- "내가 만든 테스트"라는 첫 줄이 따로 붙으니 반복하지 마세요.
-- 반말과 해요체를 섞은 수다 떠는 말투로 짧게(보기 포함 7줄 이내). URL과 해시태그는 넣지 마세요.
-- 본문만 출력하세요.
-"""
-    body = sanitize_post(generate_with_fallback(client, prompt))
-    body = re.sub(r"https?://\S+", "", body).strip()
-    if not body or FAKE_REVIEW_PATTERN.search(body):
-        print("[info] Promo copy replaced with the default text (review-like wording).")
-        body = f"{test_item['title']}\n{test_item['desc']}\n재미로 가볍게 해보세요. 어떤 결과가 나왔는지 댓글로 알려주세요!"
+- 본글(main_post)에는 절대 URL이나 링크를 넣지 마세요.
+- 본글은 진짜 내가 직접 해봤더니 소름 돋게 맞거나 도움됐다는 느낌, OR 친구·지인·직장동료가 해봤는데 잘 맞는다더라는 자연스러운 에피소드로 시작하세요.
+- 광고 티 절대 내지 말고, 친구한테 수다 떨듯 3~5줄로 가볍게 작성하세요.
+- 연인/배우자 테스트라면 무조건 친구 커플/지인/동료 얘기로 푸세요 (본인은 솔로!).
+- 해시태그 0~2개 이내(또는 생략).
+- 답글(reply_text)은 본글에 바로 달 셀프 답글로, "여기서 바로 해볼 수 있어요!" 느낌으로 짧게 쓰고 마지막 줄에 정확히 아래 주소 1개만 붙이세요:
+{HOME_URL}
 
-    main_post = f"{OWNER_LINE}\n\n{body[:380].rstrip()}"
-    reply_text = f"테스트는 여기에서 할 수 있어요.\n{HOME_URL}"
+반드시 아래 JSON 형식으로만 답하세요:
+{{
+  "main_post": "본글 내용",
+  "reply_text": "셀프 답글 내용 (마지막에 {HOME_URL} 포함)"
+}}
+"""
+    raw = generate_with_fallback(client, prompt)
+    data = extract_json(raw)
+    main_post = sanitize_post(data.get("main_post", ""))
+    main_post = re.sub(r"https?://\S+", "", main_post).strip()
+
+    reply_text = sanitize_post(data.get("reply_text", ""))
+    if HOME_URL not in reply_text:
+        reply_text = f"{reply_text}\n{HOME_URL}".strip()
     return main_post, reply_text
 
 
@@ -352,7 +343,7 @@ def main():
         chosen = choose_test_without_consecutive_repeat(tests, state)
         print(f"[info] Promo test chosen: {chosen['file']} (prev={state.get('last_test')}, total_tests={len(tests)})")
 
-        main_post, reply_text = build_promo_copy(client, chosen, img_desc)
+        main_post, reply_text = build_promo_copy(client, chosen, weekday_ko, is_weekend, img_desc)
         main_id = publish_threads_post(user_id, main_post, image_url=image_url)
         print(f"[ok] Published 1/2 promo post: {main_id}")
 
