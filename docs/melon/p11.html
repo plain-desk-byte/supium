@@ -51,7 +51,7 @@
 </head>
 <body>
     <div class="container">
-        <a href='../' class='nav-back'>← 수피움 홈</a>
+        <a href='../' class='nav-back'>← 모두랩 홈</a>
         <h1>스마트 연말정산 환급금 계산기</h1>
         <p class="subtitle">총급여와 주요 공제 항목을 입력하여 올해 예상 세액을 빠르게 시뮬레이션 해보세요.</p>
 
@@ -63,27 +63,74 @@
                 <div class="input-hint">비과세 소득을 제외한 연간 총 세전 급여를 입력하세요.</div>
             </div>
 
-            <div class="section-title">2. 지출 및 공제 항목 입력</div>
+            <div class="section-title">2. 함께 공제받는 가족</div>
             <div class="grid-2">
                 <div class="form-group">
-                    <label for="cardUsage">신용카드 등 사용액 (원)</label>
-                    <input type="number" id="cardUsage" placeholder="예: 15000000" value="0">
+                    <label for="family">가족 수 (본인 제외, 명)</label>
+                    <input type="number" min="0" id="family" value="0">
+                    <div class="input-hint">연 소득금액 100만 원 이하(근로소득만 있으면 총급여 500만 원 이하)인 배우자, 20세 이하 자녀, 60세 이상 부모 등</div>
                 </div>
                 <div class="form-group">
-                    <label for="cashReceipt">현금영수증·체크카드 (원)</label>
-                    <input type="number" id="cashReceipt" placeholder="예: 5000000" value="0">
+                    <label for="kids">그중 자녀·손자녀 수 (명)</label>
+                    <input type="number" min="0" id="kids" value="0">
                 </div>
             </div>
 
             <div class="grid-2">
                 <div class="form-group">
-                    <label for="pensave">연금계좌 납입액 (원)</label>
-                    <input type="number" id="pensave" placeholder="예: 4000000" value="0">
-                    <div class="input-hint">연금저축 및 IRP 합산 (최대 900만 원)</div>
+                    <label for="kids13">그중 13세 이상 자녀·손자녀 수 (명)</label>
+                    <input type="number" min="0" id="kids13" value="0">
+                    <div class="input-hint">자녀세액공제는 13세 이상만 받을 수 있어요.</div>
+                </div>
+            </div>
+
+            <div class="section-title">3. 올해 낸 보험료</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="pension">국민연금 (원)</label>
+                    <input type="number" min="0" id="pension" value="0">
+                    <div class="input-hint">급여명세서에서 1년 동안 뗀 금액의 합계</div>
                 </div>
                 <div class="form-group">
-                    <label for="medsave">의료비 지출액 (원)</label>
-                    <input type="number" id="medsave" placeholder="예: 1000000" value="0">
+                    <label for="insurance">건강·장기요양·고용보험료 (원)</label>
+                    <input type="number" min="0" id="insurance" value="0">
+                    <div class="input-hint">급여명세서에서 1년 동안 뗀 금액의 합계</div>
+                </div>
+            </div>
+
+            <div class="section-title">4. 지출 및 공제 항목</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="cardUsage">신용카드 사용액 (원)</label>
+                    <input type="number" min="0" id="cardUsage" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="cashReceipt">체크카드·현금영수증 (원)</label>
+                    <input type="number" min="0" id="cashReceipt" value="0">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="pensave">연금저축 납입액 (원)</label>
+                    <input type="number" min="0" id="pensave" value="0">
+                    <div class="input-hint">최대 600만 원까지 인정</div>
+                </div>
+                <div class="form-group">
+                    <label for="irp">IRP 납입액 (원)</label>
+                    <input type="number" min="0" id="irp" value="0">
+                    <div class="input-hint">연금저축과 합쳐 최대 900만 원까지 인정</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="medself">의료비: 본인·65세 이상·6세 이하·장애인 (원)</label>
+                    <input type="number" min="0" id="medself" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="medsave">의료비: 그 밖의 가족 (원)</label>
+                    <input type="number" min="0" id="medsave" value="0">
                 </div>
             </div>
 
@@ -102,84 +149,74 @@
             <div class="result-desc" id="resultDesc">안내: 본 계산 결과는 간이 시뮬레이션용이며, 실제 국세청 정산 결과와 차이가 있을 수 있습니다.</div>
         </div>
 
+        <p class="input-hint" style="margin-top:20px;">2026년 귀속 세법 기준 예상 금액이에요. 월세, 주택자금, 보험료, 교육비, 기부금, 전통시장·대중교통 추가 공제와 경로우대·장애인 공제 등은 반영하지 않았어요. 정확한 금액은 국세청 홈택스에서 확인하세요.</p>
+
         <div class="footer">
-            수피움 · 절약·계산기
+            모두랩 · 절약·계산기
         </div>
     </div>
 
     <script>
-        function calculateTax() {
-            const totalSalary = parseFloat(document.getElementById('totalSalary').value) || 0;
-            const cardUsage = parseFloat(document.getElementById('cardUsage').value) || 0;
-            const cashReceipt = parseFloat(document.getElementById('cashReceipt').value) || 0;
-            const pensave = parseFloat(document.getElementById('pensave').value) || 0;
-            const medsave = parseFloat(document.getElementById('medsave').value) || 0;
-            const paltax = parseFloat(document.getElementById('paltax').value) || 0;
+        // 2026년 귀속 기준. 근거: 소득세법 제47·50·55·59·59조의2~59조의4, 조세특례제한법 제126조의2
+        const BRACKETS = [[0, 0, 0.06], [14e6, 84e4, 0.15], [50e6, 624e4, 0.24], [88e6, 1536e4, 0.35],
+            [150e6, 3706e4, 0.38], [300e6, 9406e4, 0.40], [500e6, 17406e4, 0.42], [1000e6, 38406e4, 0.45]];
+        function basicTax(base) {
+            const b = BRACKETS.filter(x => base >= x[0]).pop();
+            return b[1] + (base - b[0]) * b[2];
+        }
 
-            if (totalSalary <= 0) {
+        // 결정세액(지방소득세 제외)
+        function yearEndTax(v) {
+            const pay = v.totalSalary;
+            const kids = Math.min(v.kids, v.family), kids13 = Math.min(v.kids13, kids);
+
+            // 근로소득공제 (최대 2,000만 원)
+            const earned = Math.min(20e6, pay <= 5e6 ? pay * 0.7 : pay <= 15e6 ? 3.5e6 + (pay - 5e6) * 0.4
+                : pay <= 45e6 ? 7.5e6 + (pay - 15e6) * 0.15 : pay <= 100e6 ? 12e6 + (pay - 45e6) * 0.05
+                : 14.75e6 + (pay - 100e6) * 0.02);
+
+            // 카드 공제: 총급여 25%까지는 공제율이 낮은 신용카드부터 채운 것으로 계산
+            const min = pay * 0.25;
+            const credit = Math.max(0, v.cardUsage - min);
+            const debit = Math.max(0, v.cashReceipt - Math.max(0, min - v.cardUsage));
+            const cardCap = pay <= 70e6 ? [3e6, 3.5e6, 4e6][Math.min(kids, 2)] : [2.5e6, 2.75e6, 3e6][Math.min(kids, 2)];
+            const card = Math.min(credit * 0.15 + debit * 0.3, cardCap);
+
+            // 자녀세액공제, 연금계좌세액공제
+            const childCredit = kids13 === 0 ? 0 : kids13 === 1 ? 25e4 : 55e4 + (kids13 - 2) * 40e4;
+            const account = Math.min(Math.min(v.pensave, 6e6) + v.irp, 9e6) * (pay <= 55e6 ? 0.15 : 0.12);
+
+            // 의료비세액공제: 그 밖의 가족은 700만 원 한도
+            const floor = pay * 0.03;
+            const medical = (Math.min(7e6, Math.max(0, v.medsave - floor))
+                + Math.max(0, v.medself - Math.max(0, floor - v.medsave))) * 0.15;
+
+            // 근로소득세액공제 한도
+            const workCap = pay <= 33e6 ? 74e4 : pay <= 70e6 ? Math.max(66e4, 74e4 - (pay - 33e6) * 0.008)
+                : pay <= 120e6 ? Math.max(50e4, 66e4 - (pay - 70e6) * 0.5) : Math.max(20e4, 50e4 - (pay - 120e6) * 0.5);
+
+            const base = pay - earned - 1.5e6 * (1 + v.family) - v.pension - card;
+            const settle = (extraDeduction, specialCredit) => {
+                const tax = basicTax(Math.max(0, base - extraDeduction));
+                const work = Math.min(tax <= 1.3e6 ? tax * 0.55 : 71.5e4 + (tax - 1.3e6) * 0.3, workCap);
+                return Math.max(0, tax - work - childCredit - account - specialCredit);
+            };
+            // 보험료·의료비 공제와 표준세액공제(13만 원) 중 유리한 쪽
+            return Math.min(settle(v.insurance, medical), settle(0, 13e4));
+        }
+
+        function calculateTax() {
+            const v = {};
+            ['totalSalary', 'family', 'kids', 'kids13', 'pension', 'insurance', 'cardUsage', 'cashReceipt',
+                'pensave', 'irp', 'medself', 'medsave', 'paltax'].forEach(id => {
+                v[id] = Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+            });
+            if (v.totalSalary <= 0) {
                 alert('연간 총급여액을 올바르게 입력해주세요.');
                 return;
             }
-
-            // 1. 근로소득공제 계산 (간이 공식)
-            let earnedIncomeDeduction = 0;
-            if (totalSalary <= 5000000) {
-                earnedIncomeDeduction = totalSalary * 0.7;
-            } else if (totalSalary <= 15000000) {
-                earnedIncomeDeduction = 3500000 + (totalSalary - 5000000) * 0.4;
-            } else if (totalSalary <= 45000000) {
-                earnedIncomeDeduction = 7500000 + (totalSalary - 15000000) * 0.15;
-            } else if (totalSalary <= 100000000) {
-                earnedIncomeDeduction = 12000000 + (totalSalary - 45000000) * 0.05;
-            } else {
-                earnedIncomeDeduction = 14750000 + (totalSalary - 100000000) * 0.02;
-            }
-
-            const earnedIncomeAmount = totalSalary - earnedIncomeDeduction;
-
-            // 2. 신용카드 등 소득공제 (총급여 25% 초과분에 대해 적용)
-            const minCardSpend = totalSalary * 0.25;
-            const totalCardAndCash = cardUsage + cashReceipt;
-            let cardDeduction = 0;
-            if (totalCardAndCash > minCardSpend) {
-                const excess = totalCardAndCash - minCardSpend;
-                // 카드(15%), 현금·체크(30%) 복합 가중치 평균 대략 22% 적용
-                cardDeduction = Math.min(excess * 0.22, 3000000);
-            }
-
-            // 3. 연금계좌 세액공제 (납입액의 15%)
-            const pensionTaxCredit = Math.min(pensave, 9000000) * 0.15;
-
-            // 4. 의료비 세액공제 (총급여 3% 초과분의 15%)
-            const minMedSpend = totalSalary * 0.03;
-            let medTaxCredit = 0;
-            if (medsave > minMedSpend) {
-                medTaxCredit = Math.min((medsave - minMedSpend) * 0.15, 700000);
-            }
-
-            // 5. 과세표준 및 산출세액 (누진세율 구조 간이 적용)
-            const taxableIncome = Math.max(0, earnedIncomeAmount - 1500000 - cardDeduction); // 기본공제 150만 원 가정
-            
-            let calculatedTax = 0;
-            if (taxableIncome <= 14000000) {
-                calculatedTax = taxableIncome * 0.06;
-            } else if (taxableIncome <= 50000000) {
-                calculatedTax = 840000 + (taxableIncome - 14000000) * 0.15;
-            } else if (taxableIncome <= 88000000) {
-                calculatedTax = 6240000 + (taxableIncome - 50000000) * 0.24;
-            } else {
-                calculatedTax = 15360000 + (taxableIncome - 88000000) * 0.35;
-            }
-
-            // 6. 결정세액 (산출세액 - 근로소득세액공제 - 연금/의료비 세액공제)
-            const workTaxCredit = Math.min(calculatedTax * 0.5, 740000);
-            let finalTax = calculatedTax - workTaxCredit - pensionTaxCredit - medTaxCredit;
-            finalTax = Math.max(0, finalTax);
-
-            // 7. 환급(추징) 세액 = 기납부세액 - 결정세액 (+ 지방소득세 10% 감안하여 대략 보정)
-            const totalPaidTaxWithLocal = paltax * 1.1;
-            const finalTaxWithLocal = finalTax * 1.1;
-            const diff = totalPaidTaxWithLocal - finalTaxWithLocal;
+            // 지방소득세 10%를 더해 비교
+            const diff = (v.paltax - yearEndTax(v)) * 1.1;
 
             const resultBox = document.getElementById('resultBox');
             const resultLabel = document.getElementById('resultLabel');
@@ -194,7 +231,7 @@
                 resultLabel.textContent = '예상 환급액 (돌려받는 금액)';
                 resultAmount.textContent = '+' + formattedDiff;
                 resultAmount.style.color = 'var(--primary-color)';
-                resultDesc.textContent = '축하합니다! 납부한 세금 중 일부를 돌려받을 것으로 예상됩니다.';
+                resultDesc.textContent = '이미 낸 세금 중 일부를 돌려받을 것으로 예상돼요.';
             } else if (diff < 0) {
                 resultLabel.textContent = '예상 납부액 (추징되는 금액)';
                 resultAmount.textContent = '-' + formattedDiff;

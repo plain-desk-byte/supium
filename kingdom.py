@@ -432,9 +432,8 @@ def main():
             out_dir = DOCS_DIR / key
             out_dir.mkdir(parents=True, exist_ok=True)
             perm_path = out_dir / f"p{run_count}.html"
-            latest_path = out_dir / "index.html"
             perm_path.write_text(html, encoding="utf-8")
-            latest_path.write_text(html, encoding="utf-8")
+            # melon/index.html, carrot/index.html은 이미 공유된 주소라 덮어쓰지 않습니다.
 
             keep = bool(plan.get("keep", True))
             if keep:

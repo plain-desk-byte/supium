@@ -17,8 +17,8 @@
         label { display: block; font-size: 14px; font-weight: 600; margin: 16px 0 8px; }
         input { width: 100%; padding: 12px; border: 1px solid #e1e4e8; border-radius: 12px; box-sizing: border-box; font-size: 16px; margin-bottom: 8px; }
         .result { background: #f0f6ff; padding: 16px; border-radius: 12px; margin-top: 20px; }
-        .result-item { display: flex; justify-content: space-between; margin-bottom: 8px; }
-        .result-value { font-weight: 700; color: var(--primary); }
+        .result-item { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+        .result-value { white-space: nowrap; font-weight: 700; color: var(--primary); }
         footer { text-align: center; font-size: 12px; color: #a0a0a0; margin-top: 40px; padding-bottom: 20px; }
     </style>
 
@@ -41,38 +41,57 @@
             <h1>퇴직금 & IRP 세금 계산기</h1>
             <p class="desc">퇴직금 수령 시 발생하는 세금과 IRP 이체 시 절세 효과를 확인하세요.</p>
             
-            <label>퇴직금 총액 (원)</label>
+            <label for="totalAmount">퇴직금 총액 (원)</label>
             <input type="number" id="totalAmount" placeholder="예: 50000000" oninput="calculate()">
             
-            <label>근속연수 (년)</label>
+            <label for="years">근속연수 (년, 1년 미만은 올림)</label>
             <input type="number" id="years" placeholder="예: 10" oninput="calculate()">
 
             <div id="resultArea" class="result" style="display:none;">
-                <div class="result-item"><span>예상 퇴직소득세:</span> <span id="tax" class="result-value">0원</span></div>
-                <div class="result-item"><span>수령액(세후):</span> <span id="netAmount" class="result-value">0원</span></div>
-                <div class="result-item"><span>IRP 이체 시 절세:</span> <span id="taxSave" class="result-value">0원</span></div>
+                <div class="result-item"><span>예상 세금 (지방소득세 포함)</span> <span id="tax" class="result-value">0원</span></div>
+                <div class="result-item"><span>한 번에 받을 때 (세후)</span> <span id="netAmount" class="result-value">0원</span></div>
+                <div class="result-item"><span>IRP에서 연금으로 받을 때 줄어드는 세금</span> <span id="taxSave" class="result-value">0원</span></div>
+                <p class="desc" style="margin:12px 0 0;">IRP로 옮기면 세금을 바로 내지 않고 뒤로 미뤄요. 연금으로 10년 이내에 나눠 받는 부분은 세금이 30% 줄어들고, 11년째부터는 40%, 21년째부터는 50% 줄어요. 위 금액은 30%로 계산했어요.</p>
             </div>
+            <p class="desc" style="margin:16px 0 0;">소득세법 제48조·제55조·제129조(2026년 7월 시행) 기준 예상 금액이에요. 임원 퇴직금, 비과세 금액, 중간정산 이력은 반영하지 않아 실제와 다를 수 있어요.</p>
         </div>
         <footer>© 모두랩</footer>
     </div>
 
     <script>
+        // 소득세법 제55조 제1항 기본세율: [구간 시작, 누적 세액, 세율]
+        const BRACKETS = [[0, 0, 0.06], [14e6, 84e4, 0.15], [50e6, 624e4, 0.24], [88e6, 1536e4, 0.35],
+            [150e6, 3706e4, 0.38], [300e6, 9406e4, 0.40], [500e6, 17406e4, 0.42], [1000e6, 38406e4, 0.45]];
+        function basicTax(base) {
+            const b = BRACKETS.filter(x => base >= x[0]).pop();
+            return b[1] + (base - b[0]) * b[2];
+        }
+
+        function retirementTax(amount, years) {
+            // 제48조 제1항 제1호: 근속연수공제
+            const y = Math.max(1, Math.ceil(years));
+            const service = y <= 5 ? 1e6 * y : y <= 10 ? 5e6 + 2e6 * (y - 5)
+                : y <= 20 ? 15e6 + 2.5e6 * (y - 10) : 40e6 + 3e6 * (y - 20);
+            // 환산급여와 제2호 공제
+            const c = Math.max(0, amount - service) / y * 12;
+            const ded = c <= 8e6 ? c : c <= 70e6 ? 8e6 + (c - 8e6) * 0.6
+                : c <= 100e6 ? 45.2e6 + (c - 70e6) * 0.55
+                : c <= 300e6 ? 61.7e6 + (c - 100e6) * 0.45 : 151.7e6 + (c - 300e6) * 0.35;
+            const income = basicTax(c - ded) / 12 * y;
+            return Math.floor(income * 1.1); // 지방소득세 10% 포함
+        }
+
         function calculate() {
             const amount = parseFloat(document.getElementById('totalAmount').value);
             const years = parseFloat(document.getElementById('years').value);
-            
-            if (amount && years) {
-                // 간이 계산 로직: 퇴직소득세율 약 5% 가정 (상세 구간별 세율은 생략하고 평균 실효세율 5% 적용)
-                const estimatedTax = Math.floor(amount * 0.05);
-                const netAmount = amount - estimatedTax;
-                
-                document.getElementById('resultArea').style.display = 'block';
-                document.getElementById('tax').innerText = estimatedTax.toLocaleString() + '원';
-                document.getElementById('netAmount').innerText = netAmount.toLocaleString() + '원';
-                document.getElementById('taxSave').innerText = estimatedTax.toLocaleString() + '원';
-            } else {
-                document.getElementById('resultArea').style.display = 'none';
-            }
+            const ok = amount > 0 && years > 0;
+            document.getElementById('resultArea').style.display = ok ? 'block' : 'none';
+            if (!ok) return;
+            const tax = retirementTax(amount, years);
+            const won = n => Math.round(n).toLocaleString() + '원';
+            document.getElementById('tax').innerText = won(tax);
+            document.getElementById('netAmount').innerText = won(amount - tax);
+            document.getElementById('taxSave').innerText = won(tax * 0.3);
         }
     </script>
 

@@ -1,844 +1,412 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>완벽한 여행을 위한 캐리어 패킹 체크리스트 | 모두랩</title>
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <style>
-    :root {
-      --bg-color: #f4f5f7;
-      --card-bg: #ffffff;
-      --primary: #3182f6;
-      --primary-hover: #1b64da;
-      --primary-light: #e8f3ff;
-      --text-main: #191f28;
-      --text-sub: #8b95a1;
-      --text-muted: #b0b8c1;
-      --border-color: #e5e8eb;
-      --line-color: #f2f4f6;
-      --danger: #f04452;
-      --danger-light: #fef0f2;
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 새해 만다라트 플래너 & 목표 생성기</title>
+<style>
+  :root {
+    --primary: #ff6b35;
+    --primary-light: #fff0eb;
+    --primary-dark: #e8551e;
+    --secondary: #2ec4b6;
+    --secondary-light: #e6faf8;
+    --dark: #1e293b;
+    --gray-bg: #f8fafc;
+    --border: #e2e8f0;
+    --card-bg: #ffffff;
+    --text: #334155;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Pretendard", sans-serif; }
+  body { background-color: var(--gray-bg); color: var(--text); line-height: 1.5; padding: 16px; }
+  .container { max-width: 980px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 24px; padding: 20px 10px; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border: 1px solid var(--border); }
+  .badge { display: inline-block; background: var(--primary-light); color: var(--primary); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  h1 { font-size: 1.6rem; color: var(--dark); font-weight: 800; margin-bottom: 8px; word-break: keep-all; }
+  .subtitle { font-size: 0.9rem; color: var(--muted); word-break: keep-all; }
+  
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0 24px; }
+  .btn { border: none; border-radius: 8px; padding: 10px 16px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: white; border: 1px solid var(--border); color: var(--dark); }
+  .btn-secondary:hover { background: #f1f5f9; }
+  .btn-accent { background: var(--secondary); color: white; }
+  .btn-accent:hover { opacity: 0.9; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+  /* 9x9 Grid layout */
+  .grid-wrapper { overflow-x: auto; padding-bottom: 12px; margin-bottom: 20px; }
+  .mandalart-grid {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(76px, 1fr));
+    gap: 3px;
+    background: #cbd5e1;
+    border: 3px solid #0f172a;
+    border-radius: 10px;
+    overflow: hidden;
+    min-width: 684px;
+    margin: 0 auto;
+    box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+  }
+  .cell {
+    background: white;
+    height: 76px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .cell:hover { background: #fdf2e9; }
+  .cell-text {
+    font-size: 0.72rem;
+    text-align: center;
+    width: 100%;
+    word-break: break-all;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    pointer-events: none;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+  
+  /* Core & Sub-core Highlights */
+  .cell.center-core {
+    background: #ff6b35;
+    color: white;
+    font-weight: 800;
+  }
+  .cell.center-core .cell-text { color: white; font-weight: 800; font-size: 0.8rem; }
+  .cell.center-core:hover { background: #e8551e; }
+  
+  .cell.sub-core {
+    background: #e6faf8;
+    color: #0f766e;
+    font-weight: 700;
+  }
+  .cell.sub-core .cell-text { font-weight: 700; color: #0f766e; }
+  .cell.sub-core:hover { background: #ccfbf1; }
 
-    body {
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      line-height: 1.5;
-      padding-bottom: 40px;
-    }
+  /* Block separators */
+  .cell:nth-child(3n) { border-right: 2px solid #64748b; }
+  .cell:nth-child(9n) { border-right: none; }
+  .grid-wrapper:nth-child(n) tr { border-bottom: 2px solid #64748b; }
 
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 16px 20px;
-    }
+  /* Modal */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+    padding: 16px;
+  }
+  .modal {
+    background: white; width: 100%; max-width: 440px; border-radius: 14px;
+    padding: 22px; box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+  }
+  .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--dark); }
+  .modal-desc { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+  .modal-input {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 0.95rem; margin-bottom: 16px; outline: none;
+  }
+  .modal-input:focus { border-color: var(--primary); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
-    /* Top Navigation */
-    .top-nav {
-      margin-bottom: 16px;
-    }
+  /* Progress & Guide */
+  .stats-card {
+    background: white; border-radius: 12px; padding: 16px 20px;
+    margin-bottom: 20px; border: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .progress-info { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 200px; }
+  .progress-bar-bg { flex: 1; height: 10px; background: #e2e8f0; border-radius: 10px; overflow: hidden; }
+  .progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--secondary), var(--primary)); border-radius: 10px; transition: width 0.3s; }
+  .stats-text { font-size: 0.85rem; font-weight: 700; color: var(--dark); }
 
-    .top-nav a {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      color: var(--text-sub);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 600;
-      transition: color 0.2s;
-    }
+  .guide-card {
+    background: white; border-radius: 14px; padding: 20px; margin-bottom: 24px; border: 1px solid var(--border);
+  }
+  .guide-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; color: var(--dark); display: flex; align-items: center; gap: 6px; }
+  .guide-list { font-size: 0.85rem; color: var(--muted); padding-left: 20px; line-height: 1.6; }
 
-    .top-nav a:hover {
-      color: var(--primary);
-    }
+  footer { text-align: center; font-size: 0.75rem; color: #94a3b8; margin: 30px 0 20px; }
 
-    /* Header */
-    .header {
-      margin-bottom: 20px;
-    }
-
-    .header-badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--primary);
-      background-color: var(--primary-light);
-      padding: 4px 10px;
-      border-radius: 20px;
-      margin-bottom: 8px;
-    }
-
-    .header h1 {
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      line-height: 1.3;
-      margin-bottom: 6px;
-    }
-
-    .header p {
-      font-size: 14px;
-      color: var(--text-sub);
-    }
-
-    /* Progress Card */
-    .progress-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-      margin-bottom: 20px;
-    }
-
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 12px;
-    }
-
-    .progress-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .progress-stat {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    .progress-bar-bg {
-      width: 100%;
-      height: 10px;
-      background-color: var(--line-color);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      background-color: var(--primary);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-      width: 0%;
-    }
-
-    .progress-tip {
-      font-size: 13px;
-      color: var(--text-sub);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Quick Preset Buttons */
-    .preset-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-      margin-bottom: 20px;
-    }
-
-    .section-label {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-sub);
-      margin-bottom: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    .preset-group {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-
-    .preset-group::-webkit-scrollbar {
-      display: none;
-    }
-
-    .preset-btn {
-      flex: 0 0 auto;
-      background: var(--line-color);
-      border: 1px solid transparent;
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-main);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .preset-btn:active {
-      transform: scale(0.96);
-      background: #e2e5e9;
-    }
-
-    /* Input Card */
-    .input-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-lg);
-      padding: 18px 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-      margin-bottom: 20px;
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    select, input[type="text"] {
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      font-size: 15px;
-      background: #fff;
-      color: var(--text-main);
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    select {
-      width: 130px;
-      flex-shrink: 0;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    input[type="text"] {
-      flex-grow: 1;
-      width: 100%;
-    }
-
-    select:focus, input[type="text"]:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.15);
-    }
-
-    .add-btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 13px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color 0.2s, transform 0.1s;
-      width: 100%;
-    }
-
-    .add-btn:active {
-      transform: scale(0.98);
-      background: var(--primary-hover);
-    }
-
-    /* Filter & Controls */
-    .filter-wrapper {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin-bottom: 16px;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .filter-wrapper::-webkit-scrollbar {
-      display: none;
-    }
-
-    .filter-chip {
-      background: #fff;
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-sub);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s;
-    }
-
-    .filter-chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    /* Checklist Section */
-    .checklist-container {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .item-card {
-      background: var(--card-bg);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.15s, opacity 0.2s, background-color 0.2s;
-    }
-
-    .item-card.completed {
-      background-color: #fafbfc;
-      opacity: 0.65;
-    }
-
-    .item-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-grow: 1;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .custom-checkbox {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: 2px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #fff;
-      flex-shrink: 0;
-      transition: all 0.2s;
-    }
-
-    .item-card.completed .custom-checkbox {
-      background-color: var(--primary);
-      border-color: var(--primary);
-    }
-
-    .custom-checkbox svg {
-      display: none;
-      width: 14px;
-      height: 14px;
-      fill: none;
-      stroke: white;
-      stroke-width: 2.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .item-card.completed .custom-checkbox svg {
-      display: block;
-    }
-
-    .item-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .item-cat {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-sub);
-    }
-
-    .item-text {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-main);
-      word-break: break-all;
-    }
-
-    .item-card.completed .item-text {
-      text-decoration: line-through;
-      color: var(--text-muted);
-    }
-
-    .delete-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      padding: 6px;
-      border-radius: var(--radius-sm);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: color 0.2s, background-color 0.2s;
-    }
-
-    .delete-btn:hover {
-      color: var(--danger);
-      background-color: var(--danger-light);
-    }
-
-    /* Actions Bar */
-    .actions-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 4px;
-      margin-bottom: 30px;
-    }
-
-    .action-link {
-      background: none;
-      border: none;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-sub);
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 6px;
-    }
-
-    .action-link:hover {
-      color: var(--text-main);
-    }
-
-    .action-link.danger {
-      color: var(--danger);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--text-sub);
-      font-size: 14px;
-      background: var(--card-bg);
-      border-radius: var(--radius-lg);
-    }
-
-    /* Footer */
-    footer {
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-sub);
-      margin-top: 20px;
-    }
-  </style>
-
-  <!-- Microsoft Clarity -->
-  <script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-    })(window, document, "clarity", "script", "zxjblsenjb");
-  </script>
-  <!-- GoatCounter -->
-  <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-
+  @media print {
+    body { background: white; padding: 0; }
+    header, .controls, .stats-card, .guide-card, footer { display: none !important; }
+    .mandalart-grid { min-width: 100%; border: 2px solid #000; box-shadow: none; }
+    .cell { height: 80px; }
+    .grid-wrapper { overflow: visible; }
+  }
+</style>
+<script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
-  <div class="container">
-    <!-- Navigation -->
-    <nav class="top-nav">
-      <a href="../index.html">← 모두랩 홈</a>
-    </nav>
 
-    <!-- Header -->
-    <header class="header">
-      <span class="header-badge">플래너·루틴</span>
-      <h1>완벽한 여행을 위한<br>캐리어 패킹 체크리스트</h1>
-      <p>빠짐없이 챙기는 스마트 여행 짐 싸기 플래너</p>
-    </header>
+<div class="container">
+  <p style="margin-bottom:12px;"><a href="../index.html" style="color:var(--muted);text-decoration:none;font-size:0.9rem;">← 모두랩 홈</a></p>
+  <header>
+    <div class="badge">🔥 2027 새해 카운트다운 맞춤 기획</div>
+    <h1>2027 만다라트 목표 계획기</h1>
+    <p class="subtitle">중심 목표 1개와 8개 핵심 영역, 64개 실천 로드맵을 클릭하여 완성해보세요.</p>
+  </header>
 
-    <!-- Progress Card -->
-    <div class="progress-card">
-      <div class="progress-header">
-        <span class="progress-title">짐 싸기 진행률</span>
-        <span class="progress-stat" id="progressText">0% (0/0)</span>
-      </div>
-      <div class="progress-bar-bg">
-        <div class="progress-bar-fill" id="progressBar"></div>
-      </div>
-      <div class="progress-tip" id="progressTip">
-        🎒 짐을 추가하고 체크해 보세요!
-      </div>
-    </div>
-
-    <!-- Quick Presets -->
-    <div class="preset-card">
-      <div class="section-label">간편 템플릿 추가</div>
-      <div class="preset-group">
-        <button type="button" class="preset-btn" onclick="applyPreset('domestic')">🇰🇷 국내 여행</button>
-        <button type="button" class="preset-btn" onclick="applyPreset('overseas')">✈️ 해외 여행</button>
-        <button type="button" class="preset-btn" onclick="applyPreset('water')">🏊 물놀이·휴양지</button>
-        <button type="button" class="preset-btn" onclick="applyPreset('business')">💼 비즈니스 출장</button>
-      </div>
-    </div>
-
-    <!-- Input Box -->
-    <div class="input-card">
-      <div class="input-group">
-        <div class="input-row">
-          <select id="categorySelect">
-            <option value="📄 필수·서류">📄 필수·서류</option>
-            <option value="📱 전자기기">📱 전자기기</option>
-            <option value="👕 의류·잡화">👕 의류·잡화</option>
-            <option value="🧴 세면·뷰티">🧴 세면·뷰티</option>
-            <option value="💊 비상약·위생">💊 비상약·위생</option>
-            <option value="🎒 기타 편의">🎒 기타 편의</option>
-          </select>
-          <input type="text" id="itemInput" placeholder="챙길 물품을 입력하세요" maxlength="30" onkeypress="handleEnter(event)">
-        </div>
-        <button type="button" class="add-btn" onclick="addItem()">+ 짐 리스트에 담기</button>
-      </div>
-    </div>
-
-    <!-- Filter Tabs -->
-    <div class="filter-wrapper" id="filterTabs">
-      <button type="button" class="filter-chip active" onclick="setFilter('전체')">전체</button>
-      <button type="button" class="filter-chip" onclick="setFilter('미완료')">미완료만</button>
-      <button type="button" class="filter-chip" onclick="setFilter('📄 필수·서류')">필수·서류</button>
-      <button type="button" class="filter-chip" onclick="setFilter('📱 전자기기')">전자기기</button>
-      <button type="button" class="filter-chip" onclick="setFilter('👕 의류·잡화')">의류·잡화</button>
-      <button type="button" class="filter-chip" onclick="setFilter('🧴 세면·뷰티')">세면·뷰티</button>
-      <button type="button" class="filter-chip" onclick="setFilter('💊 비상약·위생')">비상약</button>
-      <button type="button" class="filter-chip" onclick="setFilter('🎒 기타 편의')">기타</button>
-    </div>
-
-    <!-- Checklist -->
-    <div class="checklist-container" id="checklistContainer">
-      <!-- Items rendered dynamically -->
-    </div>
-
-    <!-- Action Links -->
-    <div class="actions-bar">
-      <div>
-        <button type="button" class="action-link" onclick="toggleAll(true)">전체 완료</button>
-        <button type="button" class="action-link" onclick="toggleAll(false)">전체 해제</button>
-      </div>
-      <div>
-        <button type="button" class="action-link danger" onclick="clearChecked()">완료된 항목 삭제</button>
-        <button type="button" class="action-link danger" onclick="resetAll()">초기화</button>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <footer>
-      © 모두랩
-    </footer>
+  <div class="controls">
+    <button class="btn btn-secondary" onclick="loadPreset('career')">💼 직장인·커리어 프리셋</button>
+    <button class="btn btn-secondary" onclick="loadPreset('money')">💰 1억 모으기 재테크 프리셋</button>
+    <button class="btn btn-secondary" onclick="clearAll()">🔄 초기화</button>
+    <button class="btn btn-accent" onclick="window.print()">🖨️ PDF/프린트 출력</button>
   </div>
 
-  <script>
-    const STORAGE_KEY = 'modulab_packing_list_v2';
+  <div class="stats-card">
+    <div class="progress-info">
+      <span class="stats-text" id="progress-label">작성 진행도 0 / 73칸 (0%)</span>
+      <div class="progress-bar-bg">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </div>
+    <div style="font-size:0.8rem; color:#64748b;">💡 칸을 터치하면 바로 수정할 수 있습니다.</div>
+  </div>
 
-    const DEFAULT_PRESETS = {
-      domestic: [
-        { cat: '📄 필수·서류', text: '신분증/운전면허증' },
-        { cat: '📄 필수·서류', text: '신용카드/현금/교통카드' },
-        { cat: '📱 전자기기', text: '스마트폰 충전기' },
-        { cat: '📱 전자기기', text: '보조배터리' },
-        { cat: '👕 의류·잡화', text: '갈아입을 옷 & 속옷/양말' },
-        { cat: '👕 의류·잡화', text: '잠옷/편한 옷' },
-        { cat: '🧴 세면·뷰티', text: '칫솔 & 치약 세트' },
-        { cat: '🧴 세면·뷰티', text: '스킨케어/선크림' },
-        { cat: '💊 비상약·위생', text: '개인 상비약 (두통약, 소화제)' }
-      ],
-      overseas: [
-        { cat: '📄 필수·서류', text: '여권 (유효기간 6개월 이상)' },
-        { cat: '📄 필수·서류', text: '항공권 E-티켓 / 호텔 바우처' },
-        { cat: '📄 필수·서류', text: '트래블카드 / 외화 환전' },
-        { cat: '📄 필수·서류', text: '해외 여행자보험 가입 증명' },
-        { cat: '📱 전자기기', text: '멀티 어댑터(돼지코)' },
-        { cat: '📱 전자기기', text: 'eSIM 또는 유심/포켓와이파이' },
-        { cat: '📱 전자기기', text: '보조배터리 (기내 수하물 소지)' },
-        { cat: '🧴 세면·뷰티', text: '100ml 이하 여행용 세면도구' },
-        { cat: '💊 비상약·위생', text: '종합감기약, 지사제, 소화제, 밴드' },
-        { cat: '🎒 기타 편의', text: '목베개 & 안대' },
-        { cat: '🎒 기타 편의', text: '지퍼백 & 비닐봉투' }
-      ],
-      water: [
-        { cat: '👕 의류·잡화', text: '수영복 / 래시가드' },
-        { cat: '👕 의류·잡화', text: '아쿠아슈즈 / 슬리퍼' },
-        { cat: '👕 의류·잡화', text: '선글라스 / 모자' },
-        { cat: '🧴 세면·뷰티', text: '워터프루프 선크림' },
-        { cat: '🧴 세면·뷰티', text: '알로에 수딩젤' },
-        { cat: '🎒 기타 편의', text: '스마트폰 방수팩' },
-        { cat: '🎒 기타 편의', text: '비치타월 / 빠른건조 타월' },
-        { cat: '🎒 기타 편의', text: '젖은 옷 담을 방수백' }
-      ],
-      business: [
-        { cat: '📄 필수·서류', text: '명함 & 명함지갑' },
-        { cat: '📄 필수·서류', text: '회의/발표 자료 사본' },
-        { cat: '📱 전자기기', text: '노트북 및 충전 어댑터' },
-        { cat: '📱 전자기기', text: '노트북 HDMI/젠더 케이블' },
-        { cat: '📱 전자기기', text: '무선 마우스 & 마우스패드' },
-        { cat: '👕 의류·잡화', text: '정장/셔츠 및 구두' },
-        { cat: '🎒 기타 편의', text: '휴대용 구김방지 스프레이' },
-        { cat: '🎒 기타 편의', text: '볼펜 및 업무 수첩' }
-      ]
-    };
+  <div class="grid-wrapper">
+    <div class="mandalart-grid" id="mandalart-grid">
+      <!-- 81 Cells injected by JS -->
+    </div>
+  </div>
 
-    let items = [];
-    let currentFilter = '전체';
+  <div class="guide-card">
+    <div class="guide-title">📌 만다라트(Mandalart) 차트 200% 활용 팁</div>
+    <ol class="guide-list">
+      <li><strong>정중앙(주황색):</strong> 2027년 가장 이루고 싶은 <strong>최종 핵심 목표 1가지</strong>를 적습니다. (예: 연봉 6천 달성, 자산 1억 돌파)</li>
+      <li><strong>주변 8칸(민트색):</strong> 핵심 목표를 달성하기 위해 필요한 8가지 분야(건강, 재테크, 역량 등)를 설정합니다.</li>
+      <li><strong>외곽 8개 블록:</strong> 각 분야를 실천하기 위한 구체적인 액션 플랜 8개씩을 차례대로 채웁니다.</li>
+      <li>모든 데이터는 브라우저에 <strong>자동 저장</strong>되며 언제든 인쇄하여 책상 앞이나 다이어리에 붙여둘 수 있습니다.</li>
+    </ol>
+  </div>
 
-    // 초기 로딩
-    window.addEventListener('DOMContentLoaded', () => {
-      loadItems();
-      render();
-    });
-
-    function loadItems() {
-      const data = localStorage.getItem(STORAGE_KEY);
-      if (data) {
-        try {
-          items = JSON.parse(data);
-        } catch (e) {
-          items = [];
-        }
-      } else {
-        // 첫 방문 시 기본 국내 여행 템플릿 세팅
-        items = DEFAULT_PRESETS.domestic.map(item => ({
-          id: Date.now() + Math.random().toString(36).substr(2, 9),
-          category: item.cat,
-          text: item.text,
-          checked: false
-        }));
-        saveItems();
-      }
-    }
-
-    function saveItems() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    }
-
-    function render() {
-      const listContainer = document.getElementById('checklistContainer');
-      listContainer.innerHTML = '';
-
-      let filteredItems = items;
-      if (currentFilter === '미완료') {
-        filteredItems = items.filter(i => !i.checked);
-      } else if (currentFilter !== '전체') {
-        filteredItems = items.filter(i => i.category === currentFilter);
-      }
-
-      if (filteredItems.length === 0) {
-        listContainer.innerHTML = `
-          <div class="empty-state">
-            해당 조건의 준비물이 없습니다.<br>새로운 짐을 추가해보세요!
-          </div>
-        `;
-      } else {
-        filteredItems.forEach(item => {
-          const card = document.createElement('div');
-          card.className = `item-card ${item.checked ? 'completed' : ''}`;
-          card.innerHTML = `
-            <div class="item-left" onclick="toggleItem('${item.id}')">
-              <div class="custom-checkbox">
-                <svg viewBox="0 0 24 24">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              <div class="item-info">
-                <span class="item-cat">${escapeHtml(item.category)}</span>
-                <span class="item-text">${escapeHtml(item.text)}</span>
-              </div>
-            </div>
-            <button class="delete-btn" onclick="deleteItem('${item.id}', event)" title="삭제">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-          `;
-          listContainer.appendChild(card);
-        });
-      }
-
-      updateProgress();
-    }
-
-    function updateProgress() {
-      const total = items.length;
-      const checkedCount = items.filter(i => i.checked).length;
-      const percent = total === 0 ? 0 : Math.round((checkedCount / total) * 100);
-
-      const progressBar = document.getElementById('progressBar');
-      const progressText = document.getElementById('progressText');
-      const progressTip = document.getElementById('progressTip');
-
-      progressBar.style.width = `${percent}%`;
-      progressText.textContent = `${percent}% (${checkedCount}/${total})`;
-
-      if (total === 0) {
-        progressTip.textContent = '🎒 짐을 추가하고 체크해 보세요!';
-      } else if (percent === 100) {
-        progressTip.textContent = '🎉 모든 준비가 끝났습니다! 즐거운 여행 되세요!';
-      } else if (percent >= 70) {
-        progressTip.textContent = '✈️ 거의 다 챙겼어요! 캐리어 닫기 직전!';
-      } else if (percent >= 30) {
-        progressTip.textContent = '💪 순조롭게 패킹 중입니다. 조금만 더 힘내세요!';
-      } else {
-        progressTip.textContent = '📝 빠진 물품이 없는지 하나씩 체크하세요.';
-      }
-    }
-
-    function addItem() {
-      const input = document.getElementById('itemInput');
-      const catSelect = document.getElementById('categorySelect');
-      const text = input.value.trim();
-
-      if (!text) {
-        input.focus();
-        return;
-      }
-
-      const newItem = {
-        id: Date.now() + Math.random().toString(36).substr(2, 9),
-        category: catSelect.value,
-        text: text,
-        checked: false
-      };
-
-      items.unshift(newItem);
-      saveItems();
-      render();
-
-      input.value = '';
-      input.focus();
-    }
-
-    function handleEnter(e) {
-      if (e.key === 'Enter') {
-        addItem();
-      }
-    }
-
-    function toggleItem(id) {
-      items = items.map(item => {
-        if (item.id === id) {
-          return { ...item, checked: !item.checked };
-        }
-        return item;
-      });
-      saveItems();
-      render();
-    }
-
-    function deleteItem(id, event) {
-      event.stopPropagation();
-      items = items.filter(item => item.id !== id);
-      saveItems();
-      render();
-    }
-
-    function setFilter(filter) {
-      currentFilter = filter;
-      const chips = document.querySelectorAll('.filter-chip');
-      chips.forEach(chip => {
-        if (chip.textContent.trim() === filter || (filter === '미완료' && chip.textContent.includes('미완료'))) {
-          chip.classList.add('active');
-        } else {
-          chip.classList.remove('active');
-        }
-      });
-      render();
-    }
-
-    function applyPreset(presetKey) {
-      const presetList = DEFAULT_PRESETS[presetKey];
-      if (!presetList) return;
-
-      const existingTexts = new Set(items.map(i => i.text));
-      let addedCount = 0;
-
-      presetList.forEach(p => {
-        if (!existingTexts.has(p.text)) {
-          items.push({
-            id: Date.now() + Math.random().toString(36).substr(2, 9),
-            category: p.cat,
-            text: p.text,
-            checked: false
-          });
-          addedCount++;
-        }
-      });
-
-      saveItems();
-      render();
-      alert(`${addedCount}개의 준비물이 추가되었습니다.`);
-    }
-
-    function toggleAll(status) {
-      if (items.length === 0) return;
-      items = items.map(item => ({ ...item, checked: status }));
-      saveItems();
-      render();
-    }
-
-    function clearChecked() {
-      const checkedCount = items.filter(i => i.checked).length;
-      if (checkedCount === 0) {
-        alert('완료된 항목이 없습니다.');
-        return;
-      }
-      if (confirm(`완료된 ${checkedCount}개 항목을 목록에서 삭제하시겠습니까?`)) {
-        items = items.filter(i => !i.checked);
-        saveItems();
-        render();
-      }
-    }
-
-    function resetAll() {
-      if (confirm('모든 리스트를 삭제하고 새로 시작할까요?')) {
-        items = [];
-        saveItems();
-        render();
-      }
-    }
-
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-  </script>
-
-<div style="margin:28px auto 8px;text-align:center;overflow-x:auto;">
-  <script src="https://ads-partners.coupang.com/g.js"></script>
-  <script>
-    new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});
-  </script>
-  <p style="margin-top:6px;font-size:11px;color:#8b95a1;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  <footer>
+    모두랩 · 플래너·루틴
+  </footer>
 </div>
 
+<!-- Input Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">목표 수정</div>
+    <div class="modal-desc" id="modalDesc">구체적이고 실천 가능한 행동을 적어보세요.</div>
+    <input type="text" id="modalInput" class="modal-input" maxlength="25" placeholder="내용을 입력하세요 (최대 25자)">
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveCellText()">저장하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 9x9 layout structure
+  // Block indices: 0..8 (3x3 blocks). Center block is block 4.
+  // In block 4: center cell is main core (index 4, 4 in 9x9 -> coordinate 40 in flat 81 array).
+  // Sub-core positions in 9x9 coordinate:
+  // Center block: rows 3..5, cols 3..5.
+  // Flat indices for Sub-cores in center block: 30, 31, 32, 39, 40(Core), 41, 48, 49, 50
+  
+  // Mapping of sub-core coordinates in center block to the center of outer 8 blocks:
+  // Outer block centers:
+  // Block 0 center: row 1, col 1 -> index 10
+  // Block 1 center: row 1, col 4 -> index 13
+  // Block 2 center: row 1, col 7 -> index 16
+  // Block 3 center: row 4, col 1 -> index 37
+  // Block 4 center: row 4, col 4 -> index 40 (MAIN CORE)
+  // Block 5 center: row 4, col 7 -> index 43
+  // Block 6 center: row 7, col 1 -> index 64
+  // Block 7 center: row 7, col 4 -> index 67
+  // Block 8 center: row 7, col 7 -> index 70
+
+  const CORE_INDEX = 40;
+  const SUB_CORE_MAP = [
+    { centerBlockIndex: 30, outerCenterIndex: 10, label: "핵심영역 1" },
+    { centerBlockIndex: 31, outerCenterIndex: 13, label: "핵심영역 2" },
+    { centerBlockIndex: 32, outerCenterIndex: 16, label: "핵심영역 3" },
+    { centerBlockIndex: 39, outerCenterIndex: 37, label: "핵심영역 4" },
+    { centerBlockIndex: 41, outerCenterIndex: 43, label: "핵심영역 5" },
+    { centerBlockIndex: 48, outerCenterIndex: 64, label: "핵심영역 6" },
+    { centerBlockIndex: 49, outerCenterIndex: 67, label: "핵심영역 7" },
+    { centerBlockIndex: 50, outerCenterIndex: 70, label: "핵심영역 8" }
+  ];
+
+  let gridData = Array(81).fill("");
+  let currentEditingIndex = null;
+
+  function init() {
+    const saved = localStorage.getItem("carrot_mandalart_2027");
+    if (saved) {
+      try {
+        gridData = JSON.parse(saved);
+      } catch (e) {
+        console.error(e);
+      }
+    } else {
+      // Default placeholder starter
+      gridData[CORE_INDEX] = "2027 최고의 나";
+      SUB_CORE_MAP.forEach((item, idx) => {
+        const defaultNames = ["체력·건강", "커리어 성장", "재테크·자산", "자기계발", "멘탈 관리", "취미·휴식", "인간관계", "생활 루틴"];
+        gridData[item.centerBlockIndex] = defaultNames[idx];
+        gridData[item.outerCenterIndex] = defaultNames[idx];
+      });
+    }
+    renderGrid();
+  }
+
+  function renderGrid() {
+    const container = document.getElementById("mandalart-grid");
+    container.innerHTML = "";
+
+    // Synchronize sub-cores
+    SUB_CORE_MAP.forEach(item => {
+      // Keep outer block centers synced with center block sub-cores
+      if (gridData[item.centerBlockIndex]) {
+        gridData[item.outerCenterIndex] = gridData[item.centerBlockIndex];
+      }
+    });
+
+    let filledCount = 0;
+
+    for (let i = 0; i < 81; i++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.dataset.index = i;
+
+      const isCore = (i === CORE_INDEX);
+      const isSubCore = SUB_CORE_MAP.some(s => s.centerBlockIndex === i || s.outerCenterIndex === i);
+
+      if (isCore) {
+        cell.classList.add("center-core");
+      } else if (isSubCore) {
+        cell.classList.add("sub-core");
+      }
+
+      const text = gridData[i] || "";
+      if (text.trim() !== "" && !SUB_CORE_MAP.some(s => s.outerCenterIndex === i)) filledCount++;
+
+      const span = document.createElement("span");
+      span.className = "cell-text";
+      span.innerText = text;
+      cell.appendChild(span);
+
+      cell.onclick = () => openModal(i);
+      container.appendChild(cell);
+    }
+
+    // Update Progress
+    const totalEditable = 73; // 핵심 목표 1 + 핵심 영역 8 + 실천 행동 64
+    // Count unique content
+    let progressPercent = Math.min(100, Math.round((filledCount / totalEditable) * 100));
+    document.getElementById("progress-bar").style.width = progressPercent + "%";
+    document.getElementById("progress-label").innerText = `작성 진행도 ${filledCount} / ${totalEditable}칸 (${progressPercent}%)`;
+    
+    // Save to local storage
+    localStorage.setItem("carrot_mandalart_2027", JSON.stringify(gridData));
+  }
+
+  function openModal(index) {
+    currentEditingIndex = index;
+    const modal = document.getElementById("editModal");
+    const input = document.getElementById("modalInput");
+    const title = document.getElementById("modalTitle");
+    const desc = document.getElementById("modalDesc");
+
+    if (index === CORE_INDEX) {
+      title.innerText = "🎯 2027 최종 핵심 목표 설정";
+      desc.innerText = "한 해 동안 모든 행동의 중심이 될 가장 큰 목표를 적어주세요.";
+    } else if (SUB_CORE_MAP.some(s => s.centerBlockIndex === index || s.outerCenterIndex === index)) {
+      title.innerText = "🌿 핵심 분야 설정";
+      desc.innerText = "이 분야를 설정하면 외곽 블록의 중심 제목도 함께 연동됩니다.";
+    } else {
+      title.innerText = "✍️ 세부 실천 행동 지침";
+      desc.innerText = "매일 또는 매주 실천할 수 있는 행동을 적어보세요.";
+    }
+
+    input.value = gridData[index] || "";
+    modal.style.display = "flex";
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function closeModal() {
+    document.getElementById("editModal").style.display = "none";
+    currentEditingIndex = null;
+  }
+
+  function saveCellText() {
+    if (currentEditingIndex === null) return;
+    const val = document.getElementById("modalInput").value.trim();
+    gridData[currentEditingIndex] = val;
+
+    // Check if it's sub-core in center block or outer center
+    const subMap = SUB_CORE_MAP.find(s => s.centerBlockIndex === currentEditingIndex || s.outerCenterIndex === currentEditingIndex);
+    if (subMap) {
+      gridData[subMap.centerBlockIndex] = val;
+      gridData[subMap.outerCenterIndex] = val;
+    }
+
+    closeModal();
+    renderGrid();
+  }
+
+  document.getElementById("modalInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      saveCellText();
+    } else if (e.key === "Escape") {
+      closeModal();
+    }
+  });
+
+  function clearAll() {
+    if (confirm("작성 중인 모든 만다라트 내용이 초기화됩니다. 계속할까요?")) {
+      gridData = Array(81).fill("");
+      renderGrid();
+    }
+  }
+
+  function loadPreset(type) {
+    if (!confirm("현재 작성된 내용 대신 프리셋을 불러올까요?")) return;
+    
+    if (type === 'career') {
+      gridData = Array(81).fill("");
+      gridData[CORE_INDEX] = "연봉 20% 인상 & 이직";
+      const subs = ["업무 전문성", "공인 자격증", "사이드 프로젝트", "비즈니스 영어", "이력서/포트폴리오", "네트워킹", "체력 관리", "멘탈 케어"];
+      SUB_CORE_MAP.forEach((item, idx) => {
+        gridData[item.centerBlockIndex] = subs[idx];
+        gridData[item.outerCenterIndex] = subs[idx];
+      });
+      // some tasks
+      gridData[0] = "주 1권 직무 도서"; gridData[1] = "업무 템플릿화"; gridData[2] = "핵심성과 수치화";
+      gridData[9] = "분기별 회고 작성"; gridData[11] = "사내 세미나 발표";
+    } else if (type === 'money') {
+      gridData = Array(81).fill("");
+      gridData[CORE_INDEX] = "순자산 1억 달성";
+      const subs = ["월 저축 150만", "고정지출 다이어트", "미국 배당주 적립", "절세·ISA 계좌", "부수입 창출", "금융 지식 독서", "무지출 챌린지", "신용점수 950+"];
+      SUB_CORE_MAP.forEach((item, idx) => {
+        gridData[item.centerBlockIndex] = subs[idx];
+        gridData[item.outerCenterIndex] = subs[idx];
+      });
+      gridData[0] = "선저축 후지출 루틴"; gridData[1] = "청년도약계좌 완납"; gridData[2] = "비상금 500만 확보";
+    }
+    renderGrid();
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+</script>
+
+<div style="max-width:720px;margin:28px auto 12px;padding:14px 12px;text-align:center;border-top:1px solid #e5e7eb;">
+<div style="max-width:680px;margin:0 auto 10px;"><iframe src="https://coupa.ng/crZYB6" width="100%" height="75" frameborder="0" scrolling="no" referrerpolicy="unsafe-url"></iframe></div>
+<div style="display:inline-block;max-width:100%;overflow-x:auto;"><script src="https://ads-partners.coupang.com/g.js"></script><script>new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});</script></div>
+<p style="margin:8px 0 0;font-size:12px;color:#6b7280;line-height:1.4;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</div>
 </body>
 </html>

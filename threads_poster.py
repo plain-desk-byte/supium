@@ -211,6 +211,8 @@ def publish_threads_post(user_id: str, text: str, image_url: str | None = None, 
     if image_url:
         payload["media_type"] = "IMAGE"
         payload["image_url"] = image_url
+        # 사진은 모두 AI로 만든 이미지라 'AI로 만듦' 표시가 꼭 필요합니다. 지우지 마세요.
+        payload["is_made_with_ai"] = "true"
     else:
         payload["media_type"] = "TEXT"
 
@@ -241,47 +243,38 @@ def sanitize_post(text: str) -> str:
     return text.strip()
 
 
-def build_promo_copy(client, test_item: dict, weekday_ko: str, is_weekend: bool, img_desc: str) -> tuple[str, str]:
-    weekend_rule = (
-        "오늘은 주말입니다. 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장 단어를 절대 쓰지 마세요."
-        if is_weekend
-        else "오늘은 평일입니다. 자연스러운 평일 저녁 감성으로 쓰세요."
-    )
-    photo_note = f"함께 올리는 사진 분위기: {img_desc}" if img_desc else "사진 없이 텍스트만 올리는 글입니다."
+# 홍보 글 첫 줄에 항상 붙는 광고 고지입니다. 지우지 마세요.
+AD_NOTICE = "[광고] 제가 만든 테스트예요. 사이트의 쿠팡 파트너스 링크로 수수료를 받을 수 있어요."
 
-    prompt = f"""당신은 스레드(Threads) 계정 운영자입니다.
-오늘 요일: {weekday_ko} 오후 8시
-{weekend_rule}
-{photo_note}
-{PERSONA_RULE}
+# 지어낸 후기로 읽힐 수 있는 표현. 하나라도 있으면 기본 문구로 바꿉니다.
+FAKE_REVIEW_PATTERN = re.compile(
+    r"해\s?봤|해\s?보니|써\s?봤|소름|더니|더라|대박|내 친구|친구가|친구 커플|지인|동료|아는 언니"
+)
 
-[오늘 소개할 심리·테스트]
+
+def build_promo_copy(client, test_item: dict) -> tuple[str, str]:
+    prompt = f"""당신은 심리 테스트를 직접 만드는 사이트 운영자입니다.
+내가 만든 테스트를 스레드(Threads)에 솔직하게 소개하는 글을 쓰세요.
+
+[소개할 테스트]
 - 제목: {test_item['title']}
 - 설명: {test_item['desc']}
 
 [작성 규칙]
-- 본글(main_post)에는 절대 URL이나 링크를 넣지 마세요.
-- 본글은 진짜 내가 직접 해봤더니 소름 돋게 맞거나 도움됐다는 느낌, OR 친구·지인·직장동료가 해봤는데 잘 맞는다더라는 자연스러운 에피소드로 시작하세요.
-- 광고 티 절대 내지 말고, 친구한테 수다 떨듯 3~5줄로 가볍게 작성하세요.
-- 연인/배우자 테스트라면 무조건 친구 커플/지인/동료 얘기로 푸세요 (본인은 솔로!).
-- 해시태그 0~2개 이내(또는 생략).
-- 답글(reply_text)은 본글에 바로 달 셀프 답글로, "여기서 바로 해볼 수 있어요!" 느낌으로 짧게 쓰고 마지막 줄에 정확히 아래 주소 1개만 붙이세요:
-{HOME_URL}
-
-반드시 아래 JSON 형식으로만 답하세요:
-{{
-  "main_post": "본글 내용",
-  "reply_text": "셀프 답글 내용 (마지막에 {HOME_URL} 포함)"
-}}
+- 만든 사람 입장에서 소개하고, 읽는 사람이 공감할 만한 질문이나 상황으로 시작하세요.
+- 절대 금지: 직접 해봤다는 후기, 친구·지인·동료의 반응, 지어낸 경험담, 이용자 수나 정확도 같은 근거 없는 주장.
+- 광고라는 사실을 숨기거나 부정하지 마세요. 광고 고지는 따로 붙으니 쓰지 않아도 됩니다.
+- 친근한 말투로 2~4줄. URL과 해시태그는 넣지 마세요.
+- 본문만 출력하세요.
 """
-    raw = generate_with_fallback(client, prompt)
-    data = extract_json(raw)
-    main_post = sanitize_post(data.get("main_post", ""))
-    main_post = re.sub(r"https?://\S+", "", main_post).strip()
+    body = sanitize_post(generate_with_fallback(client, prompt))
+    body = re.sub(r"https?://\S+", "", body).strip()
+    if not body or FAKE_REVIEW_PATTERN.search(body):
+        print("[info] Promo copy replaced with the default text (review-like wording).")
+        body = f"{test_item['title']}\n{test_item['desc']}\n재미로 가볍게 해보세요. 어떤 결과가 나왔는지 댓글로 알려주세요!"
 
-    reply_text = sanitize_post(data.get("reply_text", ""))
-    if HOME_URL not in reply_text:
-        reply_text = f"{reply_text}\n{HOME_URL}".strip()
+    main_post = f"{AD_NOTICE}\n\n{body[:380].rstrip()}"
+    reply_text = f"테스트는 여기에서 할 수 있어요.\n{HOME_URL}"
     return main_post, reply_text
 
 
@@ -343,8 +336,9 @@ def main():
         chosen = choose_test_without_consecutive_repeat(tests, state)
         print(f"[info] Promo test chosen: {chosen['file']} (prev={state.get('last_test')}, total_tests={len(tests)})")
 
-        main_post, reply_text = build_promo_copy(client, chosen, weekday_ko, is_weekend, img_desc)
-        main_id = publish_threads_post(user_id, main_post, image_url=image_url)
+        main_post, reply_text = build_promo_copy(client, chosen)
+        # 가상 인물 사진이 추천하는 것처럼 보이지 않도록 홍보 글에는 사진을 붙이지 않습니다.
+        main_id = publish_threads_post(user_id, main_post)
         print(f"[ok] Published 1/2 promo post: {main_id}")
 
         time.sleep(3)
