@@ -243,8 +243,11 @@ def sanitize_post(text: str) -> str:
     return text.strip()
 
 
-# 홍보 글 첫 줄에 항상 붙는 광고·가상인물 고지입니다(공정위 추천보증 심사지침). 지우지 마세요.
-AD_NOTICE = "[광고·가상인물 포함] 쿠팡 파트너스 수수료를 받는 사이트예요"
+# 홍보 글 첫 줄. 내 사이트를 내가 소개한다는 사실을 밝힙니다. 지우지 마세요.
+# 쿠팡 파트너스 문구는 상품 링크가 있는 사이트 안에 표시합니다(스레드 글에는 상품을 언급하지 않습니다).
+OWNER_LINE = "내가 만든 심리테스트 올려둘게 ✍️"
+# 가상 인물 사진이 붙는 홍보 글에만 추가합니다(공정위 추천보증 심사지침).
+VIRTUAL_PERSON_LINE = "(가상인물 포함)"
 
 # 지어낸 후기로 읽힐 수 있는 표현. 하나라도 있으면 기본 문구로 바꿉니다.
 FAKE_REVIEW_PATTERN = re.compile(
@@ -265,7 +268,8 @@ def build_promo_copy(client, test_item: dict, img_desc: str = "") -> tuple[str, 
 [작성 규칙]
 - 평소 일상 글처럼 가볍게, 읽는 사람이 "내 얘기네" 싶은 질문이나 상황으로 시작하세요.
 - 절대 금지: 직접 해봤다는 후기, 친구·지인·동료의 반응, 지어낸 경험담, 이용자 수나 정확도 같은 근거 없는 주장.
-- 광고라는 사실을 숨기거나 부정하지 마세요. 광고 고지는 따로 붙으니 쓰지 않아도 됩니다.
+- 쿠팡이나 상품 이야기는 쓰지 말고, 광고가 아니라고 주장하지도 마세요.
+- "내가 만든 테스트"라는 첫 줄이 따로 붙으니 반복하지 마세요.
 - 반말과 해요체를 섞은 수다 떠는 말투로 2~4줄. URL과 해시태그는 넣지 마세요.
 - 본문만 출력하세요.
 """
@@ -275,7 +279,8 @@ def build_promo_copy(client, test_item: dict, img_desc: str = "") -> tuple[str, 
         print("[info] Promo copy replaced with the default text (review-like wording).")
         body = f"{test_item['title']}\n{test_item['desc']}\n재미로 가볍게 해보세요. 어떤 결과가 나왔는지 댓글로 알려주세요!"
 
-    main_post = f"{AD_NOTICE}\n\n{body[:380].rstrip()}"
+    first_line = f"{VIRTUAL_PERSON_LINE} {OWNER_LINE}" if img_desc else OWNER_LINE
+    main_post = f"{first_line}\n\n{body[:380].rstrip()}"
     reply_text = f"테스트는 여기에서 할 수 있어요.\n{HOME_URL}"
     return main_post, reply_text
 
