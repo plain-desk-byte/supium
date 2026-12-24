@@ -143,7 +143,9 @@ def discover_tests() -> list[dict]:
                 re.DOTALL | re.IGNORECASE,
             )
             desc = re.sub(r"\s+", " ", dm.group(1)).strip() if dm else ""
-            tests.append({"file": f.name, "title": title, "desc": desc})
+            cm = re.search(r'<meta name="created" content="([^"]+)"', content)
+            created = cm.group(1) if cm else ""
+            tests.append({"file": f.name, "title": title, "desc": desc, "created": created})
 
     return tests if tests else FALLBACK_TESTS
 
@@ -159,6 +161,11 @@ def load_state() -> dict:
 
 def save_state(state: dict):
     STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def choose_latest_test(tests: list[dict]) -> dict:
+    # 가장 최근에 만든 테스트만 홍보합니다. 각 테스트의 <meta name="created"> 날짜(한국 시간)를 비교합니다.
+    return max(tests, key=lambda t: t.get("created", ""))
 
 
 def choose_test_without_consecutive_repeat(tests: list[dict], state: dict) -> dict:
@@ -340,7 +347,7 @@ def main():
     if slot == 20:
         state = load_state()
         tests = discover_tests()
-        chosen = choose_test_without_consecutive_repeat(tests, state)
+        chosen = choose_latest_test(tests)
         print(f"[info] Promo test chosen: {chosen['file']} (prev={state.get('last_test')}, total_tests={len(tests)})")
 
         main_post, reply_text = build_promo_copy(client, chosen, weekday_ko, is_weekend, img_desc)
