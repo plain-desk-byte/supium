@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>완벽한 여행을 위한 캐리어 패킹 체크리스트 | 모두랩</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg-color: #f4f5f7;
+      --card-bg: #ffffff;
+      --primary: #3182f6;
+      --primary-hover: #1b64da;
+      --primary-light: #e8f3ff;
+      --text-main: #191f28;
+      --text-sub: #8b95a1;
+      --text-muted: #b0b8c1;
+      --border-color: #e5e8eb;
+      --line-color: #f2f4f6;
+      --danger: #f04452;
+      --danger-light: #fef0f2;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+
+    /* Top Navigation */
+    .top-nav {
+      margin-bottom: 16px;
+    }
+
+    .top-nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .top-nav a:hover {
+      color: var(--primary);
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background-color: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* Progress Card */
+    .progress-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      margin-bottom: 20px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .progress-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .progress-stat {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background-color: var(--line-color);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .progress-tip {
+      font-size: 13px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Quick Preset Buttons */
+    .preset-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .preset-group {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .preset-group::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-btn {
+      flex: 0 0 auto;
+      background: var(--line-color);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-btn:active {
+      transform: scale(0.96);
+      background: #e2e5e9;
+    }
+
+    /* Input Card */
+    .input-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    select, input[type="text"] {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select {
+      width: 130px;
+      flex-shrink: 0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    input[type="text"] {
+      flex-grow: 1;
+      width: 100%;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(49, 130, 246, 0.15);
+    }
+
+    .add-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      width: 100%;
+    }
+
+    .add-btn:active {
+      transform: scale(0.98);
+      background: var(--primary-hover);
+    }
+
+    /* Filter & Controls */
+    .filter-wrapper {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-wrapper::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Checklist Section */
+    .checklist-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .item-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, opacity 0.2s, background-color 0.2s;
+    }
+
+    .item-card.completed {
+      background-color: #fafbfc;
+      opacity: 0.65;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-grow: 1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .custom-checkbox {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .item-card.completed .custom-checkbox {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .custom-checkbox svg {
+      display: none;
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: white;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .item-card.completed .custom-checkbox svg {
+      display: block;
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .item-cat {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .item-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    .item-card.completed .item-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, background-color 0.2s;
+    }
+
+    .delete-btn:hover {
+      color: var(--danger);
+      background-color: var(--danger-light);
+    }
+
+    /* Actions Bar */
+    .actions-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 4px;
+      margin-bottom: 30px;
+    }
+
+    .action-link {
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .action-link:hover {
+      color: var(--text-main);
+    }
+
+    .action-link.danger {
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-sub);
+      font-size: 14px;
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 20px;
+    }
+  </style>
+
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zxjblsenjb");
+  </script>
+  <!-- GoatCounter -->
+  <script data-goatcounter="https://supium.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+</head>
+<body>
+  <div class="container">
+    <!-- Navigation -->
+    <nav class="top-nav">
+      <a href="../index.html">← 모두랩 홈</a>
+    </nav>
+
+    <!-- Header -->
+    <header class="header">
+      <span class="header-badge">플래너·루틴</span>
+      <h1>완벽한 여행을 위한<br>캐리어 패킹 체크리스트</h1>
+      <p>빠짐없이 챙기는 스마트 여행 짐 싸기 플래너</p>
+    </header>
+
+    <!-- Progress Card -->
+    <div class="progress-card">
+      <div class="progress-header">
+        <span class="progress-title">짐 싸기 진행률</span>
+        <span class="progress-stat" id="progressText">0% (0/0)</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <div class="progress-tip" id="progressTip">
+        🎒 짐을 추가하고 체크해 보세요!
+      </div>
+    </div>
+
+    <!-- Quick Presets -->
+    <div class="preset-card">
+      <div class="section-label">간편 템플릿 추가</div>
+      <div class="preset-group">
+        <button type="button" class="preset-btn" onclick="applyPreset('domestic')">🇰🇷 국내 여행</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('overseas')">✈️ 해외 여행</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('water')">🏊 물놀이·휴양지</button>
+        <button type="button" class="preset-btn" onclick="applyPreset('business')">💼 비즈니스 출장</button>
+      </div>
+    </div>
+
+    <!-- Input Box -->
+    <div class="input-card">
+      <div class="input-group">
+        <div class="input-row">
+          <select id="categorySelect">
+            <option value="📄 필수·서류">📄 필수·서류</option>
+            <option value="📱 전자기기">📱 전자기기</option>
+            <option value="👕 의류·잡화">👕 의류·잡화</option>
+            <option value="🧴 세면·뷰티">🧴 세면·뷰티</option>
+            <option value="💊 비상약·위생">💊 비상약·위생</option>
+            <option value="🎒 기타 편의">🎒 기타 편의</option>
+          </select>
+          <input type="text" id="itemInput" placeholder="챙길 물품을 입력하세요" maxlength="30" onkeypress="handleEnter(event)">
+        </div>
+        <button type="button" class="add-btn" onclick="addItem()">+ 짐 리스트에 담기</button>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-wrapper" id="filterTabs">
+      <button type="button" class="filter-chip active" onclick="setFilter('전체')">전체</button>
+      <button type="button" class="filter-chip" onclick="setFilter('미완료')">미완료만</button>
+      <button type="button" class="filter-chip" onclick="setFilter('📄 필수·서류')">필수·서류</button>
+      <button type="button" class="filter-chip" onclick="setFilter('📱 전자기기')">전자기기</button>
+      <button type="button" class="filter-chip" onclick="setFilter('👕 의류·잡화')">의류·잡화</button>
+      <button type="button" class="filter-chip" onclick="setFilter('🧴 세면·뷰티')">세면·뷰티</button>
+      <button type="button" class="filter-chip" onclick="setFilter('💊 비상약·위생')">비상약</button>
+      <button type="button" class="filter-chip" onclick="setFilter('🎒 기타 편의')">기타</button>
+    </div>
+
+    <!-- Checklist -->
+    <div class="checklist-container" id="checklistContainer">
+      <!-- Items rendered dynamically -->
+    </div>
+
+    <!-- Action Links -->
+    <div class="actions-bar">
+      <div>
+        <button type="button" class="action-link" onclick="toggleAll(true)">전체 완료</button>
+        <button type="button" class="action-link" onclick="toggleAll(false)">전체 해제</button>
+      </div>
+      <div>
+        <button type="button" class="action-link danger" onclick="clearChecked()">완료된 항목 삭제</button>
+        <button type="button" class="action-link danger" onclick="resetAll()">초기화</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      © 모두랩
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'modulab_packing_list_v2';
+
+    const DEFAULT_PRESETS = {
+      domestic: [
+        { cat: '📄 필수·서류', text: '신분증/운전면허증' },
+        { cat: '📄 필수·서류', text: '신용카드/현금/교통카드' },
+        { cat: '📱 전자기기', text: '스마트폰 충전기' },
+        { cat: '📱 전자기기', text: '보조배터리' },
+        { cat: '👕 의류·잡화', text: '갈아입을 옷 & 속옷/양말' },
+        { cat: '👕 의류·잡화', text: '잠옷/편한 옷' },
+        { cat: '🧴 세면·뷰티', text: '칫솔 & 치약 세트' },
+        { cat: '🧴 세면·뷰티', text: '스킨케어/선크림' },
+        { cat: '💊 비상약·위생', text: '개인 상비약 (두통약, 소화제)' }
+      ],
+      overseas: [
+        { cat: '📄 필수·서류', text: '여권 (유효기간 6개월 이상)' },
+        { cat: '📄 필수·서류', text: '항공권 E-티켓 / 호텔 바우처' },
+        { cat: '📄 필수·서류', text: '트래블카드 / 외화 환전' },
+        { cat: '📄 필수·서류', text: '해외 여행자보험 가입 증명' },
+        { cat: '📱 전자기기', text: '멀티 어댑터(돼지코)' },
+        { cat: '📱 전자기기', text: 'eSIM 또는 유심/포켓와이파이' },
+        { cat: '📱 전자기기', text: '보조배터리 (기내 수하물 소지)' },
+        { cat: '🧴 세면·뷰티', text: '100ml 이하 여행용 세면도구' },
+        { cat: '💊 비상약·위생', text: '종합감기약, 지사제, 소화제, 밴드' },
+        { cat: '🎒 기타 편의', text: '목베개 & 안대' },
+        { cat: '🎒 기타 편의', text: '지퍼백 & 비닐봉투' }
+      ],
+      water: [
+        { cat: '👕 의류·잡화', text: '수영복 / 래시가드' },
+        { cat: '👕 의류·잡화', text: '아쿠아슈즈 / 슬리퍼' },
+        { cat: '👕 의류·잡화', text: '선글라스 / 모자' },
+        { cat: '🧴 세면·뷰티', text: '워터프루프 선크림' },
+        { cat: '🧴 세면·뷰티', text: '알로에 수딩젤' },
+        { cat: '🎒 기타 편의', text: '스마트폰 방수팩' },
+        { cat: '🎒 기타 편의', text: '비치타월 / 빠른건조 타월' },
+        { cat: '🎒 기타 편의', text: '젖은 옷 담을 방수백' }
+      ],
+      business: [
+        { cat: '📄 필수·서류', text: '명함 & 명함지갑' },
+        { cat: '📄 필수·서류', text: '회의/발표 자료 사본' },
+        { cat: '📱 전자기기', text: '노트북 및 충전 어댑터' },
+        { cat: '📱 전자기기', text: '노트북 HDMI/젠더 케이블' },
+        { cat: '📱 전자기기', text: '무선 마우스 & 마우스패드' },
+        { cat: '👕 의류·잡화', text: '정장/셔츠 및 구두' },
+        { cat: '🎒 기타 편의', text: '휴대용 구김방지 스프레이' },
+        { cat: '🎒 기타 편의', text: '볼펜 및 업무 수첩' }
+      ]
+    };
+
+    let items = [];
+    let currentFilter = '전체';
+
+    // 초기 로딩
+    window.addEventListener('DOMContentLoaded', () => {
+      loadItems();
+      render();
+    });
+
+    function loadItems() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      if (data) {
+        try {
+          items = JSON.parse(data);
+        } catch (e) {
+          items = [];
+        }
+      } else {
+        // 첫 방문 시 기본 국내 여행 템플릿 세팅
+        items = DEFAULT_PRESETS.domestic.map(item => ({
+          id: Date.now() + Math.random().toString(36).substr(2, 9),
+          category: item.cat,
+          text: item.text,
+          checked: false
+        }));
+        saveItems();
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function render() {
+      const listContainer = document.getElementById('checklistContainer');
+      listContainer.innerHTML = '';
+
+      let filteredItems = items;
+      if (currentFilter === '미완료') {
+        filteredItems = items.filter(i => !i.checked);
+      } else if (currentFilter !== '전체') {
+        filteredItems = items.filter(i => i.category === currentFilter);
+      }
+
+      if (filteredItems.length === 0) {
+        listContainer.innerHTML = `
+          <div class="empty-state">
+            해당 조건의 준비물이 없습니다.<br>새로운 짐을 추가해보세요!
+          </div>
+        `;
+      } else {
+        filteredItems.forEach(item => {
+          const card = document.createElement('div');
+          card.className = `item-card ${item.checked ? 'completed' : ''}`;
+          card.innerHTML = `
+            <div class="item-left" onclick="toggleItem('${item.id}')">
+              <div class="custom-checkbox">
+                <svg viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div class="item-info">
+                <span class="item-cat">${escapeHtml(item.category)}</span>
+                <span class="item-text">${escapeHtml(item.text)}</span>
+              </div>
+            </div>
+            <button class="delete-btn" onclick="deleteItem('${item.id}', event)" title="삭제">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          `;
+          listContainer.appendChild(card);
+        });
+      }
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = items.length;
+      const checkedCount = items.filter(i => i.checked).length;
+      const percent = total === 0 ? 0 : Math.round((checkedCount / total) * 100);
+
+      const progressBar = document.getElementById('progressBar');
+      const progressText = document.getElementById('progressText');
+      const progressTip = document.getElementById('progressTip');
+
+      progressBar.style.width = `${percent}%`;
+      progressText.textContent = `${percent}% (${checkedCount}/${total})`;
+
+      if (total === 0) {
+        progressTip.textContent = '🎒 짐을 추가하고 체크해 보세요!';
+      } else if (percent === 100) {
+        progressTip.textContent = '🎉 모든 준비가 끝났습니다! 즐거운 여행 되세요!';
+      } else if (percent >= 70) {
+        progressTip.textContent = '✈️ 거의 다 챙겼어요! 캐리어 닫기 직전!';
+      } else if (percent >= 30) {
+        progressTip.textContent = '💪 순조롭게 패킹 중입니다. 조금만 더 힘내세요!';
+      } else {
+        progressTip.textContent = '📝 빠진 물품이 없는지 하나씩 체크하세요.';
+      }
+    }
+
+    function addItem() {
+      const input = document.getElementById('itemInput');
+      const catSelect = document.getElementById('categorySelect');
+      const text = input.value.trim();
+
+      if (!text) {
+        input.focus();
+        return;
+      }
+
+      const newItem = {
+        id: Date.now() + Math.random().toString(36).substr(2, 9),
+        category: catSelect.value,
+        text: text,
+        checked: false
+      };
+
+      items.unshift(newItem);
+      saveItems();
+      render();
+
+      input.value = '';
+      input.focus();
+    }
+
+    function handleEnter(e) {
+      if (e.key === 'Enter') {
+        addItem();
+      }
+    }
+
+    function toggleItem(id) {
+      items = items.map(item => {
+        if (item.id === id) {
+          return { ...item, checked: !item.checked };
+        }
+        return item;
+      });
+      saveItems();
+      render();
+    }
+
+    function deleteItem(id, event) {
+      event.stopPropagation();
+      items = items.filter(item => item.id !== id);
+      saveItems();
+      render();
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      const chips = document.querySelectorAll('.filter-chip');
+      chips.forEach(chip => {
+        if (chip.textContent.trim() === filter || (filter === '미완료' && chip.textContent.includes('미완료'))) {
+          chip.classList.add('active');
+        } else {
+          chip.classList.remove('active');
+        }
+      });
+      render();
+    }
+
+    function applyPreset(presetKey) {
+      const presetList = DEFAULT_PRESETS[presetKey];
+      if (!presetList) return;
+
+      const existingTexts = new Set(items.map(i => i.text));
+      let addedCount = 0;
+
+      presetList.forEach(p => {
+        if (!existingTexts.has(p.text)) {
+          items.push({
+            id: Date.now() + Math.random().toString(36).substr(2, 9),
+            category: p.cat,
+            text: p.text,
+            checked: false
+          });
+          addedCount++;
+        }
+      });
+
+      saveItems();
+      render();
+      alert(`${addedCount}개의 준비물이 추가되었습니다.`);
+    }
+
+    function toggleAll(status) {
+      if (items.length === 0) return;
+      items = items.map(item => ({ ...item, checked: status }));
+      saveItems();
+      render();
+    }
+
+    function clearChecked() {
+      const checkedCount = items.filter(i => i.checked).length;
+      if (checkedCount === 0) {
+        alert('완료된 항목이 없습니다.');
+        return;
+      }
+      if (confirm(`완료된 ${checkedCount}개 항목을 목록에서 삭제하시겠습니까?`)) {
+        items = items.filter(i => !i.checked);
+        saveItems();
+        render();
+      }
+    }
+
+    function resetAll() {
+      if (confirm('모든 리스트를 삭제하고 새로 시작할까요?')) {
+        items = [];
+        saveItems();
+        render();
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+
+<div style="margin:28px auto 8px;text-align:center;overflow-x:auto;">
+  <script src="https://ads-partners.coupang.com/g.js"></script>
+  <script>
+    new PartnersCoupang.G({"id":1068410,"template":"carousel","trackingCode":"AF2863137","width":"680","height":"140","tsource":""});
+  </script>
+  <p style="margin-top:6px;font-size:11px;color:#8b95a1;">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+</div>
+
+</body>
+</html>

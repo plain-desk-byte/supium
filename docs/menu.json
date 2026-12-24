@@ -1,15 +1,66 @@
 {
   "melon": [
     {
+      "title": "중고거래 수수료 & 택배비 계산기",
+      "desc": "플랫폼별 판매 수수료와 최적의 택배비를 한 번에 비교하세요.",
+      "url": "melon/p15.html",
+      "category": "calc",
+      "icon": "📦",
+      "date": "2026-12-24"
+    },
+    {
       "title": "퇴직금 중간정산 & IRP 세금 계산기",
       "desc": "퇴직금 수령액과 IRP 계좌 이행 시 절세 효과를 계산합니다.",
       "url": "melon/p14.html",
       "category": "calc",
       "icon": "💰",
       "date": "2026-12-23"
+    },
+    {
+      "title": "외식비 절약 시뮬레이터",
+      "desc": "절약·계산기 도구",
+      "url": "melon/p13.html",
+      "category": "calc",
+      "icon": "🧮"
+    },
+    {
+      "title": "2027 목돈 만들기 & 예적금 이자 계산기 | 세후 실수령액 시뮬레이터",
+      "desc": "절약·계산기 도구",
+      "url": "melon/p12.html",
+      "category": "calc",
+      "icon": "🧮"
+    },
+    {
+      "title": "스마트 연말정산 환급금 계산기 | 예상 세액 시뮬레이터",
+      "desc": "절약·계산기 도구",
+      "url": "melon/p11.html",
+      "category": "calc",
+      "icon": "🧮"
+    },
+    {
+      "title": "겨울철 난방비 폭탄 방지 계산기 | 보일러·온열기 요금 시뮬레이터",
+      "desc": "절약·계산기 도구",
+      "url": "melon/p10.html",
+      "category": "calc",
+      "icon": "🧮"
+    },
+    {
+      "title": "스마트 통신·구독비 다이어트 계산기 | 고정지출 1초 진단",
+      "desc": "절약·계산기 도구",
+      "url": "melon/p9.html",
+      "category": "calc",
+      "icon": "🧮"
     }
   ],
   "carrot": [
+    {
+      "title": "완벽한 여행을 위한 캐리어 패킹 체크리스트",
+      "desc": "빠짐없이 챙기는 스마트 여행 짐 싸기 플래너",
+      "url": "carrot/p15.html",
+      "category": "plan",
+      "icon": "🧳",
+      "date": "2026-12-24"
+    },
     {
       "title": "갓생 완성 66일 습관 형성 루틴 트래커",
       "desc": "매일 실천 체크와 연속 스트릭으로 작심삼일을 넘겨보세요.",
@@ -17,6 +68,41 @@
       "category": "plan",
       "icon": "🔥",
       "date": "2026-12-23"
+    },
+    {
+      "title": "뽀모도로 집중력 타이머 & 데일리 투두리스트 | 업무·학습 루틴 플래너",
+      "desc": "플래너·루틴 도구",
+      "url": "carrot/p13.html",
+      "category": "plan",
+      "icon": "📋"
+    },
+    {
+      "title": "2027 새해 습관 형성 66일 챌린지 | 갓생 데일리 루틴 트래커",
+      "desc": "플래너·루틴 도구",
+      "url": "carrot/p12.html",
+      "category": "plan",
+      "icon": "📋"
+    },
+    {
+      "title": "2027 나만의 100권 독서 챌린지 플래너 | 완독 기록 & 장르 트래커",
+      "desc": "플래너·루틴 도구",
+      "url": "carrot/p11.html",
+      "category": "plan",
+      "icon": "📋"
+    },
+    {
+      "title": "2027 새해 만다라트 목표 플래너 | 64개 실천 루틴 완성기",
+      "desc": "플래너·루틴 도구",
+      "url": "carrot/p10.html",
+      "category": "plan",
+      "icon": "📋"
+    },
+    {
+      "title": "새해맞이 공간별 대청소 & 비우기 플래너 | 미니멀 라이프 체크리스트",
+      "desc": "플래너·루틴 도구",
+      "url": "carrot/p9.html",
+      "category": "plan",
+      "icon": "📋"
     }
   ]
 }
