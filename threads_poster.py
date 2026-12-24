@@ -241,6 +241,18 @@ def publish_threads_post(user_id: str, text: str, image_url: str | None = None, 
     return post_id
 
 
+def publish_reply_with_retry(user_id: str, text: str, reply_to_id: str) -> str:
+    # 링크 댓글이 빠지면 홍보 글이 쓸모없어지므로, 실패하면 간격을 늘려가며 다시 시도합니다.
+    for wait in (10, 30, 60, 0):
+        try:
+            return publish_threads_post(user_id, text, image_url=None, reply_to_id=reply_to_id)
+        except Exception as e:
+            if not wait:
+                raise
+            print(f"[warn] Reply failed, retrying in {wait}s: {e}")
+            time.sleep(wait)
+
+
 def sanitize_post(text: str) -> str:
     text = text.strip().strip('"').strip("'")
     for bad in ["수피움", "에이전트", "멜론", "당근"]:
@@ -297,6 +309,7 @@ def build_promo_copy(client, test_item: dict, weekday_ko: str, is_weekend: bool,
         else "오늘은 평일입니다. 자연스러운 평일 저녁 감성으로 쓰세요."
     )
     photo_note = f"함께 올리는 사진 분위기: {img_desc}" if img_desc else "사진 없이 텍스트만 올리는 글입니다."
+    test_url = f"{HOME_URL}test/{test_item['file']}"  # 홈이 아니라 소개하는 테스트로 바로 연결
 
     prompt = f"""당신은 스레드(Threads) 계정 운영자입니다.
 오늘 요일: {weekday_ko} 오후 8시
@@ -316,12 +329,12 @@ def build_promo_copy(client, test_item: dict, weekday_ko: str, is_weekend: bool,
 - 연인/배우자 테스트라면 무조건 친구 커플/지인/동료 얘기로 푸세요 (본인은 솔로!).
 - 해시태그 0~2개 이내(또는 생략).
 - 답글(reply_text)은 본글에 바로 달 셀프 답글로, "여기서 바로 해볼 수 있어요!" 느낌으로 짧게 쓰고 마지막 줄에 정확히 아래 주소 1개만 붙이세요:
-{HOME_URL}
+{test_url}
 
 반드시 아래 JSON 형식으로만 답하세요:
 {{
   "main_post": "본글 내용",
-  "reply_text": "셀프 답글 내용 (마지막에 {HOME_URL} 포함)"
+  "reply_text": "셀프 답글 내용 (마지막에 {test_url} 포함)"
 }}
 """
     raw = generate_with_fallback(client, prompt)
@@ -330,8 +343,8 @@ def build_promo_copy(client, test_item: dict, weekday_ko: str, is_weekend: bool,
     main_post = re.sub(r"https?://\S+", "", main_post).strip()
 
     reply_text = sanitize_post(data.get("reply_text", ""))
-    if HOME_URL not in reply_text:
-        reply_text = f"{reply_text}\n{HOME_URL}".strip()
+    reply_text = re.sub(r"https?://\S+", "", reply_text).strip()
+    reply_text = f"{reply_text}\n{test_url}".strip()
     return main_post, reply_text
 
 
@@ -399,7 +412,7 @@ def main():
         print(f"[ok] Published 1/2 promo post: {main_id}")
 
         time.sleep(3)
-        reply_id = publish_threads_post(user_id, reply_text, image_url=None, reply_to_id=main_id)
+        reply_id = publish_reply_with_retry(user_id, reply_text, main_id)
         print(f"[ok] Published 2/2 reply post: {reply_id}")
 
         state["last_test"] = chosen["file"]
