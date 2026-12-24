@@ -248,6 +248,48 @@ def sanitize_post(text: str) -> str:
     return text.strip()
 
 
+# 기념일 글감. 매년 같은 날짜는 SPECIAL_DAYS에, 해마다 바뀌는 음력 명절은 LUNAR_DAYS에 적습니다.
+SPECIAL_DAYS = {
+    "01-01": "새해 첫날 (공휴일)", "02-13": "밸런타인데이 전날", "02-14": "밸런타인데이", "03-01": "삼일절 (공휴일)",
+    "03-13": "화이트데이 전날", "03-14": "화이트데이", "04-01": "만우절", "04-14": "블랙데이 (솔로가 짜장면 먹는 날)",
+    "05-05": "어린이날 (공휴일)", "05-08": "어버이날", "05-14": "로즈데이", "05-15": "스승의 날", "05-21": "부부의 날",
+    "06-06": "현충일 (공휴일)", "06-14": "키스데이", "08-15": "광복절 (공휴일)", "10-03": "개천절 (공휴일)",
+    "10-09": "한글날 (공휴일)", "10-31": "핼러윈", "11-10": "빼빼로데이 전날", "11-11": "빼빼로데이",
+    "12-24": "크리스마스 이브", "12-25": "크리스마스 (공휴일)", "12-31": "한 해의 마지막 날",
+}
+LUNAR_DAYS = {
+    "2027-02-07": "설날", "2027-02-21": "정월대보름", "2027-05-13": "부처님오신날", "2027-08-08": "칠석", "2027-09-15": "추석",
+    "2028-01-27": "설날", "2028-02-10": "정월대보름", "2028-05-02": "부처님오신날", "2028-08-26": "칠석", "2028-10-03": "추석",
+    "2029-02-13": "설날", "2029-02-27": "정월대보름", "2029-05-20": "부처님오신날", "2029-08-16": "칠석", "2029-09-22": "추석",
+    "2030-02-03": "설날", "2030-02-17": "정월대보름", "2030-05-09": "부처님오신날", "2030-08-05": "칠석", "2030-09-12": "추석",
+}
+QUIET_DAYS = {"03-01", "06-06", "08-15"}
+
+
+def special_day_name(now: datetime) -> str:
+    lunar = LUNAR_DAYS.get(now.strftime("%Y-%m-%d"))
+    if lunar:
+        return f"{lunar} (공휴일)" if lunar in ("설날", "추석", "부처님오신날") else lunar
+    for offset, word in ((1, "전날"), (-1, "다음 날")):  # 설날·추석은 앞뒤 하루도 연휴
+        near = LUNAR_DAYS.get((now + timedelta(days=offset)).strftime("%Y-%m-%d"))
+        if near in ("설날", "추석"):
+            return f"{near} {word} (공휴일)"
+    return SPECIAL_DAYS.get(now.strftime("%m-%d"), "")
+
+
+def special_day_note() -> str:
+    now = datetime.now(KST)
+    name = special_day_name(now)
+    if not name:
+        return ""
+    note = f"[오늘의 기념일: {name}]\n글의 주제를 반드시 이 날과 자연스럽게 연결하고, 이 날 이름이나 분위기가 본문에 드러나게 쓰세요."
+    if "공휴일" in name:
+        note += " 쉬는 날이므로 출근, 퇴근, 회사, 업무 이야기는 쓰지 마세요."
+    if now.strftime("%m-%d") in QUIET_DAYS:
+        note += " 뜻깊은 날이니 농담이나 연애 이야기와 엮지 말고 차분하게 쓰세요."
+    return note
+
+
 def build_promo_copy(client, test_item: dict, weekday_ko: str, is_weekend: bool, img_desc: str) -> tuple[str, str]:
     weekend_rule = (
         "오늘은 주말입니다. 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장 단어를 절대 쓰지 마세요."
@@ -259,6 +301,7 @@ def build_promo_copy(client, test_item: dict, weekday_ko: str, is_weekend: bool,
     prompt = f"""당신은 스레드(Threads) 계정 운영자입니다.
 오늘 요일: {weekday_ko} 오후 8시
 {weekend_rule}
+{special_day_note()}
 {photo_note}
 {PERSONA_RULE}
 
@@ -308,6 +351,7 @@ def build_casual_copy(client, slot: int, weekday_ko: str, is_weekend: bool, img_
     prompt = f"""당신은 스레드(Threads) 계정 운영자입니다.
 시간대: {weekday_ko} {slot_mood}
 {weekend_rule}
+{special_day_note()}
 {photo_note}
 {PERSONA_RULE}
 
