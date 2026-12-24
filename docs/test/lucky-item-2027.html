@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027년 나에게 필요한 '개운 아이템' 테스트</title>
+  <meta name="description" content="8가지 질문으로 알아보는 새해에 채우면 좋은 기운과 잘 어울리는 아이템" />
+
+  <!-- 카톡/스레드 공유 시 미리보기(OG 태그) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027년 나에게 필요한 '개운 아이템' 테스트" />
+  <meta property="og:description" content="8가지 질문으로 알아보는 새해에 채우면 좋은 기운과 잘 어울리는 아이템" />
+  <meta property="og:url" content="https://plain-desk-byte.github.io/supium/test/lucky-item-2027.html" />
+  <meta property="og:image" content="https://plain-desk-byte.github.io/supium/images/og-lucky-item-2027.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zxjblsenjb");
+  </script>
+  <!-- GoatCounter -->
+  <script data-goatcounter="https://supium.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text-main: #191f28;
+      --text-sub: #4e5968;
+      --text-muted: #6b7684;
+      --primary: #c2410c;
+      --primary-hover: #9a3412;
+      --primary-soft: #fff4e5;
+      --cta-bg: #22262c;
+      --cta-hover: #111317;
+      --border: #e5e8eb;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--card);
+      min-height: 100vh;
+      padding: 18px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .home-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .home-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .home-link:hover {
+      color: var(--text-main);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 시작 화면 */
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      align-self: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .intro-title {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.32;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+
+    .intro-desc {
+      font-size: 15px;
+      color: var(--text-sub);
+      margin-bottom: 32px;
+    }
+
+    .intro-box {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: auto;
+    }
+
+    .intro-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .intro-box li strong {
+      color: var(--text-main);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 17px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 24px;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+      background: var(--primary-hover);
+    }
+
+    /* 질문 화면 */
+    .progress-wrap {
+      margin-bottom: 24px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #eceff2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .q-number {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .q-text {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.38;
+      letter-spacing: -0.4px;
+      margin-bottom: 26px;
+      min-height: 58px;
+    }
+
+    .options-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 17px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.4;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: #fffaf2;
+    }
+
+    .option-btn:active {
+      transform: scale(0.985);
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    /* 결과 화면 */
+    .result-header {
+      text-align: center;
+      padding: 12px 0 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .result-sub {
+      font-size: 14px;
+      color: var(--text-sub);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .result-emoji {
+      font-size: 52px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .result-word {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--primary);
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .result-tagline {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .info-card {
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .info-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .info-card p {
+      font-size: 14.5px;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    .warning-card {
+      background: #fff5f0;
+      border: 1px solid #ffd8c4;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .warning-card h3 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #d9480f;
+      margin-bottom: 6px;
+    }
+
+    .warning-card p {
+      font-size: 15px;
+      font-weight: 700;
+      color: #a63205;
+    }
+
+    /* 쿠팡 추천 간식 카드 */
+    .gift-card {
+      background: #ffffff;
+      border: 1.5px solid #22262c;
+      border-radius: 16px;
+      padding: 20px 18px;
+      margin-bottom: 20px;
+    }
+
+    .gift-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      background: #22262c;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .gift-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .gift-desc {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+
+    .gift-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-coupang {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-decoration: none;
+      background: var(--cta-bg);
+      color: #ffffff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+
+    .btn-coupang.secondary {
+      background: #f2f4f6;
+      color: var(--text-main);
+      border: 1px solid #d9dee4;
+    }
+
+    .btn-coupang:hover {
+      background: var(--cta-hover);
+    }
+
+    .btn-coupang.secondary:hover {
+      background: #e8ecef;
+    }
+
+    .search-widget-wrap {
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+      margin-top: 4px;
+    }
+
+    .search-widget-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .ftc-notice {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin: 0 0 14px;
+      line-height: 1.4;
+    }
+
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-share {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-retry {
+      width: 100%;
+      background: #f2f4f6;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cross-link-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cross-link-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .btn-cross {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-decoration: none;
+      background: #fff0f0;
+      border: 1px solid #ffd6d6;
+      color: #d93025;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(25, 31, 40, 0.92);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  
+    button:focus-visible, a:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    .fun-note { font-size: 12.5px; color: var(--text-muted); text-align: center; margin-top: 12px; }
+    .btn-cross + .btn-cross { margin-top: 8px; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="home-nav">
+      <a class="home-link" href="../index.html">← 모두랩 홈</a>
+    </div>
+
+    <!-- 1. 시작 화면 -->
+    <section id="screen-intro" class="screen active">
+      <span class="badge">🧧 2027 새해 테스트</span>
+      <h1 class="intro-title">2027년 나에게<br>필요한<br>'개운 아이템'은?</h1>
+      <p class="intro-desc">올해 유독 비어 있던 기운이 하나쯤 있죠. 새해에 뭘 먼저 채우면 좋을지 골라드려요.</p>
+
+      <div class="intro-box">
+        <ul>
+          <li>🔋 요즘 나에게 <strong>가장 부족한 기운</strong></li>
+          <li>🚫 새해에 <strong>내려놓으면 좋은 습관</strong></li>
+          <li>🎁 그 기운과 어울리는 <strong>개운 아이템</strong></li>
+        </ul>
+      </div>
+
+      <button class="btn-primary" onclick="startQuiz()">1분 만에 확인하기</button>
+      <p class="fun-note">재미로 보는 테스트예요. 실제 사주나 운세 풀이는 아니에요.</p>
+    </section>
+
+    <!-- 2. 질문 화면 -->
+    <section id="screen-quiz" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <button id="btn-back" class="btn-back" onclick="goBack()">← 이전 질문</button>
+          <span id="progress-text">1 / 8</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+      <div id="q-number" class="q-number">Q1.</div>
+      <h2 id="q-text" class="q-text"></h2>
+      <div id="options-wrap" class="options-wrap"></div>
+    </section>
+
+    <!-- 3. 결과 화면 -->
+    <section id="screen-result" class="screen">
+      <div class="result-header">
+        <div class="result-sub">2027년, 나에게 필요한 기운은</div>
+        <span id="res-emoji" class="result-emoji"></span>
+        <div id="res-word" class="result-word"></div>
+        <div id="res-tagline" class="result-tagline"></div>
+      </div>
+
+      <div class="info-card">
+        <h3>💡 지금의 나 & 새해 개운법</h3>
+        <p id="res-desc"></p>
+      </div>
+
+      <div class="warning-card">
+        <h3>🚫 새해엔 내려놓을 습관</h3>
+        <p id="res-forbidden"></p>
+      </div>
+
+      <div class="gift-card">
+        <span class="gift-label">나의 개운 아이템</span>
+        <div id="res-gift-title" class="gift-title"></div>
+        <p id="res-gift-desc" class="gift-desc"></p>
+        <p class="ftc-notice">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+        <div id="res-gifts" class="gift-btn-group" style="margin-bottom:0"></div>
+      </div>
+
+      <div class="action-group">
+        <button class="btn-share" onclick="shareResult()">친구에게 내 결과 보내기</button>
+        <button class="btn-retry" onclick="startQuiz()">다시 테스트하기</button>
+      </div>
+      <p class="fun-note">재미로 보는 테스트예요. 실제 사주나 운세 풀이는 아니에요.</p>
+
+      <div class="cross-link-box">
+        <div class="cross-link-label">다른 테스트도 해보기</div>
+        <a class="btn-cross" href="partner-anger.html"><span>💌 내 배우자/연인 '화 풀리는 버튼' 해독기</span><span>→</span></a>
+        <a class="btn-cross" href="late-night-snack.html"><span>🌙 내 '야식·폭식' 트리거 해독기</span><span>→</span></a>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    // 점수: 첫 번째 기운 2점, 두 번째 기운 1점
+    // rest 쉼 / calm 평온 / bond 인연 / vital 활력 / focus 집중 / joy 재미
+    const QUESTIONS = [
+      { q: "연말 약속이 갑자기 취소됐다. 제일 먼저 드는 생각은?", options: [
+        { text: "살았다. 바로 이불 속으로.", s: ["rest", "calm"] },
+        { text: "아쉽다. 오랜만에 얼굴 좀 보나 했는데.", s: ["bond", "joy"] },
+        { text: "오히려 좋아. 밀린 거나 끝내자.", s: ["focus", "vital"] } ] },
+      { q: "요즘 아침에 눈 뜰 때 내 상태는?", options: [
+        { text: "잤는데 안 잔 것 같다.", s: ["rest", "vital"] },
+        { text: "오늘 할 걱정부터 줄줄이 떠오른다.", s: ["calm", "focus"] },
+        { text: "별일 없는 하루겠지. 기대되는 게 없다.", s: ["joy", "bond"] } ] },
+      { q: "올해 나에게 제일 미안한 일은?", options: [
+        { text: "끼니랑 운동을 대충 넘긴 것", s: ["vital", "rest"] },
+        { text: "시작만 하고 못 끝낸 일이 쌓인 것", s: ["focus", "calm"] },
+        { text: "소중한 사람들 연락을 자꾸 미룬 것", s: ["bond", "joy"] } ] },
+      { q: "갑자기 하루가 통째로 비었다. 가장 끌리는 건?", options: [
+        { text: "안 가본 동네에서 맛있는 거 먹기", s: ["joy", "vital"] },
+        { text: "조명 낮추고 조용히 혼자 있기", s: ["calm", "rest"] },
+        { text: "산책이든 운동이든 몸 좀 움직이기", s: ["vital", "focus"] } ] },
+      { q: "요즘 휴대폰을 붙잡고 있는 진짜 이유는?", options: [
+        { text: "머릿속이 시끄러워서 잠깐 잊으려고", s: ["calm", "joy"] },
+        { text: "해야 할 일을 시작하기 싫어서", s: ["focus", "rest"] },
+        { text: "누가 연락 안 했나 궁금해서", s: ["bond", "calm"] } ] },
+      { q: "친구가 새해 선물을 준다면 받고 싶은 건?", options: [
+        { text: "아무도 안 깨우는 늦잠 하루", s: ["rest", "bond"] },
+        { text: "지치지 않는 체력", s: ["vital", "focus"] },
+        { text: "배꼽 잡고 웃을 일 하나", s: ["joy", "bond"] } ] },
+      { q: "요즘 주변에서 자주 듣는 말은?", options: [
+        { text: "\"너 좀 쉬어야겠다.\"", s: ["rest", "vital"] },
+        { text: "\"너무 깊게 생각하지 마.\"", s: ["calm", "rest"] },
+        { text: "\"왜 이렇게 얼굴 보기 힘들어?\"", s: ["bond", "joy"] } ] },
+      { q: "2027년 마지막 날, 어떤 말을 하고 싶어?", options: [
+        { text: "\"목표한 거 하나는 진짜 해냈다.\"", s: ["focus", "calm"] },
+        { text: "\"올해는 정말 재밌게 살았다.\"", s: ["joy", "bond"] },
+        { text: "\"작년보다 훨씬 건강해졌다.\"", s: ["vital", "focus"] } ] }
+    ];
+
+    // 상품 링크를 바꿀 때는 아래 url만 고치면 됩니다.
+    const RESULTS = {
+      rest: {
+        emoji: "🌙", word: "쉼의 기운",
+        tagline: "배터리 3%로 1년을 버텨온 사람",
+        desc: "게을러진 게 아니라 방전된 거예요. 쉬는 날에도 머리는 계속 일하고 있었을 가능성이 커요. 새해엔 뭘 더 하기보다 '아무것도 안 하는 시간'을 달력에 먼저 적어두세요. 운도 받을 힘이 있어야 들어와요.",
+        forbidden: "쉬면서도 '이러고 있어도 되나' 눈치 보기",
+        giftTitle: "눈과 어깨부터 쉬게 해주는 아이템",
+        giftDesc: "잠들기 전 10분을 나만의 충전 시간으로 정해보세요.",
+        gifts: [ { label: "온열 수면안대", url: "https://link.coupang.com/a/jGmmgFCZl6" }, { label: "무선 목·어깨 마사지기", url: "https://link.coupang.com/a/jGmPBcTALk" } ]
+      },
+      calm: {
+        emoji: "🕯️", word: "평온의 기운",
+        tagline: "일어나지도 않은 일까지 미리 걱정한 사람",
+        desc: "생각이 많은 건 그만큼 잘하고 싶어서예요. 다만 머릿속 회의가 너무 길었어요. 새해엔 저녁마다 큰 불을 끄고 조명을 낮춰보세요. 하루가 끝났다는 신호를 주면 마음도 퇴근할 줄 알게 돼요.",
+        forbidden: "밤 12시에 누워서 오늘 했던 말 복기하기",
+        giftTitle: "하루의 볼륨을 낮춰주는 아이템",
+        giftDesc: "은은한 빛과 따뜻한 물로 하루를 닫는 의식을 만들어보세요.",
+        gifts: [ { label: "무선 충전식 터치 무드등", url: "https://link.coupang.com/a/jGmDDCJVuK" }, { label: "배쓰밤 입욕제", url: "https://link.coupang.com/a/jGlZOLhSXA" } ]
+      },
+      bond: {
+        emoji: "🤝", word: "인연의 기운",
+        tagline: "'언제 밥 한번 먹자'만 열 번 한 사람",
+        desc: "사람이 싫어진 게 아니라 먼저 연락할 여유가 없었던 거예요. 2027년의 좋은 소식은 새로운 사람보다 이미 아는 사람에게서 올 수 있어요. 지금 떠오르는 그 사람에게 한 줄만 먼저 보내보세요.",
+        forbidden: "답장 뭐라고 할지 고민하다 일주일 넘기기",
+        giftTitle: "먼저 다가갈 핑계가 되어주는 아이템",
+        giftDesc: "작은 선물이나 질문 하나면 어색함이 금방 풀려요.",
+        gifts: [ { label: "초콜릿 선물세트", url: "https://link.coupang.com/a/jGneEetBvw" }, { label: "커플·부부 질문 카드 게임", url: "https://link.coupang.com/a/jGmwzH493k" } ]
+      },
+      vital: {
+        emoji: "🔥", word: "활력의 기운",
+        tagline: "마음은 이미 출발했는데 몸이 안 따라준 사람",
+        desc: "의욕이 없는 게 아니라 연료가 모자랐어요. 새해 첫 달부터 거창한 운동 계획을 세우면 금방 지쳐요. 아침 한 끼 챙기기, 하루 10분 걷기처럼 작은 것부터 채워보세요. 몸이 깨어나면 기회도 더 잘 보여요.",
+        forbidden: "1월 1일에 헬스장 1년권부터 끊기",
+        giftTitle: "아침 한 끼를 챙겨주는 아이템",
+        giftDesc: "바쁜 날에도 거르지 않게 손 닿는 곳에 두세요.",
+        gifts: [ { label: "저당 단백질 쉐이크", url: "https://link.coupang.com/a/jItm3JwsFw" }, { label: "간편 구운 계란", url: "https://link.coupang.com/a/jItsnnwuYu" } ]
+      },
+      focus: {
+        emoji: "🎯", word: "집중의 기운",
+        tagline: "인터넷 창 20개 켜두고 산 사람",
+        desc: "능력이 부족했던 게 아니라 동시에 너무 많이 열어뒀어요. 새해엔 목표를 딱 하나만 남겨보세요. 자리에 앉아 음료 한 잔을 준비하는 것처럼, 시작을 알리는 작은 루틴이 있으면 첫 발이 훨씬 가벼워져요.",
+        forbidden: "계획표 예쁘게 꾸미다가 하루 다 쓰기",
+        giftTitle: "'이제 시작'을 알려주는 아이템",
+        giftDesc: "한 잔 내리는 동안 오늘 할 일 하나만 정해보세요.",
+        gifts: [ { label: "드립백 커피 선물세트", url: "https://link.coupang.com/a/jGmYv94aHs" }, { label: "보온·보냉 텀블러", url: "https://link.coupang.com/a/jGncCJkjZI" } ]
+      },
+      joy: {
+        emoji: "🎉", word: "재미의 기운",
+        tagline: "할 일은 다 했는데 웃은 기억이 없는 사람",
+        desc: "성실하게 살았는데 이상하게 남는 게 없는 느낌, 맞죠? 재미는 남는 시간에 하는 게 아니라 먼저 잡아두는 약속이에요. 새해엔 일주일에 한 번, 아무 쓸모 없이 즐거운 일을 해보세요. 잘 웃는 사람에게 사람도 운도 모여요.",
+        forbidden: "'이거 끝나면 놀아야지' 하고 끝까지 안 놀기",
+        giftTitle: "평범한 저녁을 작은 파티로 바꾸는 아이템",
+        giftDesc: "특별한 날까지 기다리지 말고 이번 주에 꺼내보세요.",
+        gifts: [ { label: "논알콜 위스키향 시럽", url: "https://link.coupang.com/a/jIsVSq4SCi" }, { label: "저당 아이스크림 모음", url: "https://link.coupang.com/a/jIthI7tlSu" } ]
+      }
+    };
+
+    let currentIdx = 0;
+    let answers = [];
+    let resultKey = "rest";
+    const $ = id => document.getElementById(id);
+
+    // 방문 통계에 결과와 상품 클릭 수를 남깁니다(개인 정보 없음).
+    function track(name) {
+      if (window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: "lucky-item-2027/" + name, title: name, event: true });
+      }
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      $(id).classList.add("active");
+      window.scrollTo(0, 0);
+    }
+
+    function startQuiz() {
+      currentIdx = 0;
+      answers = [];
+      showScreen("screen-quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIdx];
+      $("q-number").textContent = `Q${currentIdx + 1}.`;
+      $("q-text").textContent = q.q;
+      $("progress-text").textContent = `${currentIdx + 1} / ${QUESTIONS.length}`;
+      $("progress-fill").style.width = `${((currentIdx + 1) / QUESTIONS.length) * 100}%`;
+      $("btn-back").style.visibility = currentIdx === 0 ? "hidden" : "visible";
+      const wrap = $("options-wrap");
+      wrap.innerHTML = "";
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          answers.push(opt.s);
+          if (currentIdx < QUESTIONS.length - 1) { currentIdx++; renderQuestion(); }
+          else showResult();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function goBack() {
+      if (currentIdx > 0) { currentIdx--; answers.pop(); renderQuestion(); }
+    }
+
+    // 동점이면 가장 나중에 고른 답의 기운을 우선합니다.
+    function pickResult(list) {
+      const total = {}, last = {};
+      list.forEach(([a, b], i) => {
+        total[a] = (total[a] || 0) + 2;
+        total[b] = (total[b] || 0) + 1;
+        last[a] = i + 0.5;
+        last[b] = Math.max(last[b] || 0, i);
+      });
+      return Object.keys(total).sort((x, y) => total[y] - total[x] || last[y] - last[x])[0];
+    }
+
+    function showResult() {
+      resultKey = pickResult(answers);
+      const r = RESULTS[resultKey];
+      $("res-emoji").textContent = r.emoji;
+      $("res-word").textContent = r.word;
+      $("res-tagline").textContent = r.tagline;
+      $("res-desc").textContent = r.desc;
+      $("res-forbidden").textContent = r.forbidden;
+      $("res-gift-title").textContent = r.giftTitle;
+      $("res-gift-desc").textContent = r.giftDesc;
+      const box = $("res-gifts");
+      box.innerHTML = "";
+      r.gifts.forEach((g, i) => {
+        const a = document.createElement("a");
+        a.className = "btn-coupang" + (i ? " secondary" : "");
+        a.href = g.url;
+        a.target = "_blank";
+        a.rel = "sponsored noopener";
+        a.innerHTML = "<span></span><span>→</span>";
+        a.firstChild.textContent = `쿠팡에서 ${g.label} 보기`;
+        a.onclick = () => track(`click-${resultKey}-${i + 1}`);
+        box.appendChild(a);
+      });
+      track("result-" + resultKey);
+      showScreen("screen-result");
+    }
+
+    async function shareResult() {
+      const r = RESULTS[resultKey];
+      const url = location.origin + location.pathname;
+      const text = `2027년 나에게 필요한 건 [${r.word}] ${r.emoji}\n"${r.tagline}"\n너는 뭐 나와?`;
+      track("share");
+      if (navigator.share) {
+        try { await navigator.share({ text, url }); return; }
+        catch (e) { if (e.name === "AbortError") return; }
+      }
+      try {
+        await navigator.clipboard.writeText(text + " → " + url);
+        showToast("결과와 링크를 복사했어요!");
+      } catch (e) {
+        showToast("복사가 안 됐어요. 주소창 링크를 복사해 주세요.");
+      }
+    }
+
+    function showToast(msg) {
+      $("toast").textContent = msg;
+      $("toast").classList.add("show");
+      setTimeout(() => $("toast").classList.remove("show"), 2200);
+    }
+  </script>
+</body>
+</html>
