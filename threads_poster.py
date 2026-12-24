@@ -143,7 +143,15 @@ def discover_tests() -> list[dict]:
                 re.DOTALL | re.IGNORECASE,
             )
             desc = re.sub(r"\s+", " ", dm.group(1)).strip() if dm else ""
-            tests.append({"file": f.name, "title": title, "desc": desc})
+            # 홍보 글이 테스트 내용 자체로 이야기할 수 있도록 실제 질문과 결과 문구를 함께 읽습니다.
+            questions = []
+            for part in re.split(r'\bq:\s*(?=")', content)[1:]:
+                q = re.match(r'"((?:[^"\\]|\\.)*)"', part)
+                options = re.findall(r'\btext:\s*"((?:[^"\\]|\\.)*)"', part)[:4]
+                if q:
+                    questions.append(f"{q.group(1)} (보기: {', '.join(options)})".replace('\\"', '"'))
+            results = re.findall(r'\btagline:\s*"((?:[^"\\]|\\.)*)"', content)
+            tests.append({"file": f.name, "title": title, "desc": desc, "questions": questions, "results": results})
 
     return tests if tests else FALLBACK_TESTS
 
@@ -264,13 +272,17 @@ def build_promo_copy(client, test_item: dict, img_desc: str = "") -> tuple[str, 
 [소개할 테스트]
 - 제목: {test_item['title']}
 - 설명: {test_item['desc']}
+- 실제 질문과 보기: {" / ".join(test_item.get("questions", []))}
+- 실제 결과 유형: {" / ".join(test_item.get("results", []))}
 
 [작성 규칙]
-- 평소 일상 글처럼 가볍게, 읽는 사람이 "내 얘기네" 싶은 질문이나 상황으로 시작하세요.
+- 테스트 자체를 소재로 쓰세요. 위의 실제 질문 하나와 보기를 번호로 적어 댓글로 고르게 하거나, 결과 유형 하나를 골라 "이런 사람 있지?" 하고 말을 거세요.
+- 위에 없는 질문이나 결과를 지어내지 마세요.
+- 댓글로 자기 답이나 결과를 말하고 싶어지게 끝내세요.
 - 절대 금지: 직접 해봤다는 후기, 친구·지인·동료의 반응, 지어낸 경험담, 이용자 수나 정확도 같은 근거 없는 주장.
 - 쿠팡이나 상품 이야기는 쓰지 말고, 광고가 아니라고 주장하지도 마세요.
 - "내가 만든 테스트"라는 첫 줄이 따로 붙으니 반복하지 마세요.
-- 반말과 해요체를 섞은 수다 떠는 말투로 2~4줄. URL과 해시태그는 넣지 마세요.
+- 반말과 해요체를 섞은 수다 떠는 말투로 짧게(보기 포함 7줄 이내). URL과 해시태그는 넣지 마세요.
 - 본문만 출력하세요.
 """
     body = sanitize_post(generate_with_fallback(client, prompt))
