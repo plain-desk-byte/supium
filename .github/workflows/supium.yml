@@ -1,9 +1,7 @@
 name: Supium Kingdom Loop
 
 on:
-  schedule:
-    # 매일 한국 시간 오전 9시 (UTC 00:00)
-    - cron: '0 0 * * *'
+  # 매일 자동 제작은 멈춤(2026-12-24). 필요할 때만 Actions 화면에서 직접 실행합니다.
   workflow_dispatch:
 
 permissions:

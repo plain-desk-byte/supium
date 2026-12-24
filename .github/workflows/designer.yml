@@ -1,8 +1,7 @@
 name: Supium Homepage Designer
 
 on:
-  schedule:
-    - cron: '59 14 * * 0'
+  # 매주 홈 자동 변경은 멈춤(2026-12-24). 필요할 때만 Actions 화면에서 직접 실행합니다.
   workflow_dispatch:
 
 permissions:

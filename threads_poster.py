@@ -243,8 +243,8 @@ def sanitize_post(text: str) -> str:
     return text.strip()
 
 
-# 홍보 글 첫 줄에 항상 붙는 광고 고지입니다. 지우지 마세요.
-AD_NOTICE = "[광고] 제가 만든 테스트예요. 사이트의 쿠팡 파트너스 링크로 수수료를 받을 수 있어요."
+# 홍보 글 첫 줄에 항상 붙는 광고·가상인물 고지입니다(공정위 추천보증 심사지침). 지우지 마세요.
+AD_NOTICE = "[광고·가상인물 포함] 쿠팡 파트너스 수수료를 받는 사이트예요"
 
 # 지어낸 후기로 읽힐 수 있는 표현. 하나라도 있으면 기본 문구로 바꿉니다.
 FAKE_REVIEW_PATTERN = re.compile(
@@ -252,19 +252,21 @@ FAKE_REVIEW_PATTERN = re.compile(
 )
 
 
-def build_promo_copy(client, test_item: dict) -> tuple[str, str]:
-    prompt = f"""당신은 심리 테스트를 직접 만드는 사이트 운영자입니다.
-내가 만든 테스트를 스레드(Threads)에 솔직하게 소개하는 글을 쓰세요.
+def build_promo_copy(client, test_item: dict, img_desc: str = "") -> tuple[str, str]:
+    photo_note = f"함께 올리는 사진 분위기: {img_desc}" if img_desc else "사진 없이 텍스트만 올리는 글입니다."
+    prompt = f"""당신은 스레드(Threads) 계정의 캐릭터입니다: 30대 초반, 솔로, 솔직하고 친근한 말투.
+이 캐릭터의 말투로 우리 사이트의 테스트를 소개하는 글을 쓰세요.
+{photo_note}
 
 [소개할 테스트]
 - 제목: {test_item['title']}
 - 설명: {test_item['desc']}
 
 [작성 규칙]
-- 만든 사람 입장에서 소개하고, 읽는 사람이 공감할 만한 질문이나 상황으로 시작하세요.
+- 평소 일상 글처럼 가볍게, 읽는 사람이 "내 얘기네" 싶은 질문이나 상황으로 시작하세요.
 - 절대 금지: 직접 해봤다는 후기, 친구·지인·동료의 반응, 지어낸 경험담, 이용자 수나 정확도 같은 근거 없는 주장.
 - 광고라는 사실을 숨기거나 부정하지 마세요. 광고 고지는 따로 붙으니 쓰지 않아도 됩니다.
-- 친근한 말투로 2~4줄. URL과 해시태그는 넣지 마세요.
+- 반말과 해요체를 섞은 수다 떠는 말투로 2~4줄. URL과 해시태그는 넣지 마세요.
 - 본문만 출력하세요.
 """
     body = sanitize_post(generate_with_fallback(client, prompt))
@@ -336,9 +338,8 @@ def main():
         chosen = choose_test_without_consecutive_repeat(tests, state)
         print(f"[info] Promo test chosen: {chosen['file']} (prev={state.get('last_test')}, total_tests={len(tests)})")
 
-        main_post, reply_text = build_promo_copy(client, chosen)
-        # 가상 인물 사진이 추천하는 것처럼 보이지 않도록 홍보 글에는 사진을 붙이지 않습니다.
-        main_id = publish_threads_post(user_id, main_post)
+        main_post, reply_text = build_promo_copy(client, chosen, img_desc)
+        main_id = publish_threads_post(user_id, main_post, image_url=image_url)
         print(f"[ok] Published 1/2 promo post: {main_id}")
 
         time.sleep(3)
