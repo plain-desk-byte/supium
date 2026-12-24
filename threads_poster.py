@@ -110,16 +110,40 @@ def get_slot(now_kst: datetime) -> int:
     return 2
 
 
+# docs/images에 morning_4.png처럼 번호만 이어서 넣으면 자동으로 순서에 들어갑니다(png, jpg).
+# 사진에 맞는 설명을 쓰려면 위 IMAGE_POOLS에 한 줄 추가하세요.
+IMAGE_DIR = Path("docs/images")
+NEW_IMAGE_INFO = {
+    8: ("morning", "아침 분위기의 일상 사진"),
+    14: ("afternoon", "오후 분위기의 일상 사진"),
+    20: ("evening", "저녁 분위기의 일상 사진"),
+    2: ("night", "새벽 분위기의 아늑한 일상 사진"),
+}
+
+
+def get_image_pool(slot: int) -> list[tuple[str, str]]:
+    pool = list(IMAGE_POOLS[slot])
+    known = {name for name, _ in pool}
+    prefix, desc = NEW_IMAGE_INFO[slot]
+    found = []
+    for f in IMAGE_DIR.glob(f"{prefix}_*"):
+        m = re.fullmatch(rf"{prefix}_(\d+)\.(png|jpg|jpeg)", f.name)
+        if m and f.name not in known:
+            found.append((int(m.group(1)), f.name))
+    return pool + [(name, desc) for _, name in sorted(found)]
+
+
 def pick_image(slot: int, day_seed: int) -> tuple[str | None, str]:
     outfit_slot = [8, 14, 20][day_seed % 3]
     use_night = (day_seed % 2 == 0)
 
     if slot == outfit_slot:
-        pool = IMAGE_POOLS[slot]
-        fname, desc = pool[day_seed % len(pool)]
+        pool = get_image_pool(slot)
+        # 시간대마다 3일에 한 번 차례가 오므로 3으로 나눈 몫으로 넘겨야 모든 사진이 나옵니다.
+        fname, desc = pool[(day_seed // 3) % len(pool)]
         return f"{IMAGES_BASE_URL}/{fname}", desc
     if slot == 2 and use_night:
-        pool = IMAGE_POOLS[2]
+        pool = get_image_pool(2)
         fname, desc = pool[(day_seed // 2) % len(pool)]
         return f"{IMAGES_BASE_URL}/{fname}", desc
     return None, ""
