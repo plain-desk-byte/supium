@@ -1,0 +1,43 @@
+name: Threads Manual Post
+
+# 직접 쓴 글과 사진을 쓰레드에 한 번만 올립니다(예약 없음).
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: '올릴 글'
+        required: true
+      image:
+        description: 'docs/images 안의 사진 파일 이름(없으면 비워두기)'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --upgrade google-genai
+      - name: Post once
+        env:
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          POST_TEXT: ${{ inputs.text }}
+          POST_IMAGE: ${{ inputs.image }}
+        run: |
+          python - <<'PY'
+          import os, urllib.request
+          import threads_poster as t
+          text = os.environ["POST_TEXT"].strip()
+          image = os.environ.get("POST_IMAGE", "").strip()
+          url = f"{t.HOME_URL}images/{image}" if image else None
+          if url:
+              with urllib.request.urlopen(url, timeout=20) as r:
+                  print("[info] image", r.status, r.headers.get("Content-Type"))
+          print("[ok] Published manual post:", t.publish_threads_post(t.resolve_user_id(), text, image_url=url))
+          PY
