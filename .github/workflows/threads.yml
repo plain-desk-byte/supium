@@ -2,8 +2,8 @@ name: Threads Auto Poster
 
 on:
   schedule:
-    # UTC 기준 → KST 14:00, 20:00, 02:00, 08:00
-    - cron: '0 5,11,17,23 * * *'
+    # UTC 기준 → KST 14:00(홍보), 20:00, 08:00
+    - cron: '0 5,11,23 * * *'
   workflow_dispatch:
 
 permissions:

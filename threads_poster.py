@@ -47,6 +47,10 @@ FALLBACK_TESTS = [
     },
 ]
 
+# 하루 3번(8시·14시·20시) 올리고, 테스트 홍보는 아래 시간에만 합니다.
+PROMO_SLOT = 14
+
+# 사진 묶음의 번호는 시간대입니다. 2번(night) 묶음은 저녁 8시 글에 함께 씁니다.
 IMAGE_POOLS = {
     8: [
         ("morning_1.png", "외출 전 거울 셀카, 단정한 겨울 스커트 코디"),
@@ -76,7 +80,7 @@ IMAGE_POOLS = {
         ("evening_9.jpg", "침대에 앉은 거울 셀카, 흰 티셔츠 홈웨어"),
     ],
     2: [
-        (f"night_{i}.png", "새벽 편한 홈웨어/민낯 느낌의 아늑한 침실 셀카")
+        (f"night_{i}.png", "편한 홈웨어/민낯 느낌의 아늑한 침실 셀카")
         for i in range(1, 10)
     ],
 }
@@ -117,9 +121,7 @@ def get_slot(now_kst: datetime) -> int:
         return 8
     if 11 <= h <= 16:
         return 14
-    if 17 <= h <= 22:
-        return 20
-    return 2
+    return 20
 
 
 # docs/images에 morning_4.png처럼 번호만 이어서 넣으면 자동으로 순서에 들어갑니다(png, jpg).
@@ -129,7 +131,7 @@ NEW_IMAGE_INFO = {
     8: ("morning", "아침 분위기의 일상 사진"),
     14: ("afternoon", "오후 분위기의 일상 사진"),
     20: ("evening", "저녁 분위기의 일상 사진"),
-    2: ("night", "새벽 분위기의 아늑한 일상 사진"),
+    2: ("night", "밤 분위기의 아늑한 일상 사진"),
 }
 
 
@@ -153,15 +155,16 @@ def pick_image(slot: int, day_seed: int) -> tuple[str | None, str]:
     month = datetime.fromordinal(day_seed).month
     outfit_slot = [8, 14, 20][day_seed % 3]
     use_night = (day_seed % 2 == 0)
+    night_turn = day_seed // 6 * 2 + (1 if day_seed % 6 == 4 else 0)
 
     if slot == outfit_slot:
         pool = get_image_pool(slot, month)
         # 시간대마다 3일에 한 번 차례가 오므로 3으로 나눈 몫으로 넘겨야 모든 사진이 나옵니다.
         fname, desc = pool[(day_seed // 3) % len(pool)]
         return f"{IMAGES_BASE_URL}/{fname}", desc
-    if slot == 2 and use_night:
+    if slot == 20 and use_night:
         pool = get_image_pool(2, month)
-        fname, desc = pool[(day_seed // 2) % len(pool)]
+        fname, desc = pool[night_turn % len(pool)]
         return f"{IMAGES_BASE_URL}/{fname}", desc
     return None, ""
 
@@ -347,13 +350,13 @@ def build_promo_copy(client, test_item: dict, weekday_ko: str, is_weekend: bool,
     weekend_rule = (
         "오늘은 주말입니다. 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장 단어를 절대 쓰지 마세요."
         if is_weekend
-        else "오늘은 평일입니다. 자연스러운 평일 저녁 감성으로 쓰세요."
+        else "오늘은 평일입니다. 자연스러운 평일 오후 감성으로 쓰세요."
     )
     photo_note = f"함께 올리는 사진 분위기: {img_desc}" if img_desc else "사진 없이 텍스트만 올리는 글입니다."
     test_url = f"{HOME_URL}test/{test_item['file']}"  # 홈이 아니라 소개하는 테스트로 바로 연결
 
     prompt = f"""당신은 스레드(Threads) 계정 운영자입니다.
-오늘 요일: {weekday_ko} 오후 8시
+오늘 요일: {weekday_ko} 오후 2시
 {weekend_rule}
 {special_day_note()}
 {photo_note}
@@ -393,7 +396,7 @@ def build_casual_copy(client, slot: int, weekday_ko: str, is_weekend: bool, img_
     slot_mood = {
         8: "아침 8시 상쾌한 인사·기상·하루 시작 일상",
         14: "오후 2시 나른한 오후·커피·간식·일상 수다",
-        2: "새벽 2시 감성·잠 안 오는 밤·소소한 생각",
+        20: "저녁 8시 하루 마무리·저녁밥·집에서 쉬는 시간·소소한 생각",
     }[slot]
     weekend_rule = (
         "오늘은 주말입니다. 출근, 회사, 업무, 회의, 야근, 퇴근 같은 직장 단어를 절대 쓰지 마세요."
@@ -442,7 +445,7 @@ def main():
 
     print(f"[info] KST={now_kst.strftime('%Y-%m-%d %H:%M')} ({weekday_ko}), slot={slot}, image={'YES' if image_url else 'NO'}")
 
-    if slot == 20:
+    if slot == PROMO_SLOT:
         state = load_state()
         tests = discover_tests()
         chosen = choose_latest_test(tests)
