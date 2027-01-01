@@ -53,35 +53,24 @@ PROMO_SLOT = 14
 # 사진 묶음의 번호는 시간대입니다. 2번(night) 묶음은 저녁 8시 글에 함께 씁니다.
 IMAGE_POOLS = {
     8: [
-        ("morning_1.png", "외출 전 거울 셀카, 단정한 겨울 스커트 코디"),
         ("morning_2.png", "따뜻한 아침 햇살 속 데일리 겨울룩 셀카"),
         ("morning_3.png", "깔끔한 메이크업과 겨울 스커트 코디"),
         ("morning_4.jpg", "아침 욕실 거울 셀카, 회색 니트 가디건"),
         ("morning_5.jpg", "눈발 날리는 흐린 거리, 검정 롱코트"),
-        ("morning_6.jpg", "밝은 로비 거울 셀카, 아이보리 플리스와 에코백"),
     ],
     14: [
-        ("afternoon_1.png", "오후 카페 자연광 아래 겨울 데일리룩"),
         ("afternoon_2.png", "거울 셀카로 찍은 세련된 겨울 스커트 코디"),
-        ("afternoon_3.png", "산뜻한 오후 분위기의 힙한 겨울룩"),
-        ("afternoon_4.jpg", "카페에서 라떼와 치즈케이크, 베이지 니트"),
-        ("afternoon_5.jpg", "도자기 공방 거울 셀카, 앞치마 차림"),
-        ("afternoon_6.jpg", "단풍 든 통나무집 앞에서 손거울 셀카"),
     ],
     20: [
-        ("evening_1.png", "저녁 조명 아래 거울 셀카 겨울 스커트 코디"),
         ("evening_2.png", "퇴근/약속 후 감성적인 저녁 데일리룩"),
-        ("evening_3.png", "아늑한 저녁 무드의 여성스러운 겨울 코디"),
         ("evening_4.jpg", "와인바 창가 거울 셀카, 화이트 와인 한 잔"),
-        ("evening_5.jpg", "침대에서 줄무늬 잠옷 셀카, 협탁 위 와인 한 잔"),
-        ("evening_6.jpg", "집에서 요가 매트 펴고 스트레칭"),
         ("evening_7.jpg", "방 거울 셀카, 베이지 니트와 편한 반바지"),
         ("evening_8.jpg", "침대에서 이불을 코끝까지 덮은 모습"),
         ("evening_9.jpg", "침대에 앉은 거울 셀카, 흰 티셔츠 홈웨어"),
     ],
     2: [
         (f"night_{i}.png", "편한 홈웨어/민낯 느낌의 아늑한 침실 셀카")
-        for i in range(1, 10)
+        for i in (5,)
     ],
 }
 
@@ -136,7 +125,7 @@ NEW_IMAGE_INFO = {
 
 
 # 정해진 달에만 쓰는 사진입니다(크리스마스 트리·장식이 보이는 사진은 12월에만).
-SEASONAL_IMAGES = {"evening_1.png": (12,), "evening_2.png": (12,), "evening_3.png": (12,)}
+SEASONAL_IMAGES = {"evening_2.png": (12,)}
 
 
 def get_image_pool(slot: int, month: int) -> list[tuple[str, str]]:
@@ -148,7 +137,8 @@ def get_image_pool(slot: int, month: int) -> list[tuple[str, str]]:
         m = re.fullmatch(rf"{prefix}_(\d+)\.(png|jpg|jpeg)", f.name)
         if m and f.name not in known:
             found.append((int(m.group(1)), f.name))
-    return pool + [(name, desc) for _, name in sorted(found)]
+    pool += [(name, desc) for _, name in sorted(found)]
+    return [(name, desc) for name, desc in pool if (IMAGE_DIR / name).exists()]  # 지운 사진은 건너뜁니다.
 
 
 def pick_image(slot: int, day_seed: int) -> tuple[str | None, str]:
@@ -159,11 +149,15 @@ def pick_image(slot: int, day_seed: int) -> tuple[str | None, str]:
 
     if slot == outfit_slot:
         pool = get_image_pool(slot, month)
+        if not pool:
+            return None, ""
         # 시간대마다 3일에 한 번 차례가 오므로 3으로 나눈 몫으로 넘겨야 모든 사진이 나옵니다.
         fname, desc = pool[(day_seed // 3) % len(pool)]
         return f"{IMAGES_BASE_URL}/{fname}", desc
     if slot == 20 and use_night:
         pool = get_image_pool(2, month)
+        if not pool:
+            return None, ""
         fname, desc = pool[night_turn % len(pool)]
         return f"{IMAGES_BASE_URL}/{fname}", desc
     return None, ""
