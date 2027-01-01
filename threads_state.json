@@ -11,5 +11,9 @@
     "night-me.html",
     "night-me.html"
   ],
-  "last_promo_date": "2026-12-31"
+  "last_promo_date": "2026-12-31",
+  "used_images": [
+    "evening_4.jpg"
+  ],
+  "last_image_date": "2027-01-01"
 }
