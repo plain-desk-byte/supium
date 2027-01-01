@@ -50,7 +50,8 @@ FALLBACK_TESTS = [
 # 하루 3번(8시·14시·20시) 올리고, 테스트 홍보는 아래 시간에만 합니다.
 PROMO_SLOT = 14
 
-# 사진 묶음의 번호는 시간대입니다. 2번(night) 묶음은 저녁 8시 글에 함께 씁니다.
+# 사진은 하루 1장, 한 번 올린 사진은 다시 쓰지 않습니다(threads_state.json의 used_images).
+# 저녁(evening)과 밤(night) 사진은 모두 저녁 8시 글에 씁니다.
 IMAGE_POOLS = {
     8: [
         ("morning_2.png", "따뜻한 아침 햇살 속 데일리 겨울룩 셀카"),
@@ -67,10 +68,7 @@ IMAGE_POOLS = {
         ("evening_7.jpg", "방 거울 셀카, 베이지 니트와 편한 반바지"),
         ("evening_8.jpg", "침대에서 이불을 코끝까지 덮은 모습"),
         ("evening_9.jpg", "침대에 앉은 거울 셀카, 흰 티셔츠 홈웨어"),
-    ],
-    2: [
-        (f"night_{i}.png", "편한 홈웨어/민낯 느낌의 아늑한 침실 셀카")
-        for i in (5,)
+        ("night_5.png", "편한 홈웨어/민낯 느낌의 아늑한 침실 셀카"),
     ],
 }
 
@@ -119,8 +117,7 @@ IMAGE_DIR = Path("docs/images")
 NEW_IMAGE_INFO = {
     8: ("morning", "아침 분위기의 일상 사진"),
     14: ("afternoon", "오후 분위기의 일상 사진"),
-    20: ("evening", "저녁 분위기의 일상 사진"),
-    2: ("night", "밤 분위기의 아늑한 일상 사진"),
+    20: ("evening|night", "저녁 분위기의 아늑한 일상 사진"),
 }
 
 
@@ -133,34 +130,39 @@ def get_image_pool(slot: int, month: int) -> list[tuple[str, str]]:
     known = {name for name, _ in IMAGE_POOLS[slot]}
     prefix, desc = NEW_IMAGE_INFO[slot]
     found = []
-    for f in IMAGE_DIR.glob(f"{prefix}_*"):
-        m = re.fullmatch(rf"{prefix}_(\d+)\.(png|jpg|jpeg)", f.name)
+    for f in IMAGE_DIR.glob("*_*"):
+        m = re.fullmatch(rf"(?:{prefix})_(\d+)\.(png|jpg|jpeg)", f.name)
         if m and f.name not in known:
             found.append((int(m.group(1)), f.name))
     pool += [(name, desc) for _, name in sorted(found)]
     return [(name, desc) for name, desc in pool if (IMAGE_DIR / name).exists()]  # 지운 사진은 건너뜁니다.
 
 
-def pick_image(slot: int, day_seed: int) -> tuple[str | None, str]:
-    month = datetime.fromordinal(day_seed).month
-    outfit_slot = [8, 14, 20][day_seed % 3]
-    use_night = (day_seed % 2 == 0)
-    night_turn = day_seed // 6 * 2 + (1 if day_seed % 6 == 4 else 0)
-
-    if slot == outfit_slot:
-        pool = get_image_pool(slot, month)
-        if not pool:
-            return None, ""
-        # 시간대마다 3일에 한 번 차례가 오므로 3으로 나눈 몫으로 넘겨야 모든 사진이 나옵니다.
-        fname, desc = pool[(day_seed // 3) % len(pool)]
-        return f"{IMAGES_BASE_URL}/{fname}", desc
-    if slot == 20 and use_night:
-        pool = get_image_pool(2, month)
-        if not pool:
-            return None, ""
-        fname, desc = pool[night_turn % len(pool)]
-        return f"{IMAGES_BASE_URL}/{fname}", desc
+def pick_image(slot: int, now: datetime, state: dict) -> tuple[str | None, str]:
+    day = (now - timedelta(hours=5)).date()  # 저녁 글이 자정을 넘겨 늦게 올라가도 같은 날로 봅니다.
+    if state.get("last_image_date") == day.isoformat():
+        return None, ""
+    used = set(state.get("used_images", []))
+    turn = day.toordinal() % 3
+    # 아침·오후·저녁이 돌아가며 사진을 쓰고, 그 시간대에 새 사진이 없으면 다음 시간대가 씁니다.
+    for s in ([8, 14, 20] * 2)[turn : turn + 3]:
+        fresh = [item for item in get_image_pool(s, day.month) if item[0] not in used]
+        if fresh:
+            if s != slot:
+                return None, ""
+            fname, desc = fresh[0]
+            return f"{IMAGES_BASE_URL}/{fname}", desc
     return None, ""
+
+
+def mark_image_used(state: dict, image_url: str | None, now: datetime):
+    if not image_url:
+        return
+    state.setdefault("used_images", []).append(image_url.rsplit("/", 1)[-1])
+    state["last_image_date"] = (now - timedelta(hours=5)).date().isoformat()
+    save_state(state)
+    left = {s: len([n for n, _ in get_image_pool(s, now.month) if n not in state["used_images"]]) for s in (8, 14, 20)}
+    print(f"[info] Photos left: morning={left[8]}, afternoon={left[14]}, evening={left[20]}, total={sum(left.values())}")
 
 
 def discover_tests() -> list[dict]:
@@ -432,15 +434,14 @@ def main():
     weekday_idx = now_kst.weekday()
     weekday_ko = WEEKDAYS_KO[weekday_idx]
     is_weekend = weekday_idx >= 5
-    day_seed = now_kst.toordinal()
+    state = load_state()
 
-    image_url, img_desc = pick_image(slot, day_seed)
+    image_url, img_desc = pick_image(slot, now_kst, state)
     client = genai.Client(api_key=GEMINI_API_KEY)
 
     print(f"[info] KST={now_kst.strftime('%Y-%m-%d %H:%M')} ({weekday_ko}), slot={slot}, image={'YES' if image_url else 'NO'}")
 
     if slot == PROMO_SLOT:
-        state = load_state()
         tests = discover_tests()
         chosen = choose_latest_test(tests)
         print(f"[info] Promo test chosen: {chosen['file']} (prev={state.get('last_test')}, total_tests={len(tests)})")
@@ -448,6 +449,7 @@ def main():
         main_post, reply_text = build_promo_copy(client, chosen, weekday_ko, is_weekend, img_desc)
         main_id = publish_threads_post(user_id, main_post, image_url=image_url)
         print(f"[ok] Published 1/2 promo post: {main_id}")
+        mark_image_used(state, image_url, now_kst)
 
         time.sleep(3)
         reply_id = publish_reply_with_retry(user_id, reply_text, main_id)
@@ -463,6 +465,7 @@ def main():
         casual_text = build_casual_copy(client, slot, weekday_ko, is_weekend, img_desc)
         post_id = publish_threads_post(user_id, casual_text, image_url=image_url)
         print(f"[ok] Published casual post (slot={slot}): {post_id}")
+        mark_image_used(state, image_url, now_kst)
 
 
 if __name__ == "__main__":
