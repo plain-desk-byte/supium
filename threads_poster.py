@@ -140,9 +140,14 @@ def get_image_pool(slot: int, month: int) -> list[tuple[str, str]]:
 
 def pick_image(slot: int, now: datetime, state: dict) -> tuple[str | None, str]:
     day = (now - timedelta(hours=5)).date()  # 저녁 글이 자정을 넘겨 늦게 올라가도 같은 날로 봅니다.
+    used = set(state.get("used_images", []))
+    # threads_state.json의 reserved_images에 "날짜 시간대": "파일 이름"을 적으면 그 글에 그 사진을 씁니다.
+    reserved = state.get("reserved_images", {}).get(f"{day.isoformat()} {slot}")
+    if reserved and reserved not in used and (IMAGE_DIR / reserved).exists():
+        desc = {n: d for pool in IMAGE_POOLS.values() for n, d in pool}.get(reserved, NEW_IMAGE_INFO[slot][1])
+        return f"{IMAGES_BASE_URL}/{reserved}", desc
     if state.get("last_image_date") == day.isoformat():
         return None, ""
-    used = set(state.get("used_images", []))
     turn = day.toordinal() % 3
     # 아침·오후·저녁이 돌아가며 사진을 쓰고, 그 시간대에 새 사진이 없으면 다음 시간대가 씁니다.
     for s in ([8, 14, 20] * 2)[turn : turn + 3]:

@@ -17,5 +17,8 @@
     "evening_4.jpg",
     "morning_2.png"
   ],
-  "last_image_date": "2027-01-02"
+  "last_image_date": "2027-01-02",
+  "reserved_images": {
+    "2027-01-02 20": "evening_9.jpg"
+  }
 }
